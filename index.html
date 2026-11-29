@@ -377,6 +377,23 @@ body.busy .hello,body.busy #status,body.busy #geoNote,body.busy #homeChat{displa
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes dot{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
 /* ---- route: what it is about ---- */
+/* ---- export / share / import ---- */
+.triptools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.triptools .small{background:var(--surface);box-shadow:var(--shadow);border-color:transparent}
+.jsonpeek{margin:0;max-height:180px;overflow:auto;background:var(--soft);border-radius:14px;padding:10px 12px;font:12.5px/1.45 ui-monospace,Menlo,monospace;color:var(--ink);white-space:pre;text-align:left}
+.linkout{width:100%;box-sizing:border-box;border:0;background:var(--soft);border-radius:14px;padding:12px;font:13px ui-monospace,Menlo,monospace;color:var(--ink);text-overflow:ellipsis}
+.sheet textarea#importIn{font:13px/1.45 ui-monospace,Menlo,monospace;text-align:left;min-height:150px}
+.importerr{background:#FFF0F0;color:#8A1C2B;border-radius:14px;padding:12px 14px;font-size:14px}
+.importerr ul{margin:6px 0 0;padding-inline-start:18px;display:flex;flex-direction:column;gap:4px}
+@media (prefers-color-scheme: dark){.importerr{background:#3A2030;color:#FFC2CC}}
+.filebtn{cursor:pointer}
+body.viewonly .hdr,body.viewonly #feedBar,body.viewonly #homeChat,body.viewonly .hello,body.viewonly #tabs,body.viewonly #addBox,body.viewonly #resetBox{display:none!important}
+.viewbar{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow);margin:0 0 10px}
+body.viewonly #homeSearch{margin:4px 0 14px}body.viewonly #homeSearch .row{margin:0}
+.viewbar>span:last-child{display:flex;flex-direction:column}.viewbar b{font-weight:600}
+.sstop{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:4px 0;text-align:right;white-space:normal;justify-content:flex-start;color:inherit;font:inherit;box-shadow:none}
+.sstop .stop{flex:1;min-width:0;display:flex;flex-direction:column}.sstop.on b{color:var(--pin)}
+.vlink{flex:0 0 auto;text-decoration:none;font-size:16px;padding:4px}
 /* ---- route from a chat ---- */
 .chatadd{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:12px 14px;border-radius:20px;border:1.5px dashed var(--line);background:transparent;text-align:right;color:var(--ink);font:inherit}
 .chatadd>span:not(.plus){flex:1;min-width:0;display:flex;flex-direction:column}
@@ -426,7 +443,7 @@ body.busy .hello,body.busy #status,body.busy #geoNote,body.busy #homeChat{displa
 <body>
 <main class="app">
   <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 64 80" aria-hidden="true"><path d="M32 4C18 4 7 15 7 29c0 19 25 45 25 45s25-26 25-45C57 15 46 4 32 4z" fill="var(--pin)"/><ellipse cx="18.5" cy="35" rx="4.5" ry="2.6" fill="var(--blush)"/><ellipse cx="45.5" cy="35" rx="4.5" ry="2.6" fill="var(--blush)"/><circle cx="24" cy="28" r="3.4" fill="var(--face)"/><circle cx="40" cy="28" r="3.4" fill="var(--face)"/><circle cx="25.3" cy="26.8" r="1.1" fill="#fff"/><circle cx="41.3" cy="26.8" r="1.1" fill="#fff"/><path d="M26.5 36.5q5.5 4.6 11 0" stroke="var(--face)" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><h1 dir="ltr">FeedTrip</h1></div>
-    <div class="hdr"><span class="count" id="ver">v1.33</span><button class="toolbtn" id="toolSearch" type="button" aria-label="חיפוש המלצות בטיקטוק ובאינסטגרם"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span class="badge" hidden></span></button><button class="toolbtn" id="toolChat" type="button" aria-label="מסלול מצ'ט"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button><button class="addbtn" id="addBtn" type="button" aria-expanded="false" aria-controls="addBox" aria-label="הוספת קישור לסרטון"><span aria-hidden="true">+</span></button></div></header>
+    <div class="hdr"><span class="count" id="ver">v1.34</span><button class="toolbtn" id="toolSearch" type="button" aria-label="חיפוש המלצות בטיקטוק ובאינסטגרם"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span class="badge" hidden></span></button><button class="toolbtn" id="toolChat" type="button" aria-label="מסלול מצ'ט"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button><button class="addbtn" id="addBtn" type="button" aria-expanded="false" aria-controls="addBox" aria-label="הוספת קישור לסרטון"><span aria-hidden="true">+</span></button></div></header>
 
 
   <div class="addbox" id="addBox" hidden>
@@ -434,7 +451,7 @@ body.busy .hello,body.busy #status,body.busy #geoNote,body.busy #homeChat{displa
       <input id="url" type="url" inputmode="url" placeholder="הדביקו כאן קישור לסרטון" aria-label="קישור לסרטון" required>
       <button class="primary" id="go" type="submit">הוספה</button>
     </form>
-    <div class="row"><button class="small" id="paste" type="button">הדבק מהלוח</button></div>
+    <div class="row"><button class="small" id="paste" type="button">הדבק מהלוח</button><button class="small ghost" type="button" data-importopen>ייבוא טיול מ-JSON</button></div>
   </div>
   <div class="bar" id="bar" hidden><i></i></div>
   <p class="status" id="status" role="status"></p>
@@ -597,7 +614,7 @@ function loadFeed(){
 }
 const vidKey = v => (v.source?.url || v.title || "").replace(/\?.*$/, "");
 const saveFeed = () => store.set("ftm_feed", state.feed);
-let state = { feed: [], res: null, tab: "list", sel: null, folders: loadFolders(), folder: null, days: {}, pick: null, routeSrc: {}, chatEdit: null, chatPick: null, tool: null };
+let state = { feed: [], res: null, tab: "list", sel: null, folders: loadFolders(), folder: null, days: {}, pick: null, routeSrc: {}, chatEdit: null, chatPick: null, tool: null, toolCtx: null, shared: null, shareLink: null, importErrors: null, importDraft: "" };
 state.feed = loadFeed(); state.res = state.feed[0] || null;
 const saveFolders = () => store.set("ftm_folders", state.folders);
 
@@ -680,6 +697,11 @@ document.addEventListener("submit", e => {
 });
 function renderSheet(){
   if (state.chatPick) return renderChatSheet();
+  if (state.tool === "export" || state.tool === "share" || state.tool === "import") {
+    const el = $("#sheet"); el.hidden = false;
+    el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="toolT"><span class="grab" aria-hidden="true"></span>${state.tool === "export" ? exportSheetHTML(state.toolCtx) : state.tool === "share" ? shareSheetHTML() : importSheetHTML()}</div>`;
+    return;
+  }
   if (state.tool) return renderToolSheet();
   const el = $("#sheet");
   if (!state.pick) { el.hidden = true; el.innerHTML = ""; return; }
@@ -874,7 +896,8 @@ function currentDaysFor(ctx, places, itinerary, culinary){
   const mode = places.filter(p => catOf(p) !== "stay").length >= 6 ? routeMode(ctx) : "full";
   if (itinerary?.length && n == null && mode !== "short") {
     const byId = Object.fromEntries(places.map(p => [p.id, p]));
-    return { byArea: true, rest: [], hotel: null, left: 0, days: itinerary.map(d => ({ day: d.day, title: d.title, name: d.title, stops: (d.stops || []).map(s => ({ p: byId[s.id], slot: s.slot })).filter(s => s.p) })).filter(d => d.stops.length) };
+    const inIt = new Set(itinerary.flatMap(d => (d.stops || []).map(s => s.id)));
+    return { byArea: true, rest: places.filter(p => !inIt.has(p.id)), restWhy: "unscheduled", hotel: null, left: 0, days: itinerary.map(d => ({ day: d.day, title: d.title, name: d.title, stops: (d.stops || []).map(s => ({ p: byId[s.id], slot: s.slot })).filter(s => s.p) })).filter(d => d.stops.length) };
   }
   const use = mode === "short" ? shortList(places) : places;
   const plan = planDays(use, Math.max(1, Math.min(use.length, n ?? defaultDays(use))), culinary);
@@ -1065,7 +1088,7 @@ function routeAutoHTML(ctx, places, itinerary, city, title){
     ${plan.days.map(d => `<div class="day ${d.best ? "best" : ""}"><div class="dayhead"><span class="daynum"><small>יום</small>${esc(d.day)}</span><span class="daytitle">${d.best ? `<span class="besttag">⭐ היום הכי שווה</span>` : ""}<b>${esc(d.name || "יום " + d.day)}</b><span class="sub">${[d.title, d.stops.length + " עצירות", d.km != null ? `${d.km < 1 ? "פחות מק״מ" : "כ־" + Math.round(d.km) + " ק״מ"} ${d.transit ? "· מומלץ בתחבורה ציבורית" : "ברגל"}` : ""].filter(Boolean).map(esc).join(" · ")}</span></span>
       <a class="btn small primary-link" target="_blank" rel="noopener" href="${openRoute(d.stops.map(s => s.p), city, d.transit, plan.hotel)}">ניווט</a></div>
       <ol class="stops">${d.stops.map(s => `${s.leg ? `<li class="leg" aria-label="מרחק"><span>${legText(s.leg)}</span></li>` : ""}<li><span class="dot cat-${catOf(s.p)}">${catIcon(catOf(s.p))}</span><span class="stop"><b>${esc(s.p.name)}</b><span class="sub">${[s.slot, areaOf(s.p) && !(d.title || "").includes(areaOf(s.p)) ? areaOf(s.p) : ""].filter(Boolean).map(esc).join(" · ")}</span>${s.crowd ? `<span class="crowd ${s.crowd.busy ? "busy" : "ok"}">${esc(s.crowd.text)}</span>` : ""}</span><span class="snum">${places.indexOf(s.p) + 1}</span></li>`).join("")}</ol></div>`).join("")}
-    ${plan.rest.length ? `<div class="day rest"><h3>עוד מקומות</h3><p class="sub" style="margin:0">לא מצאתי להם מיקום מדויק, ולכן לא שובצו ביום. לחצו על סמל המפה שלהם ברשימה כדי לראות אותם.</p>
+    ${plan.rest.length ? `<div class="day rest"><h3>עוד מקומות</h3><p class="sub" style="margin:0">${plan.restWhy === "unscheduled" ? "לא שובצו באף יום במסלול." : "לא מצאתי להם מיקום מדויק, ולכן לא שובצו ביום."} לחצו על סמל המפה שלהם ברשימה כדי לראות אותם.</p>
       <ol class="stops">${plan.rest.map(p => `<li><span class="dot cat-${catOf(p)}">${catIcon(catOf(p))}</span><span class="stop"><b>${esc(p.name)}</b></span><span class="snum">${places.indexOf(p) + 1}</span></li>`).join("")}</ol></div>` : ""}
     ${plan.left > 0 ? `<p class="sub">עוד ${plan.left} מקומות לא נכנסו למסלול הזה. הם מחכים ברשימה.</p>` : ""}
     <p class="sub">השעות הן הערכה לפי סוג המקום וזמן ההליכה. העומס לפי דפוסים כלליים (אתרים מפורסמים מתמלאים מהבוקר המאוחר, מסעדות בשעות הארוחה), לא נתונים בזמן אמת. "ניווט" פותח את מפות Google עם כל התחנות של היום, לפי הסדר.</p>`;
@@ -1780,8 +1803,262 @@ async function autoSearch(q){
     setStatus(`סרקתי ${j.results.length} סרטונים ומצאתי ${f.places.length} מקומות בטיול "${f.name}". הנה המסלול.`);
   } else { render(); setStatus("סרקתי את הסרטונים, אבל לא מצאתי בהם שמות של מקומות. נסו חיפוש אחר.", true); }
 }
+/* ---- export, read-only share link and import: a trip as plain JSON, all on the phone ----
+   Format (version 1):
+   { "format": "feedtrip/trip", "version": 1, "name": "רומא",
+     "days": [{ "day": 1, "title": "..." }],                       // optional: day titles
+     "places": [{ "name": "Roscioli", "type": "food" | "site", "address": "...", "lat": 41.89, "lng": 12.47,
+                  "video": "https://www.tiktok.com/...", "day": 1, "order": 2 }] }
+   lat/lng, address, video, day and order may be null (a place not on the map yet, or not in the route). */
+const TRIP_FORMAT = "feedtrip/trip";
+const FOOD_CATS = new Set(["food", "cafe", "bar"]);
+const tripTypeOf = p => FOOD_CATS.has(catOf(p)) ? "food" : "site";
+// The trip on screen: a folder ("f:<id>") or the open video ("v")
+function tripOf(ctx){
+  if (ctx.startsWith("f:")) { const f = state.folders.find(x => x.id === ctx.slice(2)); if (!f) return null;
+    return { name: f.name, places: f.places, itinerary: f.itinerary || null, city: chatPlan(ctx)?.city || f.places.find(p => p.city)?.city || "" }; }
+  const r = state.res; if (!r) return null;
+  return { name: cleanTitle(r.title) || "טיול", places: r.places, itinerary: r.itinerary || null, city: r.city || "" };
+}
+// The route exactly as the route tab shows it (chat route when that is the one chosen)
+function tripPlan(ctx, t){
+  if (chatPlan(ctx) && (state.routeSrc[ctx] || "chat") === "chat") return mergeChat(ctx, t.places, t.city);
+  return t.places.length ? currentDays(ctx, t.places, t.itinerary) : { days: [] };
+}
+const num6 = x => Math.round(+x * 1e6) / 1e6;
+function tripJSON(ctx){
+  const t = tripOf(ctx); if (!t) return null;
+  tagPlaces(t.places, "");
+  const plan = tripPlan(ctx, t), seen = new Set(), places = [], days = [];
+  const row = (p, day, order) => {
+    const city = HE_CITY[p.city || t.city] ? (p.city || t.city) : (p.city || t.city || "");
+    const address = p.address || [areaOf(p), city].filter(Boolean).join(", ") || null;
+    return { name: String(p.name || "").trim(), type: tripTypeOf(p), address, lat: p.lat ? num6(p.lat) : null, lng: p.lng ? num6(p.lng) : null,
+      video: p.video || (ctx === "v" && state.res?.source?.url) || null, day, order };
+  };
+  (plan.days || []).forEach((d, di) => {
+    const dn = di + 1; let o = 0;
+    if (d.title || d.name) days.push({ day: dn, title: String(d.title || d.name) });
+    d.stops.forEach(s => { if (!s.p || seen.has(s.p)) return; seen.add(s.p); places.push(row(s.p, dn, ++o)); });
+  });
+  t.places.forEach(p => { if (!seen.has(p)) { seen.add(p); places.push(row(p, null, null)); } });
+  return { format: TRIP_FORMAT, version: 1, name: t.name, exportedAt: new Date().toISOString().slice(0, 10), ...(days.length ? { days } : {}), places: places.filter(p => p.name) };
+}
+const fileName = name => `FeedTrip - ${String(name).replace(/[\\/:*?"<>|]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60) || "טיול"}.json`;
+function downloadText(text, name, type){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* -- checking a trip that came from outside: every problem, in Hebrew, with where it is -- */
+function lineOf(text, pos){ return String(text).slice(0, pos).split("\n").length; }
+function parseTripText(text){
+  text = String(text || "").trim().replace(/^```(?:json)?\s*|\s*```$/g, "");   // an assistant often wraps JSON in ```
+  if (!text) return { errors: ["לא הודבק כלום. הדביקו את ה-JSON של הטיול."] };
+  if (!/^[{[]/.test(text)) { const i = text.indexOf("{"); if (i > 0 && text.lastIndexOf("}") > i) text = text.slice(i, text.lastIndexOf("}") + 1); }
+  let data;
+  try { data = JSON.parse(text); }
+  catch (e) {
+    const m = String(e.message).match(/position (\d+)/i), ln = m ? lineOf(text, +m[1]) : 0;
+    return { errors: [`זה לא JSON תקין${ln ? ` (הבעיה בערך בשורה ${ln})` : ""}. בדקו פסיקים, מירכאות וסוגריים. לרוב חסר פסיק בין שני מקומות, או שיש פסיק מיותר אחרי האחרון.`] };
+  }
+  return checkTrip(data);
+}
+function checkTrip(data){
+  const errors = [], err = m => { if (errors.length < 12) errors.push(m); };
+  if (Array.isArray(data)) return { errors: ["ה-JSON הוא רשימה, וצריך להיות אובייקט אחד עם \"name\" ו-\"places\"."] };
+  if (!data || typeof data !== "object") return { errors: ["ה-JSON צריך להיות אובייקט עם \"name\" ו-\"places\"."] };
+  if (data.format != null && data.format !== TRIP_FORMAT) err(`"format" צריך להיות "${TRIP_FORMAT}" (או להשמיט אותו).`);
+  if (data.version != null && data.version !== 1) err(`הגרסה ${esc(data.version)} לא נתמכת. האפליקציה קוראת גרסה 1.`);
+  const name = typeof data.name === "string" ? data.name.trim() : "";
+  if (!name) err("חסר שם לטיול: שדה \"name\" עם טקסט.");
+  else if (name.length > 80) err("שם הטיול ארוך מדי (עד 80 תווים).");
+  if (!Array.isArray(data.places)) { err("חסרה רשימת מקומות: שדה \"places\" שהוא מערך [ ... ]."); return { errors }; }
+  if (!data.places.length) err("רשימת המקומות ריקה. צריך לפחות מקום אחד.");
+  if (data.places.length > 300) err(`יש ${data.places.length} מקומות. אפשר עד 300 בטיול אחד.`);
+  const slots = new Map(), out = [];
+  data.places.forEach((p, i) => {
+    const at = `מקום ${i + 1}${p && typeof p.name === "string" && p.name.trim() ? ` ("${p.name.trim().slice(0, 30)}")` : ""}`;
+    if (!p || typeof p !== "object" || Array.isArray(p)) { err(`${at}: צריך להיות אובייקט { ... }.`); return; }
+    const pn = typeof p.name === "string" ? p.name.trim() : "";
+    if (!pn) err(`${at}: חסר "name".`);
+    if (p.type !== "food" && p.type !== "site") err(`${at}: "type" צריך להיות "food" (אוכל) או "site" (אתר)${p.type != null ? `, ולא ${JSON.stringify(p.type).slice(0, 20)}` : ""}.`);
+    if (p.address != null && typeof p.address !== "string") err(`${at}: "address" צריך להיות טקסט או null.`);
+    const hasLat = p.lat != null && p.lat !== "", hasLng = p.lng != null && p.lng !== "";
+    if (hasLat !== hasLng) err(`${at}: יש ${hasLat ? "lat בלי lng" : "lng בלי lat"}. צריך את שניהם, או ששניהם null.`);
+    if (hasLat && (typeof p.lat !== "number" || !isFinite(p.lat) || p.lat < -90 || p.lat > 90)) err(`${at}: "lat" צריך להיות מספר בין ‎-90 ל-90${typeof p.lat === "string" ? " (בלי מירכאות)" : ""}.`);
+    if (hasLng && (typeof p.lng !== "number" || !isFinite(p.lng) || p.lng < -180 || p.lng > 180)) err(`${at}: "lng" צריך להיות מספר בין ‎-180 ל-180${typeof p.lng === "string" ? " (בלי מירכאות)" : ""}.`);
+    if (hasLat && hasLng && p.lat === 0 && p.lng === 0) err(`${at}: המיקום 0,0 הוא באמצע האוקיינוס. אם אין מיקום, כתבו null.`);
+    if (p.video != null && p.video !== "" && (typeof p.video !== "string" || !/^https?:\/\/\S+$/i.test(p.video))) err(`${at}: "video" צריך להיות קישור שמתחיל ב-https://, או null.`);
+    const hasDay = p.day != null, hasOrder = p.order != null;
+    if (hasDay && !(Number.isInteger(p.day) && p.day >= 1 && p.day <= 60)) err(`${at}: "day" צריך להיות מספר שלם 1 ומעלה, או null.`);
+    if (hasOrder && !(Number.isInteger(p.order) && p.order >= 1 && p.order <= 99)) err(`${at}: "order" צריך להיות מספר שלם 1 ומעלה, או null.`);
+    if (hasDay && !hasOrder) err(`${at}: יש "day" בלי "order". צריך לכתוב גם את הסדר באותו יום.`);
+    if (!hasDay && hasOrder) err(`${at}: יש "order" בלי "day".`);
+    if (Number.isInteger(p.day) && Number.isInteger(p.order)) {
+      const k = p.day + ":" + p.order;
+      if (slots.has(k)) err(`${at}: גם ${slots.get(k)} נמצא ביום ${p.day} במקום ${p.order}. לכל עצירה צריך מספר "order" אחר באותו יום.`);
+      else slots.set(k, `מקום ${i + 1}`);
+    }
+    out.push({ name: pn, type: p.type, address: typeof p.address === "string" ? p.address.trim() : "", lat: hasLat ? +p.lat : null, lng: hasLng ? +p.lng : null,
+      video: typeof p.video === "string" ? p.video.trim() : "", day: hasDay ? p.day : null, order: hasOrder ? p.order : null });
+  });
+  if (data.days != null && !Array.isArray(data.days)) err("\"days\" צריך להיות מערך של { \"day\": 1, \"title\": \"...\" }, או להשמיט אותו.");
+  const titles = {};
+  if (Array.isArray(data.days)) data.days.forEach(d => { if (d && Number.isInteger(d.day) && typeof d.title === "string") titles[d.day] = d.title.trim().slice(0, 60); });
+  if (errors.length) return { errors };
+  return { trip: { name, places: out, titles } };
+}
+// A checked trip -> places + route in the app's own shape
+function tripToApp(trip){
+  const guess = cityFromText(trip.name) || "";
+  const places = trip.places.map((p, i) => ({
+    id: "i" + i + "_" + Math.random().toString(36).slice(2, 6), name: p.name, cat: p.type, catManual: true,
+    address: p.address || "", area: "", lat: p.lat, lng: p.lng, geoTried: p.lat != null, city: guess,
+    query: [p.name, p.address].filter(Boolean).join(", ") || undefined, video: p.video || "", imported: true,
+  }));
+  const dayNums = [...new Set(trip.places.map(p => p.day).filter(d => d != null))].sort((a, b) => a - b);
+  const itinerary = dayNums.map((d, k) => ({ day: k + 1, title: trip.titles[d] || "", stops: trip.places.map((p, i) => [p, places[i]]).filter(([p]) => p.day === d).sort((a, b) => a[0].order - b[0].order).map(([, q]) => ({ id: q.id })) }));
+  return { places, itinerary, city: guess };
+}
+function importTrip(text){
+  const res = parseTripText(text);
+  if (res.errors) return res;
+  const { places, itinerary } = tripToApp(res.trip);
+  let name = res.trip.name, n = 2;
+  while (state.folders.some(f => f.name === name)) name = `${res.trip.name} (${n++})`;
+  const f = { id: "f" + Date.now().toString(36), name, places, itinerary: itinerary.length ? itinerary : null, imported: Date.now() };
+  state.folders.push(f); saveFolders();
+  // the route came with the trip: show it as is, without asking "full or short"
+  if (itinerary.length) { const m = routeModes(); m["f:" + f.id] = "full"; store.set("ftm_routemode", m); }
+  return { folder: f, days: itinerary.length };
+}
+
+/* -- read-only share link: the whole trip rides in the link itself (after #, so it never reaches a server) -- */
+const b64url = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const unb64url = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); const b = atob(s + "===".slice((s.length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function packTrip(obj){
+  const { format, version, exportedAt, ...slim } = obj;                 // keep the link short
+  const bytes = new TextEncoder().encode(JSON.stringify(slim));
+  if (typeof CompressionStream === "function") {
+    try { const z = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()); return "z" + b64url(z); } catch {}
+  }
+  return "j" + b64url(bytes);
+}
+async function unpackTrip(code){
+  const kind = code[0], bytes = unb64url(code.slice(1));
+  const raw = kind === "z" ? new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()) : bytes;
+  return JSON.parse(new TextDecoder().decode(raw));
+}
+const shareBase = () => location.origin + location.pathname.replace(/[^/]*$/, "");
+async function shareLinkFor(ctx){
+  const obj = tripJSON(ctx); if (!obj) return "";
+  return `${shareBase()}#trip=${await packTrip(obj)}`;
+}
+async function openSharedFromHash(){
+  const m = location.hash.match(/^#trip=([zj][A-Za-z0-9_-]+)$/);
+  if (!m) { if (state.shared) { state.shared = null; document.body.classList.remove("viewonly"); render(); } return; }
+  try {
+    const res = checkTrip(await unpackTrip(m[1]));
+    if (res.errors) throw new Error(res.errors[0]);
+    const app = tripToApp(res.trip);
+    state.shared = { ...app, name: res.trip.name, titles: res.trip.titles, raw: res.trip, sel: null, day: null };
+  } catch (e) {
+    state.shared = null; document.body.classList.remove("viewonly");
+    history.replaceState(null, "", location.pathname + location.search);
+    setStatus("הקישור לטיול פגום או חלקי. בקשו מהשולח לשלוח אותו שוב, בשלמותו.", true);
+    render(); return;
+  }
+  render();
+}
+window.addEventListener("hashchange", openSharedFromHash);
+
+function renderShared(){
+  const sh = state.shared, body = document.body;
+  body.classList.add("viewonly");
+  $("#card").hidden = false; $("#card").classList.remove("nomap"); $("#tabs").hidden = true;
+  const byId = Object.fromEntries(sh.places.map(p => [p.id, p]));
+  const days = sh.itinerary.map(d => ({ ...d, stops: d.stops.map(s => byId[s.id]).filter(Boolean) }));
+  const inRoute = new Set(days.flatMap(d => d.stops));
+  const rest = sh.places.filter(p => !inRoute.has(p));
+  const located = sh.places.filter(p => p.lat != null).length;
+  const mapSet = sh.day != null ? days[sh.day]?.stops || [] : (days.length ? days.flatMap(d => d.stops) : sh.places);
+  const sel = sh.sel != null ? byId[sh.sel] : null;
+  const where = p => p.query || (p.lat != null ? `${p.lat},${p.lng}` : p.name);
+  const src = sel ? embedOne(sel, "") : embedAll(mapSet.map(p => ({ ...p, query: where(p) })), "", "full");
+  if ($("#gmap").dataset.src !== src) { $("#gmap").src = src; $("#gmap").dataset.src = src; }
+  $("#title").textContent = sh.name;
+  $("#meta").innerHTML = `<span>${flagOf(sh.name)} ${sh.places.length} מקומות${days.length ? ` · ${days.length} ימים` : ""}</span>`;
+  $("#mapLabel").textContent = sel ? sel.name : sh.day != null ? `יום ${sh.day + 1}: ${days[sh.day]?.title || ""}` : (days.length ? "כל הימים, לפי סדר המסלול" : "כל המקומות");
+  $("#showAll").hidden = !sel && sh.day == null;
+  $("#openG").href = sel ? openOne({ ...sel, mapsUrl: sel.lat != null ? `https://www.google.com/maps/search/?api=1&query=${sel.lat},${sel.lng}` : "" }, "") : openRoute(mapSet.map(p => ({ ...p, query: where(p) })), "");
+  const stop = (p, n) => `<li><button class="sstop${sh.sel === p.id ? " on" : ""}" data-sstop="${p.id}"><span class="dot cat-${p.cat}">${catIcon(p.cat)}</span><span class="stop"><b>${n ? n + ". " : ""}${esc(p.name)}</b>${p.address ? `<span class="sub">${esc(p.address)}</span>` : ""}</span>${p.video ? `<a class="vlink" href="${esc(p.video)}" target="_blank" rel="noopener" aria-label="הסרטון המקורי">🎬</a>` : ""}</button></li>`;
+  $("#homeSearch").innerHTML = `<div class="viewbar"><span class="sico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+      <span><b>צפייה בלבד</b><span class="sub">טיול ששותף איתך. אפשר לראות את המפה והמסלול, בלי לשנות.</span></span></div>
+    <div class="row"><button class="small primary-link" id="sharedSave" type="button">שמירת עותק לטיולים שלי</button><button class="small ghost" id="sharedClose" type="button">ל-FeedTrip שלי</button></div>`;
+  $("#panel").innerHTML = `
+    ${located < sh.places.length ? `<p class="sub tiny">ל־${sh.places.length - located} מקומות אין מיקום מדויק, והמפה מחפשת אותם לפי השם.</p>` : ""}
+    ${days.map((d, i) => `<div class="day"><div class="dayhead"><span class="daynum"><small>יום</small>${i + 1}</span><span class="daytitle"><b>${esc(d.title || "יום " + (i + 1))}</b><span class="sub">${d.stops.length} עצירות</span></span>
+      <button class="small" data-sday="${i}" aria-pressed="${sh.day === i}">במפה</button><a class="btn small primary-link" target="_blank" rel="noopener" href="${openRoute(d.stops.map(p => ({ ...p, query: where(p) })), "")}">ניווט</a></div>
+      <ol class="stops">${d.stops.map((p, k) => stop(p, k + 1)).join("")}</ol></div>`).join("")}
+    ${rest.length ? `<div class="day rest"><h3>${days.length ? "עוד מקומות בטיול" : "המקומות בטיול"}</h3><ol class="stops">${rest.map(p => stop(p, 0)).join("")}</ol></div>` : ""}`;
+}
+
+/* -- the sheets: export, share link, import -- */
+function exportSheetHTML(ctx){
+  const obj = tripJSON(ctx);
+  if (!obj) return `<h3 id="toolT">ייצוא טיול</h3><p>לא מצאתי את הטיול.</p><button class="small" id="sheetClose" type="button">סגירה</button>`;
+  const nDays = new Set(obj.places.map(p => p.day).filter(Boolean)).size, located = obj.places.filter(p => p.lat != null).length;
+  state.exportObj = obj;
+  return `<h3 id="toolT">ייצוא "${esc(obj.name)}"</h3>
+    <p class="sub" style="margin:0">${obj.places.length} מקומות${nDays ? `, ${nDays} ימים במסלול` : ""}${located < obj.places.length ? `. ל־${obj.places.length - located} עוד אין מיקום, והם ייצאו עם lat ו-lng ריקים` : ""}. קובץ JSON שאפשר לתת לעוזר חיצוני, ולייבא בחזרה אחר כך.</p>
+    <pre class="jsonpeek" dir="ltr">${esc(JSON.stringify({ ...obj, places: obj.places.slice(0, 2) }, null, 2).replace(/\n\s*\]\n\}$/, obj.places.length > 2 ? `,\n    … עוד ${obj.places.length - 2}\n  ]\n}` : "\n  ]\n}"))}</pre>
+    <div class="row"><button class="primary-link" type="button" id="exportDownload">הורדת קובץ JSON</button><button class="small" type="button" id="exportCopy">העתקה</button><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
+}
+function shareSheetHTML(){
+  const s = state.shareLink;
+  if (!s) return `<h3 id="toolT">קישור לצפייה</h3><p class="sub">מכין את הקישור…</p>`;
+  return `<h3 id="toolT">קישור לצפייה: "${esc(s.name)}"</h3>
+    <p class="sub" style="margin:0">מי שיפתח את הקישור יראה את המפה והמסלול, בלי אפשרות לשנות. הטיול שמור בתוך הקישור עצמו, ולכן שינויים שתעשו אחר כך לא יופיעו בו. כדי לעדכן, שלחו קישור חדש.</p>
+    <input class="linkout" id="shareOut" dir="ltr" readonly value="${esc(s.url)}" aria-label="הקישור">
+    <div class="row"><button class="primary-link" type="button" id="shareCopy">העתקת הקישור</button><a class="btn small wa" target="_blank" rel="noopener" href="${waLink(`הטיול שלי ב-FeedTrip: ${s.name}\n${s.url}`)}">וואטסאפ</a>${navigator.share ? `<button class="small" type="button" id="shareNative">שיתוף…</button>` : ""}<button class="small ghost" id="sheetClose" type="button">סגירה</button></div>
+    ${s.url.length > 6000 ? `<p class="sub tiny">הקישור ארוך (${s.url.length.toLocaleString()} תווים) כי יש בטיול הרבה מקומות. וואטסאפ ומייל מעבירים אותו כמו שהוא.</p>` : ""}`;
+}
+function importSheetHTML(){
+  const errs = state.importErrors || [];
+  return `<h3 id="toolT">ייבוא טיול</h3>
+    <p class="sub" style="margin:0">הדביקו JSON בפורמט של FeedTrip (כמו בקובץ הייצוא), או בחרו קובץ. הוא ייכנס כטיול חדש, והטיולים הקיימים לא ישתנו.</p>
+    <textarea id="importIn" class="chatin" rows="9" dir="ltr" spellcheck="false" placeholder='{ "name": "רומא", "places": [ { "name": "Roscioli", "type": "food", "address": "Via dei Giubbonari 21", "lat": 41.8937, "lng": 12.4741, "video": null, "day": 1, "order": 1 } ] }'>${esc(state.importDraft || "")}</textarea>
+    ${errs.length ? `<div class="importerr" role="alert"><b>לא ייבאתי, כי ${errs.length === 1 ? "יש בעיה אחת" : `יש ${errs.length >= 12 ? "יותר מ-11" : errs.length} בעיות`}:</b><ul>${errs.map(e => `<li>${esc(e)}</li>`).join("")}</ul></div>` : ""}
+    <div class="row"><button class="primary-link" type="button" id="importGo">ייבוא</button><label class="btn small filebtn">בחירת קובץ<input type="file" id="importFile" accept=".json,application/json,text/plain" hidden></label><button class="small" type="button" id="importFormat">העתקת תיאור הפורמט</button><button class="small ghost" id="sheetClose" type="button">ביטול</button></div>`;
+}
+const FORMAT_HELP = `FeedTrip trip JSON (version 1). One object:
+{
+  "format": "feedtrip/trip",   // optional
+  "version": 1,                // optional
+  "name": "Trip name",         // required, up to 80 characters
+  "days": [ { "day": 1, "title": "Old town" } ],   // optional day titles
+  "places": [                  // required, 1-300 places
+    {
+      "name": "Roscioli",                 // required
+      "type": "food",                     // required: "food" or "site"
+      "address": "Via dei Giubbonari 21, Rome",   // text or null
+      "lat": 41.8937, "lng": 12.4741,     // numbers, or both null
+      "video": "https://www.tiktok.com/@user/video/123",  // original video link, or null
+      "day": 1, "order": 1                // whole numbers from 1, or both null (not in the route)
+    }
+  ]
+}
+Each (day, order) pair must be unique. JSON only: no comments in the real file.`;
+function tripToolsHTML(ctx){
+  return `<div class="triptools" role="group" aria-label="ייצוא ושיתוף"><button class="small" type="button" data-tripexport="${ctx}">⬇︎ ייצוא JSON</button><button class="small" type="button" data-tripshare="${ctx}">🔗 קישור לצפייה</button></div>`;
+}
 function renderHomeChat(){ const el = $("#homeChat"); if (el) el.innerHTML = ""; }
 function render(){
+  if (state.shared) return renderShared();
+  document.body.classList.remove("viewonly");
   renderHomeChat(); renderHomeSearch();
   document.body.classList.toggle("has-feed", state.feed.length > 0);
   document.body.classList.toggle("infolders", state.tab === "folders");
@@ -1800,10 +2077,10 @@ function render(){
 
   if (onFolders && !folder) {
     $("#card").hidden = true;
-    $("#panel").innerHTML = state.folders.length
+    $("#panel").innerHTML = `<div class="triptools"><button class="small" type="button" data-importopen>⬆︎ ייבוא טיול מ-JSON</button></div>` + (state.folders.length
       ? `<ul class="folder-grid">${state.folders.map(f => { const cities = [...new Set(f.places.map(p => HE_CITY[p.city] || p.city).filter(Boolean))].slice(0, 3).join(" · ");
           return `<li><button class="fcard" data-folder="${f.id}">${folderTiles(f)}<span class="fname"><span class="flag" aria-hidden="true">${flagOf(f.name)}</span>${esc(f.name)}</span><span class="sub">${f.places.length} מקומות${cities ? " · " + esc(cities) : ""}</span>${(() => { const n = new Set(f.places.map(p => p.video).filter(Boolean)).size; return n > 1 ? `<span class="sub">מ־${n} סרטונים</span>` : ""; })()}</button></li>`; }).join("")}</ul>`
-      : emptyHTML("sleepy", "עוד אין תיקיות", "ברשימה של כל סרטון לוחצים \"+ שמור\", ואני אציע תיקייה לפי המדינה.");
+      : emptyHTML("sleepy", "עוד אין תיקיות", "ברשימה של כל סרטון לוחצים \"+ שמור\", ואני אציע תיקייה לפי המדינה."));
     return;
   }
 
@@ -1835,10 +2112,10 @@ function render(){
   if (folder) {
     const ft = state.folderTab || "list";
     html = `<div id="delFolderConfirm" class="setup" hidden style="margin-bottom:12px"><p style="margin:0 0 8px"><b>למחוק את התיקייה "${esc(folder.name)}" עם כל ${places.length} המקומות שבה?</b></p><div class="row"><button class="small danger" id="delFolderYes" type="button">מחק תיקייה</button><button class="small" id="delFolderNo" type="button">ביטול</button></div></div>` + (places.length
-      ? `<div class="seg ftabs" role="tablist"><button data-ftab="list" aria-pressed="${ft === "list"}">המקומות <span class="n">${places.length}</span></button><button data-ftab="route" aria-pressed="${ft === "route"}">מסלול</button></div>`
-        + (ft === "route" ? routeHTML("f:" + folder.id, places, null, city, folder.name)
+      ? tripToolsHTML("f:" + folder.id) + `<div class="seg ftabs" role="tablist"><button data-ftab="list" aria-pressed="${ft === "list"}">המקומות <span class="n">${places.length}</span></button><button data-ftab="route" aria-pressed="${ft === "route"}">מסלול</button></div>`
+        + (ft === "route" ? routeHTML("f:" + folder.id, places, folder.itinerary || null, city, folder.name)
           : `${catbar}${shareRow(shareText("list", folder.name, shown.map(([p]) => p), city))}<ul class="list">${shown.map(([p,i])=>placeHTML(p,i,p.city,true)).join("")}</ul>`)
-      : chatPlan("f:" + folder.id) ? routeHTML("f:" + folder.id, places, null, chatPlan("f:" + folder.id).city || city, folder.name)
+      : chatPlan("f:" + folder.id) ? tripToolsHTML("f:" + folder.id) + routeHTML("f:" + folder.id, places, null, chatPlan("f:" + folder.id).city || city, folder.name)
       : emptyHTML("sleepy", "התיקייה ריקה", "אפשר להוסיף לה מקומות מכל סרטון בפיד."));
   } else if (state.tab === "list") {
     const savedN = places.filter(p => folderOf(withCity(p))).length;
@@ -1847,7 +2124,7 @@ function render(){
       ${catbar}${shareRow(shareText("list", cleanTitle(r.title), shown.map(([p]) => p), city))}
       <ul class="list">${shown.map(([p,i])=>placeHTML(p,i,city,false)).join("")}</ul>`;
   } else {
-    html = routeHTML("v", places, r.itinerary, city, cleanTitle(r.title));
+    html = tripToolsHTML("v") + routeHTML("v", places, r.itinerary, city, cleanTitle(r.title));
   }
   $("#panel").innerHTML = html;
 }
@@ -1858,10 +2135,49 @@ function renderTabs(r){
 }
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("#toolSearch,#toolChat,#collectOpen,#collectDone,#collectStop,[data-topic],#homeChatOpen,#homeChatClose,#homeChatGo,[data-chatedit],[data-chatsave],[data-chatcancel],[data-chatdel],[data-chatcopy],[data-routesrc],[data-chattrip],[data-ftab],[data-routefocus],[data-routemode],[data-showmap],[data-mymaps],[data-catf],[data-ocr],[data-tab],[data-save],[data-remove],[data-del],[data-folder],[data-pick],[data-days],[data-share],.place,#addAll,[data-video],[data-delvideo],#showAll,#backFolders,#delFolderAsk,#delFolderYes,#delFolderNo,#sheetClose,#sheet");
+  const t = e.target.closest("[data-tripexport],[data-tripshare],[data-importopen],#exportDownload,#exportCopy,#shareCopy,#shareNative,#importGo,#importFormat,#sharedSave,#sharedClose,[data-sstop],[data-sday],#toolSearch,#toolChat,#collectOpen,#collectDone,#collectStop,[data-topic],#homeChatOpen,#homeChatClose,#homeChatGo,[data-chatedit],[data-chatsave],[data-chatcancel],[data-chatdel],[data-chatcopy],[data-routesrc],[data-chattrip],[data-ftab],[data-routefocus],[data-routemode],[data-showmap],[data-mymaps],[data-catf],[data-ocr],[data-tab],[data-save],[data-remove],[data-del],[data-folder],[data-pick],[data-days],[data-share],.place,#addAll,[data-video],[data-delvideo],#showAll,#backFolders,#delFolderAsk,#delFolderYes,#delFolderNo,#sheetClose,#sheet");
   if (!t) return;
   if (t.id === "sheet") { if (e.target === t) { state.pick = null; state.chatPick = null; renderSheet(); } return; }
   if (t.id === "sheetClose") { state.pick = null; state.chatPick = null; state.tool = null; renderSheet(); return; }
+  if (t.matches("[data-tripexport]")) { state.tool = "export"; state.toolCtx = t.dataset.tripexport; renderSheet(); return; }
+  if (t.id === "exportDownload" || t.id === "exportCopy") {
+    const o = state.exportObj; if (!o) return;
+    const text = JSON.stringify(o, null, 2);
+    if (t.id === "exportDownload") { downloadText(text, fileName(o.name), "application/json"); setStatus(`הקובץ "${fileName(o.name)}" ירד, עם ${o.places.length} מקומות.`); }
+    else (navigator.clipboard?.writeText(text) || Promise.reject()).then(() => setStatus("ה-JSON הועתק. אפשר להדביק אותו לעוזר."), () => setStatus("לא הצלחתי להעתיק. נסו \"הורדת קובץ JSON\".", true));
+    state.tool = null; renderSheet(); return;
+  }
+  if (t.matches("[data-tripshare]")) {
+    const ctx = t.dataset.tripshare; state.tool = "share"; state.shareLink = null; renderSheet();
+    shareLinkFor(ctx).then(url => { if (state.tool !== "share") return; state.shareLink = { url, name: tripOf(ctx)?.name || "" }; renderSheet(); });
+    return;
+  }
+  if (t.id === "shareCopy") { const u = state.shareLink?.url; (navigator.clipboard?.writeText(u) || Promise.reject()).then(() => { t.textContent = "הועתק ✓"; }, () => { const i = $("#shareOut"); i.focus(); i.select(); t.textContent = "סמנו והעתיקו"; }); return; }
+  if (t.id === "shareNative") { navigator.share({ title: `FeedTrip: ${state.shareLink.name}`, url: state.shareLink.url }).catch(() => {}); return; }
+  if (t.matches("[data-importopen]")) { setAddBox(false); state.tool = "import"; state.importErrors = null; renderSheet(); setTimeout(() => $("#importIn")?.focus(), 60); return; }
+  if (t.id === "importFormat") { (navigator.clipboard?.writeText(FORMAT_HELP) || Promise.reject()).then(() => { t.textContent = "הועתק ✓"; }, () => { $("#importIn").value = FORMAT_HELP; }); return; }
+  if (t.id === "importGo") {
+    state.importDraft = $("#importIn").value;
+    const res = importTrip(state.importDraft);
+    if (res.errors) { state.importErrors = res.errors; renderSheet(); $(".importerr")?.scrollIntoView({ block: "nearest" }); return; }
+    state.importDraft = ""; state.importErrors = null; state.tool = null; renderSheet();
+    state.tab = "folders"; state.folder = res.folder.id; state.folderTab = res.days ? "route" : "list"; state.res = state.res || null;
+    render(); locateCurrent(); window.scrollTo?.({ top: 0, behavior: "smooth" });
+    setStatus(`ייבאתי את "${res.folder.name}": ${res.folder.places.length} מקומות${res.days ? `, ${res.days} ימים במסלול` : ""}.`);
+    return;
+  }
+  if (t.id === "sharedClose") { state.shared = null; history.replaceState(null, "", location.pathname + location.search); render(); locateCurrent(); return; }
+  if (t.id === "sharedSave") {
+    const sh = state.shared, res = importTrip(JSON.stringify({ name: sh.raw.name, days: Object.entries(sh.raw.titles).map(([d, title]) => ({ day: +d, title })), places: sh.raw.places }));
+    if (res.errors) { setStatus(res.errors[0], true); return; }
+    state.shared = null; history.replaceState(null, "", location.pathname + location.search);
+    state.tab = "folders"; state.folder = res.folder.id; state.folderTab = res.days ? "route" : "list"; render(); locateCurrent();
+    setStatus(`"${res.folder.name}" נשמר אצלך כטיול חדש. מכאן אפשר לערוך אותו.`);
+    return;
+  }
+  if (t.matches("[data-sstop]")) { if (e.target.closest(".vlink")) return; const id = t.dataset.sstop; state.shared.sel = state.shared.sel === id ? null : id; render(); $("#card")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (t.matches("[data-sday]")) { const d = +t.dataset.sday; state.shared.day = state.shared.day === d ? null : d; state.shared.sel = null; render(); $("#card")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (t.id === "showAll" && state.shared) { state.shared.sel = null; state.shared.day = null; render(); return; }
   if (t.id === "toolSearch" || t.id === "collectOpen") { state.tool = "search"; renderSheet(); setTimeout(() => $("#searchIn")?.focus(), 60); return; }
   if (t.id === "toolChat") { state.tool = "chat"; renderSheet(); return; }
   if (t.matches("[data-topic]")) { const i = $("#searchIn"); const base = i.value.replace(new RegExp("\s*(" + COLLECT_TOPICS.map(x => x[1]).join("|") + ")$", "i"), "").trim(); i.value = (base ? base + " " : "") + t.dataset.topic; i.focus(); return; }
@@ -1949,14 +2265,19 @@ function setAddBox(open){
   if (open) setTimeout(() => $("#url").focus(), 50);
 }
 $("#addBtn").onclick = () => setAddBox($("#addBox").hidden);
+document.addEventListener("change", async e => {
+  if (e.target.id !== "importFile" || !e.target.files?.[0]) return;
+  const f = e.target.files[0];
+  if (f.size > 2_000_000) { state.importErrors = ["הקובץ גדול מדי (יותר מ-2MB). קובץ טיול רגיל שוקל כמה קילובייטים."]; renderSheet(); return; }
+  state.importDraft = await f.text(); state.importErrors = null; renderSheet();
+});
 $("#helloAdd").onclick = () => setAddBox(true);
 
 /* shared from another app, or opened with ?url= */
 const qs = new URLSearchParams(location.search);
 const shared = qs.get("url") || qs.get("text") || qs.get("title");
 fixCities();
-render();
-locateCurrent();
+if (/^#trip=/.test(location.hash)) openSharedFromHash(); else { render(); locateCurrent(); }
 if (extractUrl(shared) || (shared && looksLikeChatRoute(shared))) { history.replaceState(null, "", location.pathname); scan(shared); }
 </script>
 </body>
