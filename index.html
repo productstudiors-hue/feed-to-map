@@ -1552,7 +1552,7 @@ function planDays(places, nDays, culinary = false, myHotel = null){
   return { byArea: false, rest: far, days, hotel: null };
 }
 // v1.58 route types: best (default, top-ranked, no overload) / food (culinary) / full (everything)
-const routeKindOf = ctx => state.routeKind?.[ctx] || "best";
+const routeKindOf = ctx => state.routeKind?.[ctx] || (ctx.startsWith("f:") ? state.folders.find(f => "f:" + f.id === ctx)?.routeKind : null) || "best";
 function routePool(places, kind){
   if (kind === "full") return places;
   if (kind === "food") {
@@ -1570,7 +1570,7 @@ function currentDays(ctx, places, itinerary){
     const inIt = new Set(itinerary.flatMap(d => (d.stops || []).map(s => s.id)));
     const { far } = destinationPlaces(places.filter(p => inIt.has(p.id) && p.lat && p.lng));
     const farIds = new Set(far.map(p => p.id));
-    return { byArea: true, rest: places.filter(p => !inIt.has(p.id) || farIds.has(p.id)), restWhy: "unscheduled", hotel: null, left: 0, days: itinerary.map(d => ({ day: d.day, title: d.title, name: d.title, stops: (d.stops || []).map(s => ({ p: byId[s.id], slot: s.slot })).filter(s => s.p && !farIds.has(s.p.id)) })).filter(d => d.stops.length) };
+    return { byArea: true, kind: routeKindOf(ctx), pool: inIt.size, rest: places.filter(p => !inIt.has(p.id) || farIds.has(p.id)), restWhy: "unscheduled", hotel: null, left: 0, days: itinerary.map(d => ({ day: d.day, title: d.title, name: d.title, stops: (d.stops || []).map(s => ({ p: byId[s.id], slot: s.slot })).filter(s => s.p && !farIds.has(s.p.id)) })).filter(d => d.stops.length) };
   }
   const kind = routeKindOf(ctx), pool = routePool(places, kind);
   const plan = planDays(pool, Math.max(1, Math.min(pool.length, n ?? defaultDays(pool))), kind === "food");
@@ -2714,7 +2714,7 @@ function tripJSON(ctx){
     d.stops.forEach(s => { if (!s.p || seen.has(s.p)) return; seen.add(s.p); places.push(row(s.p, dn, ++o)); });
   });
   t.places.forEach(p => { if (!seen.has(p)) { seen.add(p); places.push(row(p, null, null)); } });
-  return { format: TRIP_FORMAT, version: 1, name: t.name, exportedAt: new Date().toISOString().slice(0, 10), ...(days.length ? { days } : {}), places: places.filter(p => p.name) };
+  return { format: TRIP_FORMAT, version: 1, name: t.name, exportedAt: new Date().toISOString().slice(0, 10), route: { kind: plan.kind || routeKindOf(ctx), days: (plan.days || []).length }, ...(days.length ? { days } : {}), places: places.filter(p => p.name) };
 }
 
 /* -- checking a trip that came from outside: every problem, in Hebrew, with where it is -- */
@@ -2771,10 +2771,15 @@ function checkTrip(data){
       video: typeof p.video === "string" ? p.video.trim() : "", day: hasDay ? p.day : null, order: hasOrder ? p.order : null });
   });
   if (data.days != null && !Array.isArray(data.days)) err("\"days\" צריך להיות מערך של { \"day\": 1, \"title\": \"...\" }, או להשמיט אותו.");
+  let route = null;
+  if (data.route != null) {
+    if (!data.route || typeof data.route !== "object" || !["best", "food", "full"].includes(data.route.kind)) err("\"route.kind\" צריך להיות \"best\", \"food\" או \"full\".");
+    else route = { kind: data.route.kind, days: Number.isInteger(data.route.days) && data.route.days >= 0 && data.route.days <= 60 ? data.route.days : 0 };
+  }
   const titles = {};
   if (Array.isArray(data.days)) data.days.forEach(d => { if (d && Number.isInteger(d.day) && typeof d.title === "string") titles[d.day] = d.title.trim().slice(0, 60); });
   if (errors.length) return { errors };
-  return { trip: { name, places: out, titles } };
+  return { trip: { name, places: out, titles, route } };
 }
 // A checked trip -> places + route in the app's own shape
 function tripToApp(trip){
@@ -2786,15 +2791,15 @@ function tripToApp(trip){
   }));
   const dayNums = [...new Set(trip.places.map(p => p.day).filter(d => d != null))].sort((a, b) => a - b);
   const itinerary = dayNums.map((d, k) => ({ day: k + 1, title: trip.titles[d] || "", stops: trip.places.map((p, i) => [p, places[i]]).filter(([p]) => p.day === d).sort((a, b) => a[0].order - b[0].order).map(([, q]) => ({ id: q.id })) }));
-  return { places, itinerary, city: guess };
+  return { places, itinerary, city: guess, route: trip.route || null };
 }
 function importTrip(text){
   const res = parseTripText(text);
   if (res.errors) return res;
-  const { places, itinerary } = tripToApp(res.trip);
+  const { places, itinerary, route } = tripToApp(res.trip);
   let f = state.folders.find(x => normName(x.name) === normName(res.trip.name));
-  if (f) { const seen = new Set(f.places.map(p => key(p))); places.forEach(p => { if (!seen.has(key(p))) f.places.push(p); }); if (!f.itinerary && itinerary.length) f.itinerary = itinerary; }
-  else { f = { id: "f" + Date.now().toString(36), name: res.trip.name, places, itinerary: itinerary.length ? itinerary : null, imported: Date.now() }; state.folders.push(f); }
+  if (f) { const seen = new Set(f.places.map(p => key(p))); places.forEach(p => { if (!seen.has(key(p))) f.places.push(p); }); if (!f.itinerary && itinerary.length) { f.itinerary = itinerary; if (route) { f.routeKind = route.kind; f.routeDays = route.days; } } }
+  else { f = { id: "f" + Date.now().toString(36), name: res.trip.name, places, itinerary: itinerary.length ? itinerary : null, imported: Date.now(), ...(route ? { routeKind: route.kind, routeDays: route.days } : {}) }; state.folders.push(f); }
   saveFolders();
   // the route came with the trip: show it as is, without asking "full or short"
   return { folder: f, days: itinerary.length };
@@ -2810,11 +2815,11 @@ function slimTrip(obj){
   const places=obj.places.map(p=>[p.name, p.type==="food"?1:0,
     p.lat!=null?Math.round(p.lat*1e5)/1e5:0, p.lng!=null?Math.round(p.lng*1e5)/1e5:0,
     p.day||0, p.order||0, vi(p.video), p.lat!=null?"":(p.address||"")]);
-  return [obj.name, (obj.days||[]).map(d=>[d.day,d.title]), vids, places];
+  return [obj.name, (obj.days||[]).map(d=>[d.day,d.title]), vids, places, obj.route ? [{best:0,food:1,full:2}[obj.route.kind] ?? 0, obj.route.days || 0] : null];
 }
 function unslimTrip(a){
-  const [name,days,vids,places]=a;
-  return { name, days:(days||[]).map(([day,title])=>({day,title})),
+  const [name,days,vids,places,route]=a;
+  return { name, route: Array.isArray(route) ? { kind: ["best","food","full"][route[0]] || "best", days: route[1] || 0 } : null, days:(days||[]).map(([day,title])=>({day,title})),
     places:places.map(([n,t,lat,lng,day,order,v,addr])=>({name:n,type:t?"food":"site",
       address:addr||"", lat:lat||null, lng:lng||null, video:v?vids[v-1]||"":"", day:day||null, order:order||null})) };
 }
@@ -2855,7 +2860,7 @@ async function openSharedFromHash(){
     const res = checkTrip(await unpackTrip(code));
     if (res.errors) throw new Error(res.errors[0]);
     const app = tripToApp(res.trip);
-    state.shared = { ...app, name: res.trip.name, titles: res.trip.titles, raw: res.trip, sel: null, day: null };
+    state.shared = { ...app, name: res.trip.name, titles: res.trip.titles, route: res.trip.route || null, raw: res.trip, sel: null, day: null };
   } catch (e) {
     state.shared = null; document.body.classList.remove("viewonly");
     history.replaceState(null, "", location.pathname + location.search);
@@ -2881,7 +2886,8 @@ function renderShared(){
   const src = sel ? embedOne(sel, "") : embedAll(mapSet.map(p => ({ ...p, query: where(p) })), "", "full");
   if ($("#gmap").dataset.src !== src) { $("#gmap").src = src; $("#gmap").dataset.src = src; }
   $("#title").textContent = sh.name;
-  $("#meta").innerHTML = `<span>${flagOf(sh.name)} ${sh.places.length} מקומות${days.length ? ` · ${days.length} ימים` : ""}</span>`;
+  const routeLabel = sh.route ? { best: "מסלול הכי מומלץ", food: "מסלול קולינרי", full: "מסלול מלא" }[sh.route.kind] : "";
+  $("#meta").innerHTML = `<span>${flagOf(sh.name)} ${sh.places.length} מקומות${days.length ? ` · ${days.length} ימים` : ""}${routeLabel ? ` · ${routeLabel}` : ""}</span>`;
   $("#mapLabel").textContent = sel ? sel.name : sh.day != null ? `${dayLabel(sh.day + 1)}: ${days[sh.day]?.title || ""}` : (days.length ? "כל הימים, לפי סדר המסלול" : "כל המקומות");
   $("#showAll").hidden = !sel && sh.day == null;
   $("#openG").href = sel ? openOne({ ...sel, mapsUrl: sel.lat != null ? `https://www.google.com/maps/search/?api=1&query=${sel.lat},${sel.lng}` : "" }, "") : openRoute(mapSet.map(p => ({ ...p, query: where(p) })), "");
@@ -3063,7 +3069,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.95</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.96</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
@@ -3197,7 +3203,7 @@ document.addEventListener("click", e => {
   if (t.id === "shareCopy") { const u = state.shareLink?.url; (navigator.clipboard?.writeText(u) || Promise.reject()).then(() => { t.textContent = "הועתק ✓"; }, () => { t.textContent = "ההעתקה נכשלה"; }); return; }
   if (t.id === "sharedClose") { state.shared = null; history.replaceState(null, "", location.pathname + location.search); render(); locateCurrent(); return; }
   if (t.id === "sharedSave") {
-    const sh = state.shared, res = importTrip(JSON.stringify({ name: sh.raw.name, days: Object.entries(sh.raw.titles).map(([d, title]) => ({ day: +d, title })), places: sh.raw.places }));
+    const sh = state.shared, res = importTrip(JSON.stringify({ name: sh.raw.name, route: sh.raw.route || null, days: Object.entries(sh.raw.titles).map(([d, title]) => ({ day: +d, title })), places: sh.raw.places }));
     if (res.errors) { setStatus(res.errors[0], true); return; }
     state.shared = null; history.replaceState(null, "", location.pathname + location.search);
     state.tab = "folders"; state.folder = res.folder.id; state.folderTab = res.days ? "route" : "list"; state.view = "trip"; render(); locateCurrent();
@@ -3312,7 +3318,7 @@ const splashEl = document.querySelector("#splash");
 if (splashEl) {
   let splashSeen = false;
   try { splashSeen = localStorage.getItem("ftm_splash_seen") === "1"; localStorage.setItem("ftm_splash_seen", "1"); } catch {}
-  if (location.hash.startsWith("#trip=") || qs.get("url") || qs.get("text")) splashEl.remove();
+  if (location.hash.startsWith("#trip=") || location.hash.startsWith("#t=") || qs.get("url") || qs.get("text")) splashEl.remove();
   else {
     if (splashSeen) splashEl.classList.add("short");
     splashEl.addEventListener("pointerdown", () => { splashEl.classList.add("gone"); setTimeout(() => splashEl.remove(), 350); });
@@ -3331,7 +3337,7 @@ fixCities();
   } else if (state.res) state.view = "trip";
   else state.view = "home";
 })();
-if (/^#trip=/.test(location.hash)) openSharedFromHash(); else { render(); locateCurrent(); }
+if (/^#(?:trip|t)=/.test(location.hash)) openSharedFromHash(); else { render(); locateCurrent(); }
 if (extractUrl(shared)) { history.replaceState(null, "", location.pathname); scan(shared); }
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
@@ -3357,7 +3363,7 @@ const FT_EN = [
 ["טיול ששותף איתך","A trip shared with you"],["ככה החבר שיתף את הטיול: מפה, מקומות ומסלול לפי ימים. אפשר לשמור עותק אצלך.","Your friend shared this trip: map, places and a day-by-day route. You can save your own copy."],
 ["שמור עותק אצלי","Save a copy"],["ל-FeedTrip שלי","To my FeedTrip"],["צפייה בלבד","View only"],
 
-["איזה מסלול בא לך?","What kind of route?"],["הכי מומלץ","Top picks"],["השווים ביותר, בלי עומס","The best ones, no overload"],["קולינרי","Culinary"],["אוכל וקפה במרכז","Food & coffee first"],["מלא","Full"],["חלוקה לימים","Split into days"],["עצירות ביום, בקצב נעים","stops a day, easy pace"],["כל יום באזור אחד","each day in one area"],["היום הכי שווה","Best day"],
+["מסלול הכי מומלץ","Top-picks route"],["מסלול קולינרי","Culinary route"],["מסלול מלא","Full route"],["איזה מסלול בא לך?","What kind of route?"],["הכי מומלץ","Top picks"],["השווים ביותר, בלי עומס","The best ones, no overload"],["קולינרי","Culinary"],["אוכל וקפה במרכז","Food & coffee first"],["מלא","Full"],["חלוקה לימים","Split into days"],["עצירות ביום, בקצב נעים","stops a day, easy pace"],["כל יום באזור אחד","each day in one area"],["היום הכי שווה","Best day"],
 ["מקומות","places"],["מקום","place"],["ימים","days"],["יום","Day"],["עצירות","stops"],["ניווט","Navigate"],["במפה","On map"],
 ["עוד מקומות בטיול","More places in this trip"],["המקומות בטיול","Places in this trip"],["הסרטון המקורי","Original video"],
 ["כל הימים, לפי סדר המסלול","All days, in route order"],["ל־",""],["מקומות אין מיקום מדויק, והמפה מחפשת אותם לפי השם.","places have no exact location; the map searches them by name."],
