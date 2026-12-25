@@ -1129,6 +1129,7 @@ async function scanCore(url, onSay){
     return { j: cached, cached: true };
   }
   scanCtl = new AbortController(); scanTimedOut = false;
+  ocrWorker().catch(() => {}); // v1.97 speed: Tesseract loads while the server scans, not after
   const scanTimer = setTimeout(() => { scanTimedOut = true; scanCtl?.abort(); }, 90000);
   try {
     const r = await fetch(API, { method:"POST", headers:{ "Content-Type":"application/json", Authorization:`Bearer ${ANON}`, apikey: ANON }, body: JSON.stringify({ url, pin: store.get("ftm_pin", "") }), signal: scanCtl.signal });
@@ -1143,15 +1144,21 @@ async function scanCore(url, onSay){
     }
     // Instagram photo/carousel posts carry the place names ON the slides, not in the caption:
     // OCR always runs for /p/ posts and merges with whatever the caption gave (deduped in verify).
-    await mergeCaptionPlaces(j).catch(() => 0);
     const igPhotoPost = j.source?.platform === "instagram" && /instagram\.com\/p\//i.test(j.source?.url || url);
     // v1.77: London bakeries part 1 stopped at 3 — caption gave a few, the rest were
     // on screen and OCR never ran. Run OCR when few places or title promises more.
     const promised = Math.max(0, ...((j.title || "").match(/\d{1,2}/g) || []).map(Number).filter(n => n >= 4 && n <= 30));
-    if (!j.places.length || igPhotoPost || j.places.length <= 3 || promised > j.places.length) {
-      say(j.places.length ? "קורא גם את הטקסט שעל תמונות הפוסט…" : "בכיתוב אין שמות של מקומות, אז אני קורא את הטקסט שמופיע בסרטון עצמו…");
-      await ocrVideo(j, { silent: true, signal: scanCtl.signal });
-    }
+    const ocrNeeded = !j.places.length || igPhotoPost || j.places.length <= 3 || promised > j.places.length;
+    // v1.97 speed: caption-merge (network verify) and OCR (media+frames) are independent —
+    // run them together instead of back-to-back; dedupe by name after both land.
+    if (ocrNeeded) say(j.places.length ? "קורא גם את הטקסט שעל תמונות הפוסט…" : "בכיתוב אין שמות של מקומות, אז אני קורא את הטקסט שמופיע בסרטון עצמו…");
+    await Promise.all([
+      mergeCaptionPlaces(j).catch(() => 0),
+      ocrNeeded ? ocrVideo(j, { silent: true, signal: scanCtl.signal }) : Promise.resolve(0),
+    ]);
+    { const seen = new Set(); j.places = j.places.filter(p => { const k = norm(p.name).replace(/\s+/g, ""); if (seen.has(k)) return false; seen.add(k); return true; }); }
+    // Caption merge may still leave few places when OCR was skipped on the pre-merge count.
+    if (!ocrNeeded && j.places.length <= 3 && promised > j.places.length) await ocrVideo(j, { silent: true, signal: scanCtl.signal });
     if (!j.places.length) return { partial: j.ocrPartial ? j : null, error: j.ocrEmpty ? "בכיתוב אין שמות של מקומות, ולא הצלחתי לקרוא טקסט מהתמונות של הסרטון — אולי הוא קטן או מטושטש מדי." : j.ocrFailed ? "בכיתוב אין שמות של מקומות, ולא הצלחתי להוריד את הסרטון כדי לקרוא את הטקסט שבו. נסה שוב בעוד דקה." : j.ocrPartial ? "לא מצאתי שמות של מקומות בכיתוב ובתמונות הפוסט." : "קראתי את הכיתוב ואת הטקסט שבסרטון, ולא מצאתי בהם שמות של מקומות." };
     j.key = vidKey(j); j.scanV = 3;
     if (j.geocoder === "google") { state.google = true; j.places.forEach(p => { if (p.source === "google" || p.lat || p.img) p.gTried = true; }); } else if (j.geocoder === "device") state.google = false;
@@ -2058,15 +2065,17 @@ function locateCurrent(){
   } else if (state.res) {
     const v = state.res;
     const done = () => { copyToFolders(v); saveFeed(); saveFolders(); scheduleRender(); };
-    // Watch the video (if Gemini is set), then Google (if its key is set); the free lookups fill only what is left.
-    deepScan(v).then(async () => { done(); await ocrVideo(v); }) // v1.77: OCR also after deep — deepTried used to skip it, freezing lists at 3
-    .then(() => {
-      done();
-      // v1.56: Google runs alongside, never in front — a bad/slow key must not delay
-      // locations or the Wikipedia/Commons photo fallback.
+    // v1.97 speed: locations/photos/Google start NOW, in parallel with deep+OCR —
+    // they used to wait behind a deep scan of up to a minute, so the list sat blank.
+    // When deep/OCR add places, the same pass runs again for the newcomers only
+    // (locate/photo skip places already tried).
+    const enrich = () => {
       googleEnrich(v.places, v.city).then(done);
       Promise.all([locatePlaces(v.places, v.city, done), photoPlaces(v.places, v.city, done)]).then(() => nearPhotos(v.places, done));
-    });
+    };
+    enrich();
+    deepScan(v).then(async () => { done(); await ocrVideo(v); }) // v1.77: OCR also after deep — deepTried used to skip it, freezing lists at 3
+    .then(() => { done(); enrich(); });
   }
 }
 
@@ -2206,8 +2215,10 @@ async function ocrImages(images, onProgress, signal){
   // tighter second-pass threshold, 120s deadline, and early stop once enough place candidates
   // were read — later frames of a list video mostly repeat names already seen.
   const parallel = images.length > 5 && (navigator.hardwareConcurrency || 4) >= 4;
-  const workers = [await ocrWorker()];
-  if (parallel) { try { workers.push(await ocrWorker(true)); } catch { /* one worker still works */ } }
+  // v1.97: both workers load together (second used to wait for the first).
+  const workers = (await Promise.allSettled(parallel ? [ocrWorker(), ocrWorker(true)] : [ocrWorker()]))
+    .filter(r => r.status === "fulfilled").map(r => r.value);
+  if (!workers.length) throw new Error("tesseract");
   const lines = new Set();
   const add = arr => {
     arr.forEach(l => lines.add(l));
@@ -3069,7 +3080,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.96</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.97</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
