@@ -1,8 +1,8 @@
 /* FeedTrip service worker: offline shell + versioned cache.
    Navigations are network-first (fresh app when online, cached shell when not);
    static assets are stale-while-revalidate. Bump VERSION on each release. */
-const VERSION = "feedtrip-v1.48";
-const SHELL = ["./", "./index.html", "./welcome.html", "./manifest.json?v=144",
+const VERSION = "feedtrip-v1.49";
+const SHELL = ["./", "./index.html", "./manifest.json?v=144",
   "./icon.svg?v=144", "./icon-maskable.svg?v=144",
   "./icon-192.png?v=144", "./icon-512.png?v=144",
   "./icon-maskable-512.png?v=144", "./apple-touch-icon.png?v=144"];

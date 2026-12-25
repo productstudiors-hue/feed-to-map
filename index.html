@@ -56,7 +56,6 @@ body.has-feed .hero,body.has-feed .hero-sub{display:none}
   background-origin:border-box;background-clip:padding-box,border-box}
 .scan input{flex:1;min-width:0;font:inherit;font-size:15px;direction:ltr;text-align:left;color:var(--ink);background:transparent;border:0;padding:10px 10px;outline:none}
 .scan input::placeholder{direction:rtl;text-align:right;color:var(--muted)}
-#pinForm.scan input{direction:rtl;text-align:right}
 button,.btn{font:inherit;font-weight:500;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;white-space:nowrap}
 button:active,.btn:active{transform:scale(.98)}
 button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);border-radius:12px;font-weight:700;padding:11px 20px;font-size:15px}
@@ -179,7 +178,6 @@ button:disabled{opacity:.55;cursor:default}
 .newf label{font-size:13px;font-weight:600;color:var(--muted)}
 .newf input,.sheet input{font:inherit;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--surface);color:var(--ink)}
 .reset{margin-top:36px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-#resetAsk{background:transparent;border-color:transparent;color:var(--muted);text-decoration:underline;padding-inline:0;font-size:13px}
 /* ---------- gentle & sweet ---------- */
 :root{--paper:#F8F6FF;--surface:#FFFFFF;--ink:#3B3654;--muted:#655F82;--line:#ECE9F5;--soft:#F1EEFA;
   --brand:#3B3654;--pin:#C93A56;--pin-ink:#FFFFFF;--blush:#FFC9D4;--face:#3B3654;--mint:#BDEBDD;--mint-ink:#1F6B55;
@@ -192,12 +190,6 @@ h1,h2,h3,.sec,.tabs button,.catbar button{font-family:var(--f-display);font-weig
 .logo .pal{width:26px;height:32px}
 .brand h1{font-family:var(--f-display);font-weight:400;font-size:22px;letter-spacing:.2px}
 .brand h1::before{display:none}
-.hdr{display:flex;align-items:center;gap:10px}
-.toolbtn{position:relative;width:42px;height:42px;padding:0;border-radius:50%;border:0;background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}.toolbtn svg{width:20px;height:20px}
-.toolbtn .badge{position:absolute;top:-2px;inset-inline-end:-2px;min-width:12px;height:16px;border-radius:99px;background:var(--pin);color:#fff;font-size:10.5px;line-height:16px;padding:0 3px;border:2px solid var(--paper);box-sizing:content-box}.toolbtn .badge[hidden]{display:none}
-.addbtn{width:42px;height:42px;padding:0;border-radius:50%;border:0;background:var(--ink);color:var(--paper);font-size:26px;line-height:1;box-shadow:var(--shadow);transition:transform .2s ease}
-.addbtn span{display:block;margin-top:-2px}
-.addbtn.on{transform:rotate(45deg)}
 .hello{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:26px 8px 8px}
 .hello-pal .pal{width:84px;height:105px;animation:bob 3.2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
@@ -342,19 +334,13 @@ body.busy .status::after,body.busy #geoNote::after{animation:bob 1s ease-in-out 
 /* ---- folders tab: tabs first, then the folder ---- */
 body.infolders #card,body.infolders #panel{order:2}
 body.infolders #tabs{order:1}
-body.infolders #resetBox{order:3}
-.ftabs{margin:12px 0 4px}
-.ftabs .n{color:var(--muted);font-size:12px}
 /* ---- scanning: Pinny reads the video ---- */
 .scancard{display:none;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:30px 12px 18px}
 body.busy .scancard{display:flex}
-body.busy .hello,body.busy #status,body.busy #geoNote,body.busy #homeChat{display:none!important}
+body.busy .hello,body.busy #status,body.busy #geoNote{display:none!important}
 .homesearch{margin:12px 0 0}.homesearch:empty,.homechat:empty{display:none}
 .sico{flex:0 0 34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--mint);color:var(--mint-ink)}.sico svg{width:20px;height:20px}
-.collect{background:var(--surface);border-radius:22px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;border:1.5px solid var(--pin)}
-.collect .row{flex-wrap:wrap}.collect .btn.tt,.collect .btn.ig{flex:1 1 130px}
 .dots{display:flex;gap:6px}.dots .pd{flex:1;height:6px;border-radius:99px;background:var(--soft)}.dots .pd.need{background:var(--sel);box-shadow:inset 0 0 0 1.5px var(--blush)}.dots .pd.on{background:var(--pin)}
-.collectbar{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:18px;padding:8px 8px 8px 10px;box-shadow:var(--shadow);border:1.5px solid var(--pin)}
 .cb-main{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:2px;text-align:right;white-space:normal;justify-content:flex-start;box-shadow:none}
 .cb-main>span:last-child{display:flex;flex-direction:column;min-width:0}.cb-main b{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cb-main .sub{font-size:12.5px}
 .cb-x{flex:0 0 34px;height:34px;padding:0;border-radius:50%;border:0;background:var(--soft);color:var(--muted);font-size:18px}
@@ -362,7 +348,6 @@ body.busy .hello,body.busy #status,body.busy #geoNote,body.busy #homeChat{displa
 .sheet .chatin{width:100%;box-sizing:border-box;font:inherit;font-size:14.5px;border:0;background:var(--soft);border-radius:14px;padding:12px;color:var(--ink);resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border-radius:99px;padding:5px 12px;font-size:13.5px;background:var(--soft);border-color:transparent}
 .tiny{font-size:12.5px;margin:0}
-.homechat{margin:14px 0 4px}.homechat .chatadd{margin:0;background:var(--surface);box-shadow:var(--shadow);border-style:solid;border-color:transparent}.homechat .chatbox{margin:0}
 .scanart{position:relative;width:150px;height:170px}
 .scanvid{position:absolute;inset:0 24px 10px 0;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,var(--sel),var(--soft));box-shadow:var(--shadow);transform:rotate(-5deg)}
 .scanvid i:not(.beam){position:absolute;right:14px;height:9px;border-radius:9px;background:var(--surface);opacity:.9}
@@ -388,7 +373,7 @@ body.busy .hello,body.busy #status,body.busy #geoNote,body.busy #homeChat{displa
 .importerr ul{margin:6px 0 0;padding-inline-start:18px;display:flex;flex-direction:column;gap:4px}
 @media (prefers-color-scheme: dark){.importerr{background:#3A2030;color:#FFC2CC}}
 .filebtn{cursor:pointer}
-body.viewonly .hdr,body.viewonly #feedBar,body.viewonly #homeChat,body.viewonly .hello,body.viewonly #tabs,body.viewonly #addBox,body.viewonly #resetBox{display:none!important}
+body.viewonly #feedBar,body.viewonly .hello,body.viewonly #tabs,body.viewonly #addBox{display:none!important}
 .viewbar{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow);margin:0 0 10px}
 body.viewonly #homeSearch{margin:4px 0 14px}body.viewonly #homeSearch .row{margin:0}
 .viewbar>span:last-child{display:flex;flex-direction:column}.viewbar b{font-weight:600}
@@ -396,26 +381,8 @@ body.viewonly #homeSearch{margin:4px 0 14px}body.viewonly #homeSearch .row{margi
 .sstop .stop{flex:1;min-width:0;display:flex;flex-direction:column}.sstop.on b{color:var(--pin)}
 .vlink{flex:0 0 auto;text-decoration:none;font-size:16px;padding:4px}
 /* ---- route from a chat ---- */
-.chatadd{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:12px 14px;border-radius:20px;border:1.5px dashed var(--line);background:transparent;text-align:right;color:var(--ink);font:inherit}
-.chatadd>span:not(.plus){flex:1;min-width:0;display:flex;flex-direction:column}
-.chatadd .plus{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--paper);font-size:20px}
-.chat-pal{flex:0 0 34px;width:34px;height:43px}
-.chatadd{white-space:normal;justify-content:flex-start;box-sizing:border-box;max-width:100%;font-weight:400}
-.chatadd b{font-weight:600}.chatadd .sub{white-space:normal;line-height:1.4;margin-top:2px}
-.chatbox .row{flex-wrap:wrap}.chatbox .row .btn,.chatbox .row button{white-space:nowrap}
-.chatbox{margin:12px 0 0;background:var(--surface);border-radius:22px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
-.chathead{display:flex;gap:12px;align-items:flex-start}.chathead p{margin:2px 0 0}
-.chatbox textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14.5px;border:0;background:var(--soft);border-radius:14px;padding:12px;color:var(--ink);resize:vertical}
-.chatactions{margin:0 0 8px}
 .src{flex:0 0 auto;font-size:11.5px;border-radius:99px;padding:2px 8px;background:var(--soft);color:var(--muted);white-space:nowrap}
 .src.vid{background:var(--sel);color:var(--ink)}
-.focus{display:flex;gap:8px;margin:12px 0 0;overflow-x:auto;scrollbar-width:none}
-.focus button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:14px;padding:10px 12px;background:var(--surface);box-shadow:0 2px 8px rgba(59,54,84,.06);font-weight:500}
-.focus button .ci{width:17px;height:17px;stroke-width:2;color:inherit}
-.focus button .n{color:var(--muted);font-size:12px}
-.focus button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.focus button[aria-pressed="true"] .n{color:inherit;opacity:.7}
-.focus button:disabled{opacity:.4}
 /* ---- route: legs and busy hours ---- */
 .day .stops li.leg{padding:0 0 0 0;min-height:0;margin:-2px 0}
 .day .stops li.leg span{margin-inline-start:48px;font-size:12px;color:var(--muted);background:var(--soft);border-radius:8px;padding:1px 8px}
@@ -425,20 +392,13 @@ body.viewonly #homeSearch{margin:4px 0 14px}body.viewonly #homeSearch .row{margi
 .crowd.busy{color:#C76A12}
 @media (prefers-color-scheme: dark){.crowd.busy{color:#F2B266}}
 /* ---- route: question, choice, best day ---- */
-.askroute{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border-radius:22px;padding:18px;box-shadow:var(--shadow);margin-top:12px}
-.askroute .ask-pal{flex:0 0 44px;height:55px;animation:bob 3.2s ease-in-out infinite}
-.askroute b{font-family:var(--f-display);font-weight:400;font-size:19px}
-.askroute p{margin:4px 0 12px;color:var(--muted)}
-.seg{display:flex;gap:4px;background:var(--soft);border-radius:14px;padding:4px;margin:12px 0 4px}
-.seg button{flex:1;border:0;background:transparent;border-radius:10px;padding:8px;color:var(--muted);font-weight:500}
-.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(59,54,84,.08)}
 .bestnote{display:flex;gap:10px;align-items:center;margin:0 0 12px;background:var(--sel);border-radius:18px;padding:10px 14px;font-size:14.5px}
 .bestnote .best-pal{flex:0 0 26px;height:33px}
 .day.best{box-shadow:0 0 0 2px var(--pin),var(--shadow)}
 .besttag{align-self:flex-start;font-size:11.5px;font-weight:600;color:#C2456A;background:var(--sel);border-radius:8px;padding:1px 8px;margin-bottom:3px}
 @media (prefers-color-scheme: dark){.besttag{color:var(--pin)}}
 @media (min-width:600px){.card,.tabs,.catbar,.vids{margin-inline:0}.map{border-radius:18px;overflow:hidden}.tabs{padding:0}}
-.scan input,.sheet input,.sheet textarea,.chatbox textarea,.newf input{font-size:16px}
+.scan input,.sheet input,.sheet textarea,.newf input{font-size:16px}
 .small{min-height:40px}
 .vdel{width:36px;height:36px;font-size:13px}
 .mapbtn{width:40px;height:40px}
@@ -446,7 +406,6 @@ body.viewonly #homeSearch{margin:4px 0 14px}body.viewonly #homeSearch .row{margi
 .catbar button{min-height:40px}
 .stepper button{min-width:40px;min-height:40px}
 .place:focus-visible{outline:3px solid var(--brand);outline-offset:-3px;border-radius:14px}
-.toolbtn .badge{color:var(--pin-ink)}
 #undoToast{position:fixed;inset-inline:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;max-width:528px;margin:0 auto;background:var(--ink);color:var(--paper);border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14.5px}
 #undoToast span{flex:1;min-width:0}
 #undoToast button{background:transparent;border:0;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:40px;padding:6px 4px}
@@ -462,8 +421,6 @@ body.viewonly #homeSearch{margin:4px 0 14px}body.viewonly #homeSearch .row{margi
   --focus:#B9A7FF;--surface:#23203C;--line:#38335A;--shadow-sm:0 2px 8px rgba(0,0,0,.30);--shadow-md:0 10px 30px rgba(0,0,0,.42)}}
 body{background:radial-gradient(120% 60% at 85% -10%,rgba(255,143,163,.20),transparent 60%),radial-gradient(100% 50% at 0% 0%,rgba(109,75,216,.14),transparent 55%),var(--paper);background-attachment:fixed}
 .brand h1{font-size:24px}
-.addbtn,.toolbtn{width:var(--tap);height:var(--tap)}
-.addbtn{background:var(--grad);color:#fff;box-shadow:0 8px 20px rgba(201,58,86,.35)}
 .hello h2{font-size:32px;line-height:1.15}
 .hello .hi{color:var(--accent-text)}
 .addbox{border-radius:var(--r-xl);box-shadow:var(--shadow-md);border:1px solid var(--line)}
@@ -480,8 +437,7 @@ button.primary,.save-all,.primary-link{background:var(--grad);color:#fff;border:
 .acts .btn,.acts button,.small{min-height:var(--tap)}
 .vdel,.cb-x{width:36px;height:36px;min-height:36px}
 .linkish{min-height:var(--tap);padding-inline:10px}
-.num,.snum,.toolbtn .badge{color:var(--pin-ink)}
-.toolbtn .badge{font-size:11px}
+.num,.snum{color:var(--pin-ink)}
 .sheet{max-height:82dvh;border-radius:28px 28px 0 0;box-shadow:var(--shadow-md)}
 .map{height:min(46dvh,380px)}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
@@ -520,12 +476,8 @@ h1,h2,h3,.sec,.feedhead b,.fname,.daytitle b{font-family:var(--f-display);font-w
 .brand h1{display:block;font-size:23px;font-weight:800;color:var(--navy);background:none;-webkit-text-fill-color:currentColor}
 @media (prefers-color-scheme:dark){.brand h1{color:#fff}}
 .brand h1 .trip{color:var(--teal)}
-.hdr{display:flex;align-items:center;gap:7px}
 .brand .count{color:var(--muted);font-size:12px;font-weight:600}
-.toolbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface);box-shadow:none;color:var(--navy)}
 @media (prefers-color-scheme:dark){.toolbtn{color:var(--ink)}}
-.addbtn{width:44px;height:44px;border-radius:12px;background:var(--coral);color:#fff;font-size:26px;box-shadow:none}
-.langbtn{min-height:42px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--surface);
   color:var(--teal);font-weight:800;font-size:13.5px}
 @media (max-width:430px){.brand .count{display:none}}
 /* hero / hello: editorial minimal, no mascot */
@@ -596,10 +548,6 @@ button.primary,.primary-link{background:var(--coral);color:#fff;border:0;border-
 .daynum{border-radius:12px;background:var(--navy);color:#fff;font-weight:800}
 .daynum small{color:rgba(255,255,255,.8)}
 .snum{background:var(--coral);color:#fff;font-weight:800}
-.seg{border-radius:12px;background:var(--soft)}
-.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
-.askroute,.chatbox,.collect{border:1px solid var(--line);border-radius:16px;box-shadow:none;background:var(--surface)}
-.focus button[aria-pressed="true"]{background:var(--teal);color:#fff}
 .fcard{border:1px solid var(--line);border-radius:16px;box-shadow:none;background:var(--surface);animation:none;text-align:start}
 .tiles{height:120px}
 .tile{border-radius:10px;background:var(--soft)}
@@ -613,9 +561,6 @@ button.primary,.primary-link{background:var(--coral);color:#fff;border:0;border-
 .fbtn{border-radius:12px}
 .empty{background:var(--soft);border-radius:16px;box-shadow:none}
 .status:not(:empty),#geoNote:not([hidden]){border-radius:12px;box-shadow:none;border:1px solid var(--line)}
-.collectbar{border-radius:14px;border:1.5px solid var(--teal)}
-.chatadd{border-radius:14px;border:1.5px dashed var(--teal);background:var(--surface)}
-.chatadd .plus{background:var(--teal);color:#fff}
 :linkish{color:var(--teal)}
 :focus-visible{outline:2.5px solid var(--teal);outline-offset:2px}
 [dir="ltr"] .steps li,[dir="ltr"] .hello{text-align:left}
@@ -625,7 +570,7 @@ button.primary,.primary-link{background:var(--coral);color:#fff;border:0;border-
 .cat-cafe,.cat-nature{background:#E6F4F3}
 .cat-food,.cat-bar,.cat-shop{--ci:#D84A42}.cat-site,.cat-museum,.cat-stay{--ci:#142A46}
 .cat-cafe,.cat-nature{--ci:#0B7C77}
-html[dir="ltr"] #searchIn,html[dir="ltr"] #ctName,html[dir="ltr"] #nf,html[dir="ltr"] #pin{direction:ltr!important;text-align:left!important}
+html[dir="ltr"] #nf{direction:ltr!important;text-align:left!important}
 
 /* v1.42: nearby & open now, scan queue, share QR */
 .nearbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
@@ -691,13 +636,11 @@ html[dir="ltr"] #searchIn,html[dir="ltr"] #ctName,html[dir="ltr"] #nf,html[dir="
 
 /* v1.46 (POC approved by Rafi): clean header, fixed bottom nav, focused home,
    uniform trip cards, sticky map + share, ordered share sheet, one More sheet */
-.hdr .langbtn,.hdr #ver,.hdr .toolbtn{display:none!important}
 .hello .linkish{width:100%;padding:17px;font-size:17px;border-radius:14px}
 body.has-feed .hello{display:flex}
 body.view-trip .hello,body.view-trips .hello{display:none!important}
 body.view-home #card,body.view-home #tabs,body.view-home #panel{display:none!important}
-body.view-trips #feedBar,body.view-trip #feedBar{display:none!important}
-#resetBox{display:none!important}
+body.view-home #feedBar,body.view-trip #feedBar{display:none!important}
 .tabs{position:static;max-width:none;margin:2px 0 0;padding:4px;gap:4px;border:1px solid var(--line);
   border-radius:14px;background:var(--soft);box-shadow:none}
 .tabs button{min-height:46px;border-radius:11px;font-size:14.5px}
@@ -770,8 +713,7 @@ body.viewonly #mainNav{display:none!important}
   <div class="stag">מהסרטון לטיול</div>
 </div>
 <main class="app">
-  <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg><h1 dir="ltr">Feed<span class="trip">Trip</span></h1></div>
-    <div class="hdr"><button class="langbtn" id="langBtn" type="button" aria-label="Language / שפה">EN</button><span class="count" id="ver">v1.48</span><button class="addbtn" id="addBtn" type="button" aria-expanded="false" aria-controls="addBox" aria-label="הוספת קישור לסרטון"><span aria-hidden="true">+</span></button></div></header>
+  <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg><h1 dir="ltr">Feed<span class="trip">Trip</span></h1></div></header>
 
 
   <div class="addbox" id="addBox" hidden>
@@ -788,15 +730,8 @@ body.viewonly #mainNav{display:none!important}
 
   <section class="homesearch" id="homeSearch"></section>
   <section class="hello" id="hello">
-    <div class="hello-pal"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg></div>
     <p class="hi">מהסרטון לטיול</p>
     <h2>רואים סרטון.<br>יוצא טיול.</h2>
-    <p>מעבירים סרטון טיול או אוכל ל-FeedTrip, ומקבלים תכנון טיול עם מקומות על מפה — שומרים בתיקייה ומשתפים לחבר.</p>
-    <ol class="steps">
-      <li>רואים סרטון בטיקטוק או באינסטגרם ולוחצים שיתוף</li>
-      <li>מעבירים ל-FeedTrip — נוצר תכנון טיול על מפה</li>
-      <li>שומרים בתיקייה לפעם הבאה ומשתפים את הטיול לחבר</li>
-    </ol>
     <button class="linkish" id="helloAdd" type="button">הדביקו קישור לסרטון</button>
   </section>
 
@@ -819,13 +754,6 @@ body.viewonly #mainNav{display:none!important}
 
   <nav class="tabs" role="tablist" id="tabs" hidden></nav>
   <section id="panel" role="tabpanel" tabindex="0"></section>
-  <footer class="reset" id="resetBox">
-    <button class="small" id="resetAsk" type="button">איפוס האפליקציה</button>
-    <div id="resetConfirm" class="setup" hidden>
-      <p style="margin:0 0 8px"><b>למחוק מהמכשיר הזה את כל התיקיות, הסרטונים והמקומות?</b> אי אפשר לבטל את זה.</p>
-      <div class="row"><button class="small danger" id="resetYes" type="button">מחק הכל</button><button class="small" id="resetNo" type="button">ביטול</button></div>
-    </div>
-  </footer>
 </main>
 <nav id="mainNav" aria-label="ניווט ראשי">
   <button type="button" data-nav="home"><span class="g" aria-hidden="true">⌂</span>בית</button>
@@ -1032,7 +960,7 @@ function loadFeed(){
 }
 const vidKey = v => (v.source?.url || v.title || "").replace(/\?.*$/, "");
 const saveFeed = () => store.set("ftm_feed", state.feed);
-let state = { feed: [], res: null, tab: "list", sel: null, folders: loadFolders(), folder: null, days: {}, pick: null, routeSrc: {}, chatEdit: null, chatPick: null, tool: null, toolCtx: null, shared: null, shareLink: null, importErrors: null, importDraft: "" };
+let state = { feed: [], res: null, tab: "list", sel: null, folders: loadFolders(), folder: null, days: {}, pick: null, tool: null, shared: null, shareLink: null };
 state.feed = loadFeed(); state.res = state.feed[0] || null;
 const saveFolders = () => store.set("ftm_folders", state.folders);
 
@@ -1058,7 +986,7 @@ function addToFolder(id){
   let added = 0;
   state.pick.forEach(p => { if (!f.places.some(t => key(t) === key(p))) { f.places.push(p); added++; } });
   saveFolders();
-  state.pick = null; state.chatPick = null; renderSheet();
+  state.pick = null; renderSheet();
   setStatus(added ? `שמרתי ${added} מקומות בתיקייה "${f.name}". הם נשארים גם בפיד.` : `המקומות כבר נמצאים בתיקייה "${f.name}".`);
   render();
 }
@@ -1089,8 +1017,6 @@ function removeVideo(v){
   saveFeed();
   state.res = state.feed[0] || null; state.sel = null; delete state.days.v;
 }
-// Text from a chat was shared or pasted: ask which trip it is for.
-// a new trip from the chat alone: a folder named after the place, with the chat's route
 function renderSheet(){
   if (state.tool === "share" || state.tool === "queue" || state.tool === "more") {
     const el = $("#sheet"); el.hidden = false;
@@ -1270,36 +1196,15 @@ function planDays(places, nDays, culinary = false, myHotel = null){
   for (let d = 0; d < nDays; d++) { const chunk = pool.slice(d * per, d * per + per); if (chunk.length) days.push({ day: d + 1, title: "", name: dayName(chunk, ""), stops: chunk.map(p => ({ p, slot: "" })) }); }
   return { byArea: false, rest: [], days, hotel: null };
 }
-// The user's choice for this list: the full route, or a short one of the most interesting places.
-const routeKey = ctx => ctx === "v" ? "v:" + (state.res?.key || "") : ctx;
-const routeModes = () => store.get("ftm_routemode", {});
-const routeMode = ctx => routeModes()[routeKey(ctx)] || null;
-const shortCount = n => Math.max(4, Math.min(12, Math.round(n * 0.5)));
-function shortList(places){
-  return [...places].sort((a, b) => interest(b) - interest(a)).slice(0, shortCount(places.length));
-}
-// What the route is about: everything, only food (cafés, restaurants, bars, markets), or only sights
-// (landmarks, museums, nature, markets).
-const FOCUS = { mix: null, food: ["food", "cafe", "bar", "shop"], sights: ["site", "museum", "nature", "shop"] };
-const routeFoci = () => store.get("ftm_routefocus", {});
-const routeFocus = ctx => routeFoci()[routeKey(ctx)] || "mix";
-const byFocus = (places, f) => !FOCUS[f] ? places : places.filter(p => FOCUS[f].includes(catOf(p)) || catOf(p) === "stay");
 function currentDays(ctx, places, itinerary){
-  const focus = routeFocus(ctx);
-  if (focus !== "mix") { itinerary = null; const all = places.length; places = byFocus(places, focus); const plan = currentDaysFor(ctx, places, null, focus === "food"); plan.left = all - places.length + (plan.left || 0); return plan; }
-  return currentDaysFor(ctx, places, itinerary, false);
-}
-function currentDaysFor(ctx, places, itinerary, culinary){
   const n = state.days[ctx];
-  const mode = places.filter(p => catOf(p) !== "stay").length >= 6 ? routeMode(ctx) : "full";
-  if (itinerary?.length && n == null && mode !== "short") {
+  if (itinerary?.length && n == null) {
     const byId = Object.fromEntries(places.map(p => [p.id, p]));
     const inIt = new Set(itinerary.flatMap(d => (d.stops || []).map(s => s.id)));
     return { byArea: true, rest: places.filter(p => !inIt.has(p.id)), restWhy: "unscheduled", hotel: null, left: 0, days: itinerary.map(d => ({ day: d.day, title: d.title, name: d.title, stops: (d.stops || []).map(s => ({ p: byId[s.id], slot: s.slot })).filter(s => s.p) })).filter(d => d.stops.length) };
   }
-  const use = mode === "short" ? shortList(places) : places;
-  const plan = planDays(use, Math.max(1, Math.min(use.length, n ?? defaultDays(use))), culinary);
-  plan.left = places.length - use.length;
+  const plan = planDays(places, Math.max(1, Math.min(places.length, n ?? defaultDays(places))), false);
+  plan.left = 0;
   return plan;
 }
 /* ---- sharing on WhatsApp ---- */
@@ -1321,119 +1226,21 @@ function shareText(kind, title, places, city, plan){
   return lines.join("\n");
 }
 const waLink = text => `https://wa.me/?text=${encodeURIComponent(text)}`;
-function shareRow(text){
-  return `<div class="row share"><a class="btn small wa" href="${waLink(text)}" target="_blank" rel="noopener">שתף בוואטסאפ</a>${navigator.share ? `<button class="small" type="button" data-share="${esc(encodeURIComponent(text))}">שתף…</button>` : ""}</div>`;
-}
 // A CSV that Google My Maps imports as a layer: every place lands on your own Google map,
 // which opens in the Maps app on the trip. Known places go by coordinates, the rest by "name, city".
 
 // walking time and distance between two stops; a long hop suggests transit
 const legText = l => `${l.km > 2.5 ? "🚇" : "🚶"} ${l.min >= 60 ? Math.floor(l.min / 60) + " ש׳ " + (l.min % 60 ? (l.min % 60) + " דק׳" : "") : l.min + " דק׳"} · ${l.km < 1 ? Math.round(l.km * 100) * 10 + " מ׳" : l.km.toFixed(1) + " ק״מ"}${l.km > 2.5 ? " · כדאי בתחבורה" : ""}${l.fromHotel ? " מהמלון" : ""}`;
-/* ---- a route from a chat (ChatGPT, Claude, Gemini…): pasted text → days and stops, mixed with the videos' places ---- */
-const HE_ORD = { "ראשון":1,"שני":2,"שלישי":3,"רביעי":4,"חמישי":5,"שישי":6,"שביעי":7,"שמיני":8,"תשיעי":9,"עשירי":10 };
-const EN_ORD = { one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,first:1,second:2,third:3,fourth:4,fifth:5 };
-const SLOT_WORDS = /^(?:בוקר|לפני הצהריים|צהריים|אחר הצהריים|אחה"צ|אחה״צ|ערב|לילה|ארוחת בוקר|ארוחת צהריים|ארוחת ערב|קפה|morning|late morning|midday|noon|afternoon|evening|night|breakfast|brunch|lunch|dinner|coffee|drinks|sunset)\s*[:\-–—]\s*/i;
-const DAY_RE = /^(?:day|יום)\s*(\d{1,2}|[a-z]+|[א-ת]+)(?=[\s:.\-–—)|,]|$)\s*[:.\-–—)|,]?\s*(.*)$/i;
-const NOT_STOP = /^(?:טיפ|טיפים|הערה|הערות|שימו לב|לינה|תחבורה|תקציב|סיכום|מומלץ|tips?|notes?|budget|transport|getting around|accommodation|summary|overview|why|optional)\b/i;
-function cleanChatLine(l){
-  return l.replace(/\*\*|__|`/g, "").replace(/^#+\s*/, "").replace(/^[\s>*•·▪◦‣⁃–—-]+/, "").replace(/^\d{1,2}[.)]\s+/, "").replace(/[\u{1F300}-\u{1FAFF}☀-➿️]/gu, "").trim();
-}
-function parseChatRoute(text){
-  const days = []; let cur = null;
-  const lines = String(text || "").replace(/\r/g, "").split("\n");
-  for (const raw of lines) {
-    let l = cleanChatLine(raw); if (!l) continue;
-    const dm = l.match(DAY_RE);
-    if (dm) { const k = dm[1].toLowerCase(), n = /^\d+$/.test(k) ? +k : (HE_ORD[k] || EN_ORD[k]);
-      if (n) { cur = { day: n, title: dm[2].replace(/^[:\-–—\s]+/, "").slice(0, 60), stops: [] }; days.push(cur); continue; } }
-    if (NOT_STOP.test(l) || /:$/.test(l)) continue;
-    let time = "";
-    const tm = l.match(/^(\d{1,2})[:.](\d{2})\s*(am|pm)?(?:\s*[-–—]\s*\d{1,2}[:.]\d{2}\s*(?:am|pm)?)?\s*[:\-–—|]?\s*/i);
-    if (tm) { const h = +tm[1] % 12 + (/pm/i.test(tm[3] || "") ? 12 : /am/i.test(tm[3] || "") ? 0 : (+tm[1] === 12 ? 12 : 0)); time = `${String(tm[3] ? h : +tm[1]).padStart(2, "0")}:${tm[2]}`; l = l.slice(tm[0].length); }
-    const sm = l.match(SLOT_WORDS); if (sm) { time ||= sm[0].replace(/\s*[:\-–—]\s*$/, ""); l = l.slice(sm[0].length); }
-    const meal = l.match(/^(breakfast|brunch|lunch|dinner|coffee|drinks|ארוחת (?:בוקר|צהריים|ערב))\s+(?:at\s+|ב[-־]?)/i); if (meal) time ||= meal[1];
-    l = l.replace(/^(?:breakfast|brunch|lunch|dinner|coffee|drinks|visit|explore|walk (?:to|through|around)|head to|stop at|go to|see|tour)\s+(?:at|to|the)?\s*/i, "")
-      .replace(/^(?:ארוחת (?:בוקר|צהריים|ערב)|קפה|ביקור|סיור|הליכה|נסיעה|עצירה|כניסה)\s+(?:ב|אל|ל)?[-־]?\s*/, "");
-    // "Name – what to do there", "Name: note", "Name (local name)"
-    let [name, ...rest] = l.split(/\s+[–—-]\s+|:\s+|\s+\|\s+/);
-    let note = rest.join(" · ");
-    const par = name.match(/^(.*?)\s*\(([^)]+)\)\s*(.*)$/);
-    if (par) { const latin = /[a-z]/i.test(par[2]) && /[֐-׿]/.test(par[1]); name = latin ? par[2] : par[1]; note = [par[3], note].filter(Boolean).join(" "); }
-    name = name.replace(/[.,;!]+$/, "").trim();
-    // a sentence is a note on the previous stop, not a place
-    if (name.length < 3 || name.length > 55 || name.split(/\s+/).length > 7) { if (cur?.stops.length && l.length < 200) { const s = cur.stops.at(-1); s.note = [s.note, l].filter(Boolean).join(" · ").slice(0, 160); } continue; }
-    if (!cur) { cur = { day: 1, title: "", stops: [], intro: true }; days.push(cur); }
-    cur.stops.push({ name, slot: time, note: note.slice(0, 160) });
-  }
-  if (days.length > 1 && days[0].title === "" && days[0].intro) days.shift();
-  return days.filter(d => d.stops.length).map((d, i) => ({ ...d, day: i + 1, stops: d.stops.slice(0, 12).map((s, j) => ({ ...s, id: `c${i}_${j}`, from: "chat" })) }));
-}
-const looksLikeChatRoute = t => !extractUrl(t) && parseChatRoute(t).reduce((a, d) => a + d.stops.length, 0) >= 3 && /(?:^|\n)\s*[#*\s]*(?:day|יום)\s*\S+/i.test(t);
-const chatPlans = () => store.get("ftm_chatplans", {});
-const chatPlan = ctx => chatPlans()[routeKey(ctx)] || null;
-function saveChatPlan(ctx, plan){ const all = chatPlans(); if (plan) all[routeKey(ctx)] = plan; else delete all[routeKey(ctx)]; store.set("ftm_chatplans", all); }
-// the request to paste in the chat: the places from the videos, and a format this app reads back
-function chatPrompt(places, city, nDays){
-  const where = HE_CITY[city] || city || "היעד";
-  const names = places.filter(p => catOf(p) !== "stay").map(p => p.name).slice(0, 40);
-  return `תבנה לי מסלול טיול ב${where} ל־${nDays} ימים.${names.length ? `\nאלה מקומות ששמרתי מסרטונים ואני רוצה לשלב (תוסיף מקומות נוספים שמתאימים, ותשבץ כל מקום ביום של האזור שלו):\n${names.map(n => "- " + n).join("\n")}` : ""}
-\nכתוב כל יום בשורה "יום 1: כותרת", ומתחתיו כל עצירה בשורה נפרדת בפורמט:
-09:00 - שם המקום (באנגלית או בשפה המקומית, כמו במפות) - משפט קצר על מה עושים שם`;
-}
-// Chat stops that are also in the videos become that same place; video places that nobody planned join the
-// closest day (if it is a short walk away), the rest wait under "more from the videos".
-function mergeChat(ctx, places, city){
-  const plan = chatPlan(ctx); if (!plan) return null;
-  const used = new Set();
-  const days = plan.days.map(d => ({ ...d, stops: d.stops.map(s => {
-    const want = toks(s.name);
-    const v = want.length && places.find(p => !used.has(p) && sameName(want, new Set(toks(p.name))) || !used.has(p) && toks(p.name).length && sameName(toks(p.name), new Set(want)));
-    if (v) { used.add(v); return { p: v, slot: s.slot, note: s.note, both: true }; }
-    return { p: s, slot: s.slot, note: s.note };
-  }) }));
-  const extra = [];
-  for (const p of places) {
-    if (used.has(p) || catOf(p) === "stay") continue;
-    if (!(p.lat && p.lng)) { extra.push(p); continue; }
-    let best = null;
-    days.forEach(d => d.stops.forEach((s, i) => { if (s.p.lat && s.p.lng) { const k = km(s.p, p); if (!best || k < best.k) best = { d, i, k }; } }));
-    if (best && best.k <= 2) best.d.stops.splice(best.i + 1, 0, { p, slot: "", note: "", added: true, near: best.k });
-    else extra.push(p);
-  }
-  days.forEach(d => { let prev = null; d.km = 0; d.stops.forEach(s => { if (prev && s.p.lat && prev.lat) { const k = km(prev, s.p) * 1.3; s.leg = { km: k, min: Math.max(1, Math.round(k / 4.5 * 60)) }; d.km += k; } if (s.p.lat) prev = s.p; }); d.transit = d.km > 6; d.name = d.title; });
-  return { days, extra, rest: [], hotel: null, byArea: true, pending: plan.days.flatMap(d => d.stops).filter(s => !s.lat && !s.geoTried).length };
-}
-function locateChat(ctx, city){
-  const plan = chatPlan(ctx); city ||= plan?.city; if (!plan || !city) return;
-  const stops = plan.days.flatMap(d => d.stops);
-  if (!stops.some(s => !s.lat && !s.geoTried)) return;
-  locatePlaces(stops, city, () => { const now = chatPlan(ctx); if (now && now.text === plan.text) { saveChatPlan(ctx, plan); render(); } });
-}
 function routeHTML(ctx, places, itinerary, city, title){
-  return routeAutoHTML(ctx, places, itinerary, city, title);
-}
-function routeAutoHTML(ctx, places, itinerary, city, title){
   if (!places.length) return emptyHTML("oops", "אין עדיין מקומות למסלול", "");
-  // first time on a longer list: Pinny asks which kind of route to build
-  if (places.length >= 6 && !routeMode(ctx)) {
-    const n = shortCount(places.length);
-    return `<div class="askroute">${pinny("happy", "ask-pal")}<div><b>איזה מסלול לבנות?</b><p>יש כאן ${places.length} מקומות. לבנות מסלול מכולם, או מסלול מקוצר עם ${n} המקומות הכי שווים?</p>
-      <div class="row"><button class="primary-link" data-routemode="${ctx}|short">רק הכי שווים (${n})</button><button class="small" data-routemode="${ctx}|full">את כולם (${places.length})</button></div></div></div>`;
-  }
-  const focus = routeFocus(ctx);
-  const nFocus = f => byFocus(places, f).filter(p => catOf(p) !== "stay").length;
-  const focusBar = `<div class="focus" role="group" aria-label="מה במסלול">${[["mix", "משולב", "other"], ["food", "קולינרי", "food"], ["sights", "רק אתרים", "site"]].map(([f, label, icon]) =>
-    `<button data-routefocus="${ctx}|${f}" aria-pressed="${focus === f}" ${f !== "mix" && !nFocus(f) ? "disabled" : ""}>${f === "mix" ? "" : catIcon(icon)}${label} <span class="n">${nFocus(f)}</span></button>`).join("")}</div>`;
-  if (!byFocus(places, focus).some(p => catOf(p) !== "stay")) return focusBar + emptyHTML("oops", "אין מקומות מהסוג הזה ברשימה", "");
   const plan = currentDays(ctx, places, itinerary);
-  const count = plan.days.length, mode = places.length >= 6 ? routeMode(ctx) : "full";
+  const count = plan.days.length;
   const best = plan.days.find(d => d.best);
   const whyBest = best ? best.stops.map(s => s.p).sort((a, b) => interest(b) - interest(a)).slice(0, 2).map(p => p.name) : [];
-  return `${focusBar}${places.length >= 6 ? `<div class="seg" role="group" aria-label="סוג המסלול"><button data-routemode="${ctx}|short" aria-pressed="${mode === "short"}">הכי שווים</button><button data-routemode="${ctx}|full" aria-pressed="${mode !== "short"}">כל המקומות</button></div>` : ""}
+  return `
     <div class="row daysbar"><span class="sub">${plan.byArea ? "כל יום באזור אחד" : "אין מספיק מיקומים לחלוקה לפי אזורים"}</span>
       <span class="stepper"><button class="small" data-days="${ctx}|-1" aria-label="פחות ימים">−</button><span>${count} ימים</span><button class="small" data-days="${ctx}|1" aria-label="יותר ימים">+</button></span></div>
     ${best ? `<p class="bestnote">${pinny("wink", "best-pal")}<span>אם יש לכם רק יום אחד, הייתי הולך על <b>יום ${best.day}</b>: ${whyBest.map(esc).join(" ו־")}.</span></p>` : ""}
-    ${shareRow(shareText("route", title, places, city, plan))}
     ${plan.days.map(d => `<div class="day ${d.best ? "best" : ""}"><div class="dayhead"><span class="daynum"><small>יום</small>${esc(d.day)}</span><span class="daytitle">${d.best ? `<span class="besttag">⭐ היום הכי שווה</span>` : ""}<b>${esc(d.name || dayLabel(d.day))}</b><span class="sub">${[d.title, d.stops.length + " עצירות", d.km != null ? `${d.km < 1 ? "פחות מק״מ" : "כ־" + Math.round(d.km) + " ק״מ"} ${d.transit ? "· מומלץ בתחבורה ציבורית" : "ברגל"}` : ""].filter(Boolean).map(esc).join(" · ")}</span></span>
       <a class="btn small primary-link" target="_blank" rel="noopener" href="${openRoute(d.stops.map(s => s.p), city, d.transit, plan.hotel)}">ניווט</a></div>
       <ol class="stops">${d.stops.map(s => `${s.leg ? `<li class="leg" aria-label="מרחק"><span>${legText(s.leg)}</span></li>` : ""}<li><span class="dot cat-${catOf(s.p)}">${catIcon(catOf(s.p))}</span><span class="stop"><b>${esc(s.p.name)}</b><span class="sub">${[s.slot, areaOf(s.p) && !(d.title || "").includes(areaOf(s.p)) ? areaOf(s.p) : ""].filter(Boolean).map(esc).join(" · ")}</span>${s.crowd ? `<span class="crowd ${s.crowd.busy ? "busy" : "ok"}">${esc(s.crowd.text)}</span>` : ""}</span><span class="snum">${places.indexOf(s.p) + 1}</span></li>`).join("")}</ol></div>`).join("")}
@@ -2168,21 +1975,19 @@ function placeHTML(p, i, city, inFolder){
   const credit = p.img ? (safeUrl(p.imgSrc) ? `<a class="credit" href="${safeUrl(p.imgSrc)}" target="_blank" rel="noopener" data-stop>${creditTxt}</a>` : `<span class="credit">${creditTxt}</span>`) : "";
   const line = [nearBadge(p), `<span class="cat-inline cat-${c}">${catIcon(c)}${CATS[c].label}</span>`, inFolder && p.city ? esc(HE_CITY[p.city] || p.city) : "", areaOf(p) ? esc(areaOf(p)) : (p.neighborhood ? esc(p.neighborhood) : ""), p.price ? esc(p.price) : ""].filter(Boolean).join(" · ");
   const open = state.open === p;
-  const mapBtn = `<button class="mapbtn" type="button" data-showmap="${i}" data-stop aria-label="הצגת ${esc(p.name)} במפה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/></svg></button>`;
   // Open with a photo: one big photo, with the number and the map button in its bottom-left corner.
   const wide = open && p.img;
   return `<li class="place ${state.sel===i?"sel":""} ${open?"open":""} ${wide?"wide":""}" data-i="${i}" tabindex="0" aria-expanded="${open}" aria-label="${esc(p.name)}">
-    ${wide ? "" : `<div class="thumb cat-${c}">${p.img ? `<img src="${safeUrl(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-imgctx="${inFolder ? "folder" : "feed"}" data-imgi="${i}" data-imgcity="${esc(city || p.city || "")}" onload="imgOk(this)" onerror="imgFail(this)">` : catIcon(c, "big")}<span class="num">${i+1}</span>
-      ${mapBtn}</div>`}
+    ${wide ? "" : `<div class="thumb cat-${c}">${p.img ? `<img src="${safeUrl(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-imgctx="${inFolder ? "folder" : "feed"}" data-imgi="${i}" data-imgcity="${esc(city || p.city || "")}" onload="imgOk(this)" onerror="imgFail(this)">` : catIcon(c, "big")}<span class="num">${i+1}</span></div>`}
     <div class="body">
-      ${wide ? `<div class="bigwrap"><img class="bigimg" src="${safeUrl(p.img)}" alt="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer" data-imgctx="${inFolder ? "folder" : "feed"}" data-imgi="${i}" data-imgcity="${esc(city || p.city || "")}" onload="imgOk(this)" onerror="imgFail(this)"><span class="corner"><span class="num">${i+1}</span>${mapBtn}</span></div>` : ""}
+      ${wide ? `<div class="bigwrap"><img class="bigimg" src="${safeUrl(p.img)}" alt="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer" data-imgctx="${inFolder ? "folder" : "feed"}" data-imgi="${i}" data-imgcity="${esc(city || p.city || "")}" onload="imgOk(this)" onerror="imgFail(this)"><span class="corner"><span class="num">${i+1}</span></span></div>` : ""}
       <h3>${esc(p.name)}</h3>${p.local && p.local!==p.name?`<div class="local">${esc(p.local)}</div>`:""}
       <div class="line">${line}</div>
       ${p.rating?`<div class="score">★ ${(+p.rating).toFixed(1)} <small>(${p.ratingCount||0} ביקורות בגוגל)</small></div>`:""}
       ${p.why?`<p class="why">${esc(p.why)}</p>`:""}${p.why && p.why.length > 70 && !open ? `<span class="more">להמשך קריאה</span>` : ""}${p.dish?`<div class="sub">להזמין: ${esc(p.dish)}</div>`:""}
       ${p.from === "speech" || p.from === "screen" ? `<span class="tag-src">${p.from === "speech" ? "נאמר בסרטון" : "הופיע על המסך"}</span>` : ""}
       <div class="row acts"><a class="btn small" href="${openOne(p, city)}" target="_blank" rel="noopener" data-stop>ניווט</a>
-        ${inFolder ? `<button class="small ghost" data-remove="${i}" data-stop>הסר</button>` : `${f ? `<span class="saved">✓ ${esc(f.name)}</span><button class="small ghost" data-save="${i}" data-stop>+ עוד תיקייה</button>` : `<button class="small primary-link" data-save="${i}" data-stop>+ שמור</button>`}<button class="small ghost" data-del="${i}" data-stop aria-label="מחק את ${esc(p.name)} מהפיד">מחק</button>`}${credit}</div>
+        ${inFolder ? `<button class="small ghost" data-remove="${i}" data-stop>הסר</button>` : `${f ? `<span class="saved">✓ ${esc(f.name)}</span>` : `<button class="small primary-link" data-save="${i}" data-stop>+ שמור</button>`}<button class="small ghost" data-del="${i}" data-stop aria-label="מחק את ${esc(p.name)} מהפיד">מחק</button>`}${credit}</div>
     </div></li>`;
 }
 
@@ -2263,15 +2068,6 @@ function renderFeedBar(){
     }).join("")}</ul>`;
 }
 
-/* ---- looking for recommendations: search TikTok and Instagram, share 2–5 videos back, they all land in one trip ---- */
-// Every video scanned while collecting joins the trip's folder (and keeps joining as more of its places are found).
-const ICON_SEARCH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>`;
-const ICON_CHAT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9.5h8M8 12.5h5"/></svg>`;
-// While collecting: one slim line under the header. Everything else lives behind the two icons in the header.
-function renderHomeSearch(){ const el = $("#homeSearch"); if (el && !state.shared) el.innerHTML = ""; }
-$("#sheet").addEventListener("click", e => { if (e.target.id === "sheet") { state.pick = null; state.chatPick = null; state.tool = null; renderSheet(); } });
-// The server finds the most watched videos about the search (TikTok + Instagram, via Apify), then each one is
-// scanned like a shared video and lands in the same trip. Without the Apify key: search in the apps by hand.
 /* ---- export, read-only share link and import: a trip as plain JSON, all on the phone ----
    Format (version 1):
    { "format": "feedtrip/trip", "version": 1, "name": "רומא",
@@ -2285,15 +2081,11 @@ const tripTypeOf = p => FOOD_CATS.has(catOf(p)) ? "food" : "site";
 // The trip on screen: a folder ("f:<id>") or the open video ("v")
 function tripOf(ctx){
   if (ctx.startsWith("f:")) { const f = state.folders.find(x => x.id === ctx.slice(2)); if (!f) return null;
-    return { name: f.name, places: f.places, itinerary: f.itinerary || null, city: chatPlan(ctx)?.city || f.places.find(p => p.city)?.city || "" }; }
+    return { name: f.name, places: f.places, itinerary: f.itinerary || null, city: f.places.find(p => p.city)?.city || "" }; }
   const r = state.res; if (!r) return null;
   return { name: cleanTitle(r.title) || "טיול", places: r.places, itinerary: r.itinerary || null, city: r.city || "" };
 }
-// The route exactly as the route tab shows it (chat route when that is the one chosen)
-function tripPlan(ctx, t){
-  if (chatPlan(ctx) && (state.routeSrc[ctx] || "chat") === "chat") return mergeChat(ctx, t.places, t.city);
-  return t.places.length ? currentDays(ctx, t.places, t.itinerary) : { days: [] };
-}
+function tripPlan(ctx, t){ return t.places.length ? currentDays(ctx, t.places, t.itinerary) : { days: [] }; }
 const num6 = x => Math.round(+x * 1e6) / 1e6;
 function tripJSON(ctx){
   const t = tripOf(ctx); if (!t) return null;
@@ -2312,13 +2104,6 @@ function tripJSON(ctx){
   });
   t.places.forEach(p => { if (!seen.has(p)) { seen.add(p); places.push(row(p, null, null)); } });
   return { format: TRIP_FORMAT, version: 1, name: t.name, exportedAt: new Date().toISOString().slice(0, 10), ...(days.length ? { days } : {}), places: places.filter(p => p.name) };
-}
-const fileName = name => `FeedTrip - ${String(name).replace(/[\\/:*?"<>|]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60) || "טיול"}.json`;
-function downloadText(text, name, type){
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([text], { type }));
-  a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
 /* -- checking a trip that came from outside: every problem, in Hebrew, with where it is -- */
@@ -2401,7 +2186,6 @@ function importTrip(text){
   const f = { id: "f" + Date.now().toString(36), name, places, itinerary: itinerary.length ? itinerary : null, imported: Date.now() };
   state.folders.push(f); saveFolders();
   // the route came with the trip: show it as is, without asking "full or short"
-  if (itinerary.length) { const m = routeModes(); m["f:" + f.id] = "full"; store.set("ftm_routemode", m); }
   return { folder: f, days: itinerary.length };
 }
 
@@ -2627,9 +2411,9 @@ function shareSheetHTML(){
   return `<h3 id="toolT">שתף טיול לחבר</h3>
     <p class="sub" style="margin:0">החבר פותח ב-FeedTrip ורואה בדיוק את אותו טיול — מפה, מקומות וסדר ימים. בלי חשבון ובלי צילומי מסך. הטיול שמור בתוך הקישור עצמו, ולכן שינויים אחר כך לא יופיעו בו; כדי לעדכן שלחו קישור חדש.</p>
     <div class="sharepreview"><span class="sub">ככה החבר רואה את זה</span><br><b>${esc(s.name)}</b><br><span class="sub">טיול ששותף איתך · מפה ומסלול לפי ימים · אפשר לשמור עותק</span></div>
-    <div class="shareacts"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(`הטיול שלי ב-FeedTrip: ${s.name}\n${s.url}`)}">שליחה בוואטסאפ</a><button class="primary-link" type="button" id="shareCopy">העתקת קישור</button>${navigator.share ? `<button type="button" id="shareNative">שיתוף…</button>` : ""}<a class="btn" target="_blank" rel="noopener" href="${esc(s.url)}">פתח כתצוגת החבר</a></div>
+    <div class="shareacts"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(`הטיול שלי ב-FeedTrip: ${s.name}
+${s.url}`)}">שליחה בוואטסאפ</a><button class="primary-link" type="button" id="shareCopy">העתקת קישור</button></div>
     ${qrSVG(s.url, "קוד QR לקישור הטיול") ? `<div class="qrwrap">${qrSVG(s.url, "קוד QR לקישור הטיול")}<span class="sub">סריקה מהטלפון של החבר</span></div>` : `<p class="sub tiny">הטיול גדול מכדי להיכנס לקוד QR אחד — שולחים את הקישור עצמו.</p>`}
-    <input class="linkout" id="shareOut" dir="ltr" readonly value="${esc(s.url)}" aria-label="הקישור">
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>
     ${s.url.length > 6000 ? `<p class="sub tiny">הקישור ארוך (${s.url.length.toLocaleString()} תווים) כי יש בטיול הרבה מקומות. וואטסאפ ומייל מעבירים אותו כמו שהוא.</p>` : ""}`;
 }
@@ -2642,22 +2426,16 @@ function moreSheetHTML(){
   const row = (act, ic, b, sub, danger) => `<button type="button" class="morerow${danger ? " danger" : ""}" data-more="${act}"><span class="ic" aria-hidden="true">${ic}</span><span><b>${b}</b><p>${sub}</p></span><span class="chev" aria-hidden="true">‹</span></button>`;
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
-    + row("dark", "◐", "מצב כהה", "לפי הגדרת הטלפון")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever">FeedTrip v1.48</p>
+    + `<p class="morever">FeedTrip v1.49</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
   const m = e.target.closest("[data-more]");
   if (m) {
     const act = m.dataset.more;
-    if (act === "lang") { $("#langBtn")?.click(); }
-    else if (act === "dark") { setStatus("מצב כהה נדלק לפי הגדרת הטלפון."); }
-    else if (act === "reset") {
-      if (confirm("למחוק מהמכשיר הזה את כל התיקיות, הסרטונים והמקומות? אי אפשר לבטל את זה.")) {
-        state.tool = null; renderSheet(); $("#resetYes")?.click();
-      }
-    }
+    if (act === "lang") { try { localStorage.setItem("ftm_lang", localStorage.getItem("ftm_lang") === "en" ? "he" : "en"); } catch {} location.reload(); }
+    else if (act === "reset" && confirm("למחוק מהמכשיר הזה את כל התיקיות, הסרטונים והמקומות? אי אפשר לבטל את זה.")) resetApp();
     return;
   }
   const n = e.target.closest("#mainNav [data-nav]");
@@ -2673,7 +2451,7 @@ function scheduleRender(){ clearTimeout(renderTimer); renderTimer = setTimeout(r
 function render(){
   if (state.shared) return renderShared();
   document.body.classList.remove("viewonly");
-  if (!state.shared) renderHomeSearch();
+  if (!state.shared) $("#homeSearch").innerHTML = "";
   document.body.classList.toggle("has-feed", state.feed.length > 0);
   document.body.classList.toggle("infolders", state.tab === "folders");
   const view = state.view || (state.tab === "folders" ? "trips" : state.res ? "trip" : "home");
@@ -2686,7 +2464,7 @@ function render(){
   const onFolders = state.tab === "folders";
   const folder = onFolders ? state.folders.find(f => f.id === state.folder) : null;
   if (!r && !onFolders) {
-    $("#card").hidden = true; $("#tabs").hidden = !state.folders.length;
+    $("#card").hidden = true; $("#tabs").hidden = true;
     renderTabs(r);
     $("#panel").innerHTML = "";
     return;
@@ -2695,7 +2473,7 @@ function render(){
   renderTabs(r);
 
   if (onFolders && !folder) {
-    $("#card").hidden = true;
+    $("#card").hidden = true; $("#tabs").hidden = true;
     $("#panel").innerHTML = (state.folders.length
       ? `<ul class="folder-grid">${state.folders.map(f => { const cities = [...new Set(f.places.map(p => HE_CITY[p.city] || p.city).filter(Boolean))].slice(0, 3).join(" · ");
           return `<li><button class="fcard" data-folder="${f.id}">${folderTiles(f)}<span class="fname"><span class="flag" aria-hidden="true">${flagOf(f.name)}</span>${esc(f.name)}</span><span class="sub">${f.places.length} מקומות${cities ? " · " + esc(cities) : ""}</span>${(() => { const n = new Set(f.places.map(p => p.video).filter(Boolean)).size; return n > 1 ? `<span class="sub">מ־${n} סרטונים</span>` : ""; })()}</button></li>`; }).join("")}</ul>`
@@ -2732,16 +2510,15 @@ function render(){
   if (folder) {
     const ft = state.folderTab || "list";
     html = `<div id="delFolderConfirm" class="setup" hidden style="margin-bottom:12px"><p style="margin:0 0 8px"><b>למחוק את התיקייה "${esc(folder.name)}" עם כל ${places.length} המקומות שבה?</b></p><div class="row"><button class="small danger" id="delFolderYes" type="button">מחק תיקייה</button><button class="small" id="delFolderNo" type="button">ביטול</button></div></div>` + (places.length
-      ? tripToolsHTML("f:" + folder.id) + `<div class="seg ftabs" role="tablist" aria-label="תצוגת התיקייה"><button role="tab" id="ftab-list" aria-controls="panel" aria-selected="${ft === "list"}" tabindex="${ft === "list" ? 0 : -1}" data-ftab="list">המקומות <span class="n">${places.length}</span></button><button role="tab" id="ftab-route" aria-controls="panel" aria-selected="${ft === "route"}" tabindex="${ft === "route" ? 0 : -1}" data-ftab="route">מסלול</button></div>`
+      ? tripToolsHTML("f:" + folder.id)
         + (ft === "route" ? routeHTML("f:" + folder.id, places, folder.itinerary || null, city, folder.name)
-          : `${nearbyBarHTML()}${catbar}${shareRow(shareText("list", folder.name, shown.map(([p]) => p), city))}<ul class="list">${sortNearby(shown).map(([p,i])=>placeHTML(p,i,p.city,true)).join("")}</ul>`)
-      : chatPlan("f:" + folder.id) ? tripToolsHTML("f:" + folder.id) + routeHTML("f:" + folder.id, places, null, chatPlan("f:" + folder.id).city || city, folder.name)
+          : `${nearbyBarHTML()}${catbar}<ul class="list">${sortNearby(shown).map(([p,i])=>placeHTML(p,i,p.city,true)).join("")}</ul>`)
       : emptyHTML("sleepy", "התיקייה ריקה", "אפשר להוסיף לה מקומות מכל סרטון בפיד."));
   } else if (state.tab === "list") {
     const savedN = places.filter(p => folderOf(withCity(p))).length;
     html = tripToolsHTML("v") + `<div class="savebar"><div><b>${savedN === places.length ? "הכל שמור בתיקיות ✓" : `${places.length - savedN} מקומות מחכים לתיקייה`}</b><div class="sub">הם נשארים גם כאן בפיד</div></div>
       <button class="primary-link save-all" id="addAll">+ שמור הכל לתיקייה</button></div>
-      ${nearbyBarHTML()}${catbar}${shareRow(shareText("list", cleanTitle(r.title), shown.map(([p]) => p), city))}
+      ${nearbyBarHTML()}${catbar}
       <ul class="list">${sortNearby(shown).map(([p,i])=>placeHTML(p,i,city,false)).join("")}</ul>`;
   } else {
     html = tripToolsHTML("v") + routeHTML("v", places, r.itinerary, city, cleanTitle(r.title));
@@ -2749,17 +2526,21 @@ function render(){
   $("#panel").innerHTML = html;
 }
 function renderTabs(r){
-  const routeDays = r ? (state.days.v != null ? Math.min(r.places.length, state.days.v) : (r.itinerary?.length || currentDays("v", r.places, r.itinerary).days.length)) : 0;
-  const tabs = [["list","רשימה",r?.places.length||0],["route","מסלול",routeDays],["folders","התיקיות שלי",state.folders.length]].filter(([k]) => r || k === "folders");
-  $("#tabs").innerHTML = tabs.map(([k,l,c]) => `<button role="tab" id="tab-${k}" aria-controls="panel" aria-selected="${state.tab===k}" tabindex="${state.tab===k ? 0 : -1}" data-tab="${k}">${l} <span class="count">${c}</span></button>`).join("");
-  $("#panel").setAttribute("aria-labelledby", "tab-" + state.tab);
+  const folder = state.tab === "folders" ? state.folders.find(f => f.id === state.folder) : null;
+  const places = folder ? folder.places : (r?.places || []);
+  const cur = folder ? (state.folderTab || "list") : state.tab;
+  const ctx = folder ? "f:" + folder.id : "v";
+  const routeDays = places.length ? (state.days[ctx] ?? currentDays(ctx, places, folder ? folder.itinerary : r?.itinerary).days.length) : 0;
+  const tabs = [["list","רשימה",places.length],["route","מסלול",routeDays]];
+  $("#tabs").innerHTML = (folder || r) ? tabs.map(([k,l,c]) => `<button role="tab" id="tab-${k}" aria-controls="panel" aria-selected="${cur===k}" tabindex="${cur===k ? 0 : -1}" data-tab="${k}">${l} <span class="count">${c}</span></button>`).join("") : "";
+  $("#panel").setAttribute("aria-labelledby", "tab-" + cur);
 }
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-qok],#queueCancel,#queueSave,[data-nearby],[data-tripshare],#shareCopy,#shareNative,#sharedSave,#sharedClose,[data-sstop],[data-sday],[data-ftab],[data-routefocus],[data-routemode],[data-showmap],[data-catf],[data-ocr],[data-tab],[data-save],[data-remove],[data-del],[data-folder],[data-pick],[data-days],[data-share],.place,#addAll,[data-video],[data-delvideo],#showAll,#backFolders,#delFolderAsk,#delFolderYes,#delFolderNo,#sheetClose,#sheet");
+  const t = e.target.closest("[data-qok],#queueCancel,#queueSave,[data-nearby],[data-tripshare],#shareCopy,#sharedSave,#sharedClose,[data-sstop],[data-sday],[data-showmap],[data-catf],[data-ocr],[data-tab],[data-save],[data-remove],[data-del],[data-folder],[data-pick],[data-days],.place,#addAll,[data-video],[data-delvideo],#showAll,#backFolders,#delFolderAsk,#delFolderYes,#delFolderNo,#sheetClose,#sheet");
   if (!t) return;
-  if (t.id === "sheet") { if (e.target === t) { state.pick = null; state.chatPick = null; renderSheet(); } return; }
-  if (t.id === "sheetClose") { state.pick = null; state.chatPick = null; state.tool = null; renderSheet(); return; }
+  if (t.id === "sheet") { if (e.target === t) { state.pick = null; renderSheet(); } return; }
+  if (t.id === "sheetClose") { state.pick = null; state.tool = null; renderSheet(); return; }
   if (t.matches("[data-qok]")) { const [qi, pi] = t.dataset.qok.split("|").map(Number); const item = state.queue?.[qi]; if (item) { item.ok[pi] = !item.ok[pi]; renderSheet(); } return; }
   if (t.id === "queueCancel") { queueRun++; scanCtl?.abort(); (state.queue || []).forEach(x => { if (x.status === "busy" || x.status === "waiting") { x.status = "err"; x.msg = "התור נעצר."; } }); document.body.classList.remove("busy"); $("#bar").hidden = true; $("#scanCancel").hidden = true; renderSheet(); return; }
   if (t.id === "queueSave") {
@@ -2773,8 +2554,7 @@ document.addEventListener("click", e => {
     shareLinkFor(ctx).then(url => { if (state.tool !== "share") return; state.shareLink = { url, name: tripOf(ctx)?.name || "" }; renderSheet(); });
     return;
   }
-  if (t.id === "shareCopy") { const u = state.shareLink?.url; (navigator.clipboard?.writeText(u) || Promise.reject()).then(() => { t.textContent = "הועתק ✓"; }, () => { const i = $("#shareOut"); i.focus(); i.select(); t.textContent = "סמנו והעתיקו"; }); return; }
-  if (t.id === "shareNative") { navigator.share({ title: `FeedTrip: ${state.shareLink.name}`, url: state.shareLink.url }).catch(() => {}); return; }
+  if (t.id === "shareCopy") { const u = state.shareLink?.url; (navigator.clipboard?.writeText(u) || Promise.reject()).then(() => { t.textContent = "הועתק ✓"; }, () => { t.textContent = "ההעתקה נכשלה"; }); return; }
   if (t.id === "sharedClose") { state.shared = null; history.replaceState(null, "", location.pathname + location.search); render(); locateCurrent(); return; }
   if (t.id === "sharedSave") {
     const sh = state.shared, res = importTrip(JSON.stringify({ name: sh.raw.name, days: Object.entries(sh.raw.titles).map(([d, title]) => ({ day: +d, title })), places: sh.raw.places }));
@@ -2787,9 +2567,8 @@ document.addEventListener("click", e => {
   if (t.matches("[data-sstop]")) { if (e.target.closest(".vlink")) return; const id = t.dataset.sstop; state.shared.sel = state.shared.sel === id ? null : id; render(); $("#card")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (t.matches("[data-sday]")) { const d = +t.dataset.sday; state.shared.day = state.shared.day === d ? null : d; state.shared.sel = null; render(); $("#card")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (t.id === "showAll" && state.shared) { state.shared.sel = null; state.shared.day = null; render(); return; }
-  if (t.matches("[data-tab]")) { state.tab = t.dataset.tab; state.sel = null; if (state.tab !== "folders") state.folder = null; state.view = state.tab === "folders" && !state.folder ? "trips" : "trip"; render(); return; }
+  if (t.matches("[data-tab]")) { if (state.folder) state.folderTab = t.dataset.tab; else state.tab = t.dataset.tab; state.sel = null; state.view = "trip"; render(); return; }
   if (t.matches("[data-catf]")) { state.catFilter = t.dataset.catf || null; state.sel = null; render(); return; }
-  if (t.matches("[data-ftab]")) { state.folderTab = t.dataset.ftab; state.sel = null; render(); return; }
   if (t.matches("[data-folder]")) { state.folder = t.dataset.folder; state.folderTab = "list"; state.sel = null; state.catFilter = null; state.view = "trip"; render(); locateCurrent(); window.scrollTo({top:0}); return; }
   if (t.id === "backFolders") { state.folder = null; state.sel = null; state.view = "trips"; render(); return; }
   if (t.id === "showAll") { state.sel = null; render(); return; }
@@ -2803,17 +2582,6 @@ document.addEventListener("click", e => {
   if (t.id === "delFolderYes") { const f = state.folders.find(x => x.id === state.folder); const snap = snapshot(); state.folders = state.folders.filter(x => x !== f); saveFolders(); state.folder = null; state.sel = null; render(); showUndo(`התיקייה "${f.name}" נמחקה.`, snap); return; }
   if (t.matches("[data-remove]")) { const f = state.folders.find(x => x.id === state.folder); const snap = snapshot(); const [gone] = f.places.splice(+t.dataset.remove, 1); saveFolders(); state.sel = null; render(); showUndo(`"${gone?.name || "המקום"}" הוסר מהתיקייה.`, snap); return; }
   if (t.matches("[data-ocr]")) { if (state.res) { delete state.res.ocrFailed; ocrVideo(state.res); } return; }
-  if (t.matches("[data-share]")) { navigator.share({ text: decodeURIComponent(t.dataset.share) }).catch(() => {}); return; }
-  if (t.matches("[data-routefocus]")) {
-    const [ctx, f] = t.dataset.routefocus.split("|");
-    const m = routeFoci(); m[routeKey(ctx)] = f; store.set("ftm_routefocus", m); delete state.days[ctx];
-    render(); return;
-  }
-  if (t.matches("[data-routemode]")) {
-    const [ctx, mode] = t.dataset.routemode.split("|");
-    const m = routeModes(); m[routeKey(ctx)] = mode; store.set("ftm_routemode", m); delete state.days[ctx];
-    render(); return;
-  }
   if (t.matches("[data-days]")) {
     const [ctx, step] = t.dataset.days.split("|");
     const list = ctx === "v" ? state.res.places : (state.folders.find(f => "f:" + f.id === ctx)?.places || []);
@@ -2831,7 +2599,7 @@ document.addEventListener("click", e => {
 
 /* ---- sheets: focus trap, Escape to close, focus back to the opener ---- */
 let sheetOpener = null, sheetWasOpen = false;
-function closeSheet(){ state.pick = null; state.chatPick = null; state.tool = null; renderSheet(); }
+function closeSheet(){ state.pick = null; state.tool = null; renderSheet(); }
 new MutationObserver(() => {
   const el = $("#sheet"), open = !el.hidden && el.innerHTML.trim() !== "";
   if (open && !sheetWasOpen) {
@@ -2873,17 +2641,14 @@ document.addEventListener("keydown", e => {
   }
 });
 
-/* ---- reset everything stored on this device ---- */
-$("#resetAsk").onclick = () => { $("#resetConfirm").hidden = false; $("#resetAsk").hidden = true; };
-$("#resetNo").onclick = () => { $("#resetConfirm").hidden = true; $("#resetAsk").hidden = false; };
-$("#resetYes").onclick = () => {
+/* ---- reset everything stored on this device (from More only) ---- */
+function resetApp(){
   try { Object.keys(localStorage).filter(k => k.startsWith("ftm_")).forEach(k => localStorage.removeItem(k)); } catch {}
-  state = { feed: [], res: null, tab: "list", sel: null, folders: [], folder: null, days: {}, pick: null, routeSrc: {}, chatEdit: null, chatPick: null, homeChat: false };
+  state = { feed: [], res: null, tab: "list", sel: null, folders: [], folder: null, days: {}, pick: null, tool: null, shared: null, shareLink: null, view: "home" };
   $("#url").value = ""; $("#gmap").removeAttribute("src"); delete $("#gmap").dataset.src;
-  $("#resetConfirm").hidden = true; $("#resetAsk").hidden = false;
   setStatus("ניקיתי הכל. מתחילים מחדש!");
-  render(); window.scrollTo({ top: 0 });
-};
+  renderSheet(); render(); window.scrollTo({ top: 0 });
+}
 
 /* while a video is being scanned, Pinny scans it in the middle of the screen and his message shows under him;
    the small message bubbles step aside so the same words are not shown twice */
@@ -2894,12 +2659,7 @@ for (const id of ["#status", "#geoNote"]) new MutationObserver(() => { const box
   .observe($(id), { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
 
 /* the link box lives behind the "+" button */
-function setAddBox(open){
-  $("#addBox").hidden = !open; $("#addBtn").setAttribute("aria-expanded", String(open));
-  $("#addBtn").classList.toggle("on", open);
-  if (open) setTimeout(() => $("#url").focus(), 50);
-}
-$("#addBtn").onclick = () => setAddBox($("#addBox").hidden);
+function setAddBox(open){ $("#addBox").hidden = !open; if (open) setTimeout(() => $("#url").focus(), 50); }
 $("#helloAdd").onclick = () => setAddBox(true);
 
 /* shared from another app, or opened with ?url= */
@@ -2932,16 +2692,10 @@ const FT_EN = [
 ["רואים סרטון בטיקטוק או באינסטגרם ולוחצים","Watch a video on TikTok or Instagram and tap"],["שיתוף","Share"],
 ["מעבירים ל-","Send it to "],["— נוצר תכנון טיול על מפה","— a trip plan is created on a map"],
 ["שומרים בתיקייה לפעם הבאה ומשתפים את הטיול לחבר","Save it in a folder for next time and share the trip with a friend"],
-["או הדביקו קישור","Or paste a link"],["הדביקו כאן קישור לסרטון, או מסלול מצ'ט","Paste a video link, or a route from a chat"],
-["קישור לסרטון או מסלול מצ'ט","Video link or route from a chat"],["הוספה","Add"],["הדבק מהלוח","Paste from clipboard"],
-["ייבוא טיול מ-JSON","Import trip from JSON"],["ביטול הסריקה","Cancel scan"],["קוד גישה אישי","Personal access code"],["שמור","Save"],
 ["רגע, אני קורא את הסרטון…","One moment, reading the video…"],["כל המקומות","All places"],["הצג הכל","Show all"],
 ["פתח באפליקציית מפות","Open in Maps app"],["מפת גוגל","Google map"],["איפוס האפליקציה","Reset app"],
 ["למחוק מהמכשיר הזה את כל התיקיות, הסרטונים והמקומות?","Delete all folders, videos and places from this device?"],
 ["אי אפשר לבטל את זה.","This cannot be undone."],["מחק הכל","Delete everything"],["ביטול","Cancel"],
-["ביטול המחיקה","Undo delete"],["חיפוש המלצות בטיקטוק ובאינסטגרם","Search recommendations on TikTok and Instagram"],
-["מסלול מצ'ט","Route from chat"],["הוספת קישור לסרטון","Add a video link"],["הפיד שלי","My feed"],["חיפוש המלצות","Search recommendations"],
-["שתף טיול לחבר","Share trip with a friend"],["שיתוף וייצוא","Share and export"],["ייצוא JSON","Export JSON"],
 ["מכין את הקישור…","Preparing the link…"],
 ["החבר פותח ב-FeedTrip ורואה בדיוק את אותו טיול — מפה, מקומות וסדר ימים. בלי חשבון ובלי צילומי מסך. הטיול שמור בתוך הקישור עצמו, ולכן שינויים אחר כך לא יופיעו בו; כדי לעדכן שלחו קישור חדש.","Your friend opens it in FeedTrip and sees the exact same trip — map, places and day order. No account, no screenshots. The trip lives inside the link itself, so later changes will not appear in it; send a new link to update."],
 ["ככה החבר רואה את זה","How your friend sees it"],["טיול ששותף איתך · מפה ומסלול לפי ימים · אפשר לשמור עותק","A trip shared with you · map and day-by-day route · save your own copy"],
@@ -2949,7 +2703,6 @@ const FT_EN = [
 ["סגירה","Close"],["הועתק ✓","Copied ✓"],["סמנו והעתיקו","Select and copy"],
 ["טיול ששותף איתך","A trip shared with you"],["ככה החבר שיתף את הטיול: מפה, מקומות ומסלול לפי ימים. אפשר לשמור עותק אצלך.","Your friend shared this trip: map, places and a day-by-day route. You can save your own copy."],
 ["שמור עותק אצלי","Save a copy"],["ל-FeedTrip שלי","To my FeedTrip"],["צפייה בלבד","View only"],
-["שתף בוואטסאפ","Share on WhatsApp"],["ייצוא ל-Google My Maps","Export to Google My Maps"],
 ["הטיול שלי ב-FeedTrip:","My FeedTrip trip:"],
 ["מקומות","places"],["מקום","place"],["ימים","days"],["יום","Day"],["עצירות","stops"],["ניווט","Navigate"],["במפה","On map"],
 ["עוד מקומות בטיול","More places in this trip"],["המקומות בטיול","Places in this trip"],["הסרטון המקורי","Original video"],
@@ -2960,12 +2713,8 @@ const FT_EN = [
 ["אוכל","Food"],["קפה","Coffee"],["מוזיאון","Museum"],["שווקים וקניות","Markets & shopping"],["לינה","Stay"],["טבע","Nature"],["חוף","Beach"],
 ["מומלץ","Recommended"],["פתיחה ב-","Opens "],["סגור עכשיו","Closed now"],["פתוח עכשיו","Open now"],["בוקר","morning"],["צהריים","midday"],["ערב","evening"],
 ["הוסף למסלול","Add to route"],["הסר מהמסלול","Remove from route"],["נשמר","Saved"],["מחק","Delete"],["ערוך","Edit"],["העתקה","Copy"],
-["ייצוא טיול","Export trip"],["לא מצאתי את הטיול.","Trip not found."],["ימים במסלול","days in the route"],
 ["עוד אין מיקום, והם ייצאו עם","have no location yet and will export with"],["וריקים","empty"],
 ["קובץ JSON שאפשר לתת לעוזר חיצוני, ולייבא בחזרה אחר כך.","A JSON file you can give to an external assistant and import back later."],
-["הורדת קובץ JSON","Download JSON file"],["ייבוא טיול","Import trip"],
-["הדביקו JSON בפורמט של FeedTrip (כמו בקובץ הייצוא), או בחרו קובץ. הוא ייכנס כטיול חדש, והטיולים הקיימים לא ישתנו.","Paste FeedTrip-format JSON (like the export file), or choose a file. It becomes a new trip; existing trips stay unchanged."],
-["ייבוא","Import"],["בחירת קובץ","Choose file"],["העתקת תיאור הפורמט","Copy format description"],
 ["אין חיבור לשרת","No connection to the server"],["נסו שוב בעוד רגע","Try again in a moment"],
 ["אפשר לנסות שוב בכפתור","You can retry with the button"],["נסה שוב","Try again"],["שוב","again"],
 ["ק״מ","km"],["דק׳","min"],["ש׳","h"],["מ׳","m"],["כדאי בתחבורה","better by transit"],["מהמלון","from the hotel"],["ברגל","on foot"],
@@ -2989,7 +2738,6 @@ const FT_EN = [
 ["פנינים נסתרות","Hidden gems"],
 ["חיי לילה","Nightlife"],
 ["שתפו לכאן 2–5 סרטונים","Share 2–5 videos here"],
-["הפסקת האיסוף","Stop collecting"],
 ["לבנות כבר עכשיו","Build now"],
 ["בניית המסלול","Build the route"],
 ["סיום בלי מסלול","Finish without a route"],
@@ -3011,15 +2759,12 @@ const FT_EN = [
 ["טיקטוק מסתיר את הכיתוב משרתים בענן. צריך להוסיף מפתח Apify לשרת, ואז הקישור לבד יספיק.","TikTok hides captions from cloud servers. An Apify key needs to be added to the server, then the link alone will be enough."],
 ["השלימו בבקשה את היעד ומספר הימים.","Please fill in the destination and number of days."],
 ["הבקשה כוללת את המקומות מ","The request includes the places from"],
-["את התשובה מהצ'ט הדביקו כאן, ואשאל לאיזה טיול לצרף אותה.","Paste the chat's reply here and I will ask which trip to attach it to."],
 ["פתיחה ב-ChatGPT","Open in ChatGPT"],
 ["פתיחה ב-Claude","Open in Claude"],
 ["העתקת הבקשה","Copy the request"],
-["הדביקו כאן את המסלול מהצ'ט. למשל:","Paste the route from the chat here. For example:"],
 ["העיר העתיקה","Old Town"],
 ["כרטיס מראש","book ahead"],
 ["המשך","Continue"],
-["לאיזה טיול להוסיף את המסלול מהצ'ט?","Which trip should the chat route join?"],
 ["המקומות מהסרטונים ישולבו בו.","Places from the videos will be merged into it."],
 ["הסרטון הפתוח","The open video"],
 ["או טיול חדש","Or a new trip"],
@@ -3029,19 +2774,9 @@ const FT_EN = [
 ["לא מצאתי בטקסט ימים ועצירות. כל עצירה צריכה להיות בשורה נפרדת, ואפשר לפתוח כל יום ב\"יום 1:\".","No days and stops found in the text. Each stop needs its own line, and each day can start with \"Day 1:\"."],
 ["מאתר אותם על המפה ומשלב את המקומות מהסרטונים.","Locating them on the map and merging the places from the videos."],
 ["נפתח טיול חדש","New trip opened"],
-["מהצ'ט. סרטונים שתשמרו לתיקייה הזו ישתלבו במסלול.","from the chat. Videos you save to this folder will merge into the route."],
-["הבקשה הועתקה. הדביקו אותה בצ'ט, ואת התשובה הדביקו כאן.","Request copied. Paste it into the chat, then paste the reply here."],
 ["לא הצלחתי להעתיק. אפשר ללחוץ על \"פתיחה ב-ChatGPT\".","Copy failed. You can tap \"Open in ChatGPT\"."],
-["המסלול מהצ'ט הוסר. המסלול מהסרטונים נשאר.","Chat route removed. The video route stays."],
-["יש לכם מסלול מצ'ט?","Got a route from a chat?"],
-["שלחו לצ'ט את הבקשה, עם המקומות מהסרטונים.","Send the request to the chat, with the places from the videos."],
 ["העתיקו את התשובה והדביקו כאן","Copy the reply and paste it here"],
 ["עריכת הטקסט","Edit text"],
-["הסרת המסלול מהצ'ט","Remove chat route"],
-["מצ'ט + סרטונים","Chat + videos"],
-["מהצ'ט","from the chat"],
-["הימים, הסדר והשעות מהצ'ט. מקום מהסרטון שנמצא עד 2 ק״מ מעצירה במסלול נכנס אחריה באותו יום.","Days, order and times are from the chat. A video place within 2 km of a route stop joins that day after it."],
-["לא נמצאים ליד אף יום במסלול מהצ'ט. אפשר לבקש מהצ'ט לשלב אותם.","Not near any day in the chat route. Ask the chat to merge them in."],
 ["עוד מהסרטונים","More from the videos"],
 ["מאתר על המפה עוד","Locating on the map"],
 ["ועוד","and"],
@@ -3154,7 +2889,6 @@ const FT_EN = [
 ["כבר נמצאים בתיקייה","are already in the folder"],
 ["נשמר אצלך כטיול חדש. מכאן אפשר לערוך אותו.","saved as a new trip. You can edit it from here."],
 ["הקובץ ירד","File downloaded"],
-["מפה חדשה ← ייבוא ← בוחרים את הקובץ ← \"מיקום\" כמיקום ו\"שם\" ככותרת.","New map ← Import ← choose the file ← \"Location\" as location and \"Name\" as title."],
 ["ה-JSON הועתק. אפשר להדביק אותו לעוזר.","JSON copied. You can paste it to an assistant."],
 ["לא הצלחתי להעתיק. נסו \"הורדת קובץ JSON\".","Copy failed. Try \"Download JSON file\"."],
 ["ייבאתי את","Imported"],
@@ -3231,13 +2965,10 @@ const FT_EN = [
 ["בנו מסלול ב-ChatGPT או Claude עם המקומות מהסרטונים, והדביקו כאן","Build a route in ChatGPT or Claude with the places from the videos, and paste it here"],
 ["כ־","about "],
 ["\"ניווט\" פותח את מפות Google עם כל התחנות של היום, לפי הסדר.","\"Navigate\" opens Google Maps with all of the day's stops, in order."],
-["ייצוא","Export"],
 ["נסה שוב לקרוא את הטקסט שעל המסך","Retry reading the on-screen text"],
 ["מה נאמר בסרטון","What was said in the video"],
 ["יותר מ-11","more than 11"],
 ["למשל:","e.g."],
-["הדביקו כאן את המסלול מהצ'ט. למשל:\nיום 1: העיר העתיקה\n09:00 - Colosseum\n13:00 - Roscioli - צהריים","Paste the route from the chat here. For example:\nDay 1: Old Town\n09:00 - Colosseum\n13:00 - Roscioli - lunch"],
-["הדביקו כאן את המסלול מהצ'ט. למשל:\nיום 1: העיר העתיקה\n09:00 - Colosseum - כרטיס מראש\n13:00 - Roscioli - צהריים","Paste the route from the chat here. For example:\nDay 1: Old Town\n09:00 - Colosseum - book ahead\n13:00 - Roscioli - lunch"],
 ["מה קרוב ופתוח עכשיו","Near & open now"],["מסדר לפי מרחק מהמיקום שלך ומסמן מה פתוח עכשיו","Sorts by distance from you and marks what is open now"],
 ["מסודר מהקרוב לרחוק. שעות פתיחה מוצגות רק כשידועות.","Sorted nearest first. Opening hours are shown only when known."],
 ["בלי מיקום אי אפשר למדוד מרחק — מסודר לפי פתוח עכשיו קודם.","Without location there is no distance — sorted by open now first."],
@@ -3245,7 +2976,6 @@ const FT_EN = [
 ["כמה קישורים ברצף","Several links in a row"],["סריקת כל הקישורים","Scan all links"],
 ["אחד בכל שורה, עד 10. בסוף מאשרים מקומות במסך אחד.","One per line, up to 10. Approve places on one screen at the end."],
 ["לא מצאתי קישורים. הדביקו קישור אחד בכל שורה.","No links found. Paste one link per line."],
-["תור סריקה ואישור מהיר","Scan queue & quick approve"],
 ["כל קישור נסרק בתורו. בסוף מסמנים אילו מקומות לשמור בתיקייה — מה שלא אושר נשאר בפיד.","Each link is scanned in turn. Then mark which places to save to a folder — unapproved ones stay in the feed."],
 ["ממתין בתור","Waiting in queue"],["סורק…","Scanning…"],["✓ לשמור","✓ Save"],["לא לשמור","Skip"],
 ["עצירת התור","Stop the queue"],["התור נעצר.","The queue was stopped."],["מקומות מאושרים לתיקייה","approved places to a folder"],["שמירת","Save"],
@@ -3273,8 +3003,6 @@ function ftApplyLang(){
   const en = ftLang === "en";
   document.documentElement.lang = en ? "en" : "he";
   document.documentElement.dir = en ? "ltr" : "rtl";
-  const btn = document.getElementById("langBtn");
-  if (btn) btn.textContent = en ? "עברית" : "EN";
   if (!en) return;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes = [];
@@ -3297,15 +3025,7 @@ let ftObsTimer = null;
 if (typeof MutationObserver !== "undefined" && document.documentElement)
   new MutationObserver(()=>{ if (ftLang !== "en") return; clearTimeout(ftObsTimer); ftObsTimer = setTimeout(ftApplyLang, 30); })
     .observe(document.documentElement, { childList:true, subtree:true, characterData:true });
-document.addEventListener("DOMContentLoaded", ()=>{
-  const btn = document.getElementById("langBtn");
-  if (btn) btn.addEventListener("click", ()=>{
-    ftLang = ftLang === "en" ? "he" : "en";
-    try { localStorage.setItem(FT_LANG_KEY, ftLang); } catch {}
-    location.reload();
-  });
-  ftApplyLang();
-});
+document.addEventListener("DOMContentLoaded", ftApplyLang);
 ftApplyLang();
 </script>
 </body>
