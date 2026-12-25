@@ -913,7 +913,7 @@ button.primary,.save-all,.sharemain{min-height:48px;padding:12px 20px;font-size:
         <b dir="ltr">FeedTrip</b></div>
     </div>
     <p class="paste">יש לך קישור? <button id="helloAdd" type="button">הדבק אותו כאן</button></p>
-    <p class="appfoot">FeedTrip v1.62 · © 2026 Product Studio RS · כל הזכויות שמורות</p>
+    <p class="appfoot">FeedTrip v1.63 · © 2026 Product Studio RS · כל הזכויות שמורות</p>
   </section>
 
   <section class="scancard" id="scanCard" aria-live="polite">
@@ -1165,8 +1165,16 @@ const CITY_COUNTRY = { Tokyo:"יפן", Kyoto:"יפן", Osaka:"יפן", Prague:"�
 Object.assign(CITY_COUNTRY, { Florence:"איטליה", Naples:"איטליה", Tuscany:"איטליה", Amalfi:"איטליה", Sicily:"איטליה", Sardinia:"איטליה", Athens:"יוון", Santorini:"יוון", Crete:"יוון",
   Phuket:"תאילנד", Madeira:"פורטוגל", Tbilisi:"גאורגיה", Bali:"באלי", Cyprus:"קפריסין", Eilat:"ישראל", Haifa:"ישראל", Safed:"ישראל", "Rosh Pina":"ישראל", "Mitzpe Ramon":"ישראל",
   Acre:"ישראל", Nazareth:"ישראל", Jaffa:"ישראל", "Sea of Galilee":"ישראל", "Upper Galilee":"ישראל", "Golan Heights":"ישראל", "Dead Sea":"ישראל" });
-// the folder name to suggest: the country in Hebrew; a place the app doesn't know keeps its Hebrew name if it has one
-const suggestFolder = r => COUNTRY_HE[r?.country] || CITY_COUNTRY[r?.city] || HE_CITY[r?.city] || r?.country || r?.city || "";
+// trips are by city, not country: London, not England
+const cityHe = c => HE_CITY[c] || c || "";
+const suggestFolder = r => cityHe(r?.city) || COUNTRY_HE[r?.country] || r?.country || "";
+// an existing trip matches when it is named for the city, named for its country (older saves), or holds places from that city
+const folderMatchesCity = (f, r) => {
+  const city = r?.city || state.pick?.[0]?.city || "";
+  if (!city) return f.name === suggestFolder(r);
+  return f.name === cityHe(city) || f.name === city || f.name === CITY_COUNTRY[city] || f.name === COUNTRY_HE[r?.country]
+    || (f.places.length && f.places.every(p => !p.city || p.city === city) && f.places.some(p => p.city === city));
+};
 
 const key = p => (p.name + "|" + (p.city || "")).toLowerCase();
 const folderOf = p => state.folders.find(f => f.places.some(t => key(t) === key(p)));
@@ -1180,6 +1188,8 @@ function addToFolder(id){
   const f = state.folders.find(x => x.id === id);
   if (!f || !state.pick) return;
   let added = 0;
+  const city = state.pick[0]?.city || state.res?.city || "";
+  if (city && (f.name === CITY_COUNTRY[city] || Object.values(COUNTRY_HE).includes(f.name))) f.name = cityHe(city);
   state.pick.forEach(p => { if (!f.places.some(t => key(t) === key(p))) { f.places.push(p); added++; } });
   saveFolders();
   state.pick = null; renderSheet();
@@ -1222,7 +1232,7 @@ function renderSheet(){
   const el = $("#sheet");
   if (!state.pick) { el.hidden = true; el.innerHTML = ""; return; }
   const sug = suggestFolder(state.res);
-  const match = state.folders.find(f => f.name === sug);
+  const match = state.folders.find(f => folderMatchesCity(f, state.res));
   el.hidden = false;
   el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT">
     <span class="grab" aria-hidden="true"></span>
@@ -1231,7 +1241,7 @@ function renderSheet(){
     ${state.folders.length ? `<ul class="folders">${state.folders.map(f => `<li><button class="fbtn" data-pick="${f.id}"><span><span class="flag" aria-hidden="true">${flagOf(f.name)}</span> <b>${esc(f.name)}</b> <span class="sub">${f.places.length} מקומות</span></span>${f === match ? `<span class="chip">מתאים ליעד</span>` : ""}</button></li>`).join("")}</ul>` : ""}
     <form id="newFolder" class="newf">
       <label for="nf">${state.folders.length ? "או טיול חדש" : "שם הטיול"}</label>
-      <div class="scan"><input id="nf" value="${esc(match ? "" : sug)}" placeholder="למשל: יפן" style="direction:rtl;text-align:right;font-family:var(--f-body)" required>
+      <div class="scan"><input id="nf" value="${esc(match ? "" : sug)}" placeholder="למשל: לונדון" style="direction:rtl;text-align:right;font-family:var(--f-body)" required>
       <button class="primary" type="submit">צור ושמור</button></div>
     </form>
     <button class="small" id="sheetClose" type="button" style="align-self:flex-start">ביטול</button>
@@ -1601,6 +1611,11 @@ function goodPage(pg, center, km = 30){
 }
 const HE_CITY = { Tokyo:"טוקיו", Kyoto:"קיוטו", Osaka:"אוסקה", Lisbon:"ליסבון", Porto:"פורטו", Paris:"פריז", Rome:"רומא", Milan:"מילאנו", London:"לונדון", Berlin:"ברלין", Amsterdam:"אמסטרדם", Barcelona:"ברצלונה", Madrid:"מדריד", Athens:"אתונה", Bangkok:"בנגקוק", Dubai:"דובאי", Prague:"פראג", Budapest:"בודפשט", "New York":"ניו יורק", Vienna:"וינה", Seoul:"סיאול", Istanbul:"איסטנבול", Naples:"נאפולי", Florence:"פירנצה" };
 Object.assign(HE_CITY, IL_TOWNS, IL_REGIONS);
+// older trips were named by country; rename to their city when all places share one
+{ let changed = false;
+  state.folders.forEach(f => { const cities = [...new Set(f.places.map(p => p.city).filter(Boolean))];
+    if (cities.length === 1 && (f.name === CITY_COUNTRY[cities[0]] || Object.values(COUNTRY_HE).includes(f.name))) { f.name = HE_CITY[cities[0]] || cities[0]; changed = true; } });
+  if (changed) saveFolders(); }
 async function findPhoto(p, city){
   const lang = /[֐-׿]/.test(p.name) ? "he" : "en";
   // Without the city's location a photo can't be checked (a "Jewish Quarter" in Jerusalem is not the one in Prague), so wait.
@@ -2790,7 +2805,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever">FeedTrip v1.62 · © 2026 Product Studio RS · כל הזכויות שמורות</p>
+    + `<p class="morever">FeedTrip v1.63 · © 2026 Product Studio RS · כל הזכויות שמורות</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
@@ -2938,6 +2953,7 @@ document.addEventListener("click", e => {
   if (t.matches("[data-folder]")) { state.folder = t.dataset.folder; state.folderTab = "list"; state.sel = null; state.catFilter = null; state.view = "trip"; render(); locateCurrent(); window.scrollTo({top:0}); return; }
   if (t.id === "backFolders") { state.folder = null; state.sel = null; state.view = "trips"; render(); return; }
   if (t.id === "showAll") { state.sel = null; render(); return; }
+  if (t.matches("[data-pick]")) { addToFolder(t.dataset.pick); return; }
   if (t.id === "addAll") { openPicker(state.res.places); return; }
   if (t.matches("[data-save]")) { openPicker([state.res.places[+t.dataset.save]]); return; }
   if (t.matches("[data-del]")) { const p = state.res.places[+t.dataset.del]; const snap = snapshot(); removeFromFeed(x => x === p); render(); showUndo(`"${p.name}" נמחק מהטיול.`, snap); return; }
