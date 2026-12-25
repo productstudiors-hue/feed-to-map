@@ -251,7 +251,8 @@ button.primary{background:var(--ink);color:var(--paper);border-radius:14px}
 .empty b{font-family:var(--f-display);font-weight:400;font-size:19px;color:var(--ink)}
 .empty span{max-width:30ch;color:var(--muted);font-size:14.5px}
 body.busy .status::after,body.busy #geoNote::after{animation:bob 1s ease-in-out infinite}
-.bar{display:none}
+/* v1.76 running scan bar: visible while scanning (was display:none, JS toggle did nothing) */
+.bar[hidden]{display:none}
 .folder-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .fcard{width:100%;display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:right;white-space:normal;padding:10px;border:0;border-radius:22px;background:var(--surface);box-shadow:var(--shadow)}
 .tiles{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:4px;height:112px;margin-bottom:6px}
@@ -508,7 +509,8 @@ button.primary,.primary-link{background:var(--coral);color:#fff;border:0;border-
 .map{border-radius:16px;overflow:hidden;box-shadow:none;border:1px solid var(--line);height:min(44dvh,380px)}
 .head{padding:14px 2px 2px}
 .head h2{font-size:clamp(26px,7vw,32px);font-weight:800}
-.chip,.place-chip,.src-chip{border-radius:99px;font-weight:700}
+.chip,.place-chip,.src-chip{border-radius:99px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1;vertical-align:middle}
+.place-chip .flag{font-size:15px;line-height:1}
 .place-chip{background:var(--teal);color:#fff}
 .vsum{border-radius:12px;background:var(--soft);box-shadow:none}
 /* bottom nav: flat bar, navy selected, coral marker */
@@ -702,8 +704,7 @@ body.viewonly #mainNav{display:none!important}
 .morerow p{color:var(--muted);font-size:13px;margin:1px 0 0}
 .morerow .chev{margin-inline-start:auto;color:var(--muted);font-size:18px}
 .morerow.danger b{color:var(--coral)}
-.morever,.appfoot{text-align:center;color:var(--muted);font-size:12.5px;padding:14px 0 2px;line-height:1.5}
-.appfoot{padding:18px 8px 4px}
+.morever{text-align:center;color:var(--muted);font-size:12.5px;padding:14px 0 2px;line-height:1.5}
 /* v1.50: Rafi's flow decisions + live-QA fixes */
 /* splash: full only first time, short on return */
 #splash.short{animation:splashOut .3s ease 1.35s both}
@@ -807,7 +808,7 @@ body{font-size:var(--t-md)}
 .hello .homesub,.hello p{font-size:var(--t-md);margin-top:var(--sp1)}
 h3,.sheet h3,#title{font-size:var(--t-xl)}
 .vbtn .vt,.fname,.place h3,.stop b,.dayscard .big,.morerow b{font-size:var(--t-lg)}
-.sub,.meta,.line,.local,.count,.credit,.tag-src,.chip,.morever,.appfoot,
+.sub,.meta,.line,.local,.count,.credit,.tag-src,.chip,.morever,
 .vbtn .sub,.fcard .sub,.rtype .rd,.dayscard .small,.brand .count{font-size:var(--t-sm)}
 .status,.vsum,#geoNote,.sheet p{font-size:var(--t-md)}
 /* buttons: one height family, touch >=40, radius 14 */
@@ -855,11 +856,15 @@ button.primary,.save-all,.sharemain{min-height:48px;padding:12px 20px;font-size:
 .rtype .ric svg{width:var(--icon);height:var(--icon)}
 .rtype .rt{font-size:var(--t-md);margin-top:var(--sp2)}
 .rtype .rd{margin-top:var(--sp1)}
-.dayscard{border-radius:var(--r-lg);padding:14px 16px;gap:12px;margin:16px 0}
-.dayscard .cal{width:44px;height:44px;border-radius:var(--r-sm)}
-.dayscard .cal svg{width:var(--icon);height:var(--icon)}
-.dayscard .stepper{padding:var(--sp1);gap:var(--sp1)}
-.dayscard .stepper button{width:var(--touch);height:var(--touch);font-size:var(--t-lg)}
+/* v1.79: days card compact (Rafi: too big) */
+.dayscard{border-radius:var(--r-sm);padding:8px 12px;gap:10px;margin:12px 0}
+.dayscard .cal{width:36px;height:36px;border-radius:10px}
+.dayscard .cal svg{width:20px;height:20px}
+.dayscard .big{font-size:var(--t-md)}
+.dayscard .small{font-size:12px;margin-top:0}
+.dayscard .stepper{padding:3px;gap:2px}
+.dayscard .stepper button{width:36px;height:36px;min-height:36px;font-size:var(--t-md);padding:0}
+.dayscard .stepper .n{min-width:24px;font-size:var(--t-md)}
 /* bottom nav: icon 24, fab 52, labels 13 */
 #mainNav{padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px))}
 #mainNav button{font-size:var(--t-sm);min-height:52px;gap:2px;padding:0}
@@ -869,7 +874,7 @@ button.primary,.save-all,.sharemain{min-height:48px;padding:12px 20px;font-size:
 .morerow{gap:12px;padding:12px 0;min-height:64px}
 .morerow .ic{width:44px;height:44px;border-radius:var(--r-sm);font-size:var(--t-lg)}
 .sheet{border-radius:var(--r-lg) var(--r-lg) 0 0}
-.morever,.appfoot{padding:16px 8px 4px}
+.morever{padding:16px 8px 4px}
 /* v1.75 route-type selector: generic button is inline-flex row + nowrap, which
    laid icon/title/description side by side, overlapping and clipping text.
    Cards are a centered column; every line wraps inside the card. */
@@ -883,6 +888,22 @@ button.primary,.save-all,.sharemain{min-height:48px;padding:12px 20px;font-size:
   white-space:normal;overflow-wrap:break-word;word-break:normal}
 .rtype .rt{line-height:1.25}
 .rtype .rd{font-size:12px;line-height:1.4}
+
+/* v1.80 home fills screen (Rafi: half empty, no proportions; no rights on home) */
+body.view-home .app{display:flex;flex-direction:column;min-height:calc(100dvh - 84px)}
+body.view-home .hello{flex:1;display:flex;flex-direction:column;padding-top:8px}
+.hello h2{font-size:34px}
+.hello .homesub{font-size:17px;margin-top:6px}
+.homestage{flex:1;height:auto;min-height:380px;margin-top:16px}
+.homestage .appic{width:72px;height:72px;border-radius:20px}
+.homestage .appic svg{width:38px;height:38px}
+.homedest .pinbig{width:88px;height:88px}
+.homedest .ring{width:88px;height:88px;margin-left:-44px;top:20px}
+.homedest b{font-size:17px}
+.homesteps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.homesteps div{background:var(--card,#fff);border:1px solid var(--line,#e3e8ef);border-radius:14px;padding:10px 6px;text-align:center;font-size:13px;font-weight:700}
+.homesteps b{display:block;font-size:18px;margin-bottom:2px}
+.hello .paste{margin-top:12px;padding:0 0 8px;font-size:15px;text-align:center}
 </style>
 </head>
 <body>
@@ -896,7 +917,7 @@ button.primary,.save-all,.sharemain{min-height:48px;padding:12px 20px;font-size:
   </div>
   <div class="sword">Feed<span>Trip</span></div>
   <div class="stag">מהסרטון לטיול</div>
-  <div class="sver">FeedTrip v1.75</div>
+  <div class="sver">FeedTrip v1.80</div>
 </div>
 <main class="app">
   <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg><h1 dir="ltr">Feed<span class="trip">Trip</span></h1></div></header>
@@ -933,8 +954,8 @@ button.primary,.save-all,.sharemain{min-height:48px;padding:12px 20px;font-size:
         <svg class="pinbig" viewBox="0 0 512 512" aria-hidden="true"><g transform="translate(79.1 38.5) scale(2.9)"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></g></svg>
         <b dir="ltr">FeedTrip</b></div>
     </div>
+    <div class="homesteps"><div><b>1</b>רואים סרטון</div><div><b>2</b>משתפים ל-FeedTrip</div><div><b>3</b>יוצא טיול</div></div>
     <p class="paste">יש לך קישור? <button id="helloAdd" type="button">הדבק אותו כאן</button></p>
-    <p class="appfoot" dir="ltr">© 2026 Product Studio RS · All rights reserved</p>
   </section>
 
   <section class="scancard" id="scanCard" aria-live="polite">
@@ -1002,8 +1023,8 @@ const label = (p, city) => [p.name, city].filter(Boolean).join(", ");
 function embedAll(places, city, mode){
   const pts = places.slice(0, 10);
   if (!pts.length) return "about:blank";
-  // One unknown stop breaks a Google route, so without smart extraction show the city and let the user tap places.
-  if (mode === "simple" && city) return `https://maps.google.com/maps?output=embed&hl=he&z=13&q=${encodeURIComponent(city)}`;
+  // v1.77 (Rafi): pins for every place, never a generic city pin. Google resolves
+  // "name, city" per stop, so unlocated places still get their own marker.
   if (pts.length === 1) return embedOne(pts[0], city);
   const [first, ...rest] = pts;
   return `https://maps.google.com/maps?output=embed&hl=he&saddr=${encodeURIComponent(loc(first, city))}&daddr=${rest.map(p => encodeURIComponent(loc(p, city))).join("+to:")}`;
@@ -1067,7 +1088,10 @@ async function scanCore(url, onSay){
     // OCR always runs for /p/ posts and merges with whatever the caption gave (deduped in verify).
     await mergeCaptionPlaces(j).catch(() => 0);
     const igPhotoPost = j.source?.platform === "instagram" && /instagram\.com\/p\//i.test(j.source?.url || url);
-    if (!j.places.length || igPhotoPost) {
+    // v1.77: London bakeries part 1 stopped at 3 — caption gave a few, the rest were
+    // on screen and OCR never ran. Run OCR when few places or title promises more.
+    const promised = Math.max(0, ...((j.title || "").match(/\d{1,2}/g) || []).map(Number).filter(n => n >= 4 && n <= 30));
+    if (!j.places.length || igPhotoPost || j.places.length <= 3 || promised > j.places.length) {
       say(j.places.length ? "קורא גם את הטקסט שעל תמונות הפוסט…" : "בכיתוב אין שמות של מקומות, אז אני קורא את הטקסט שמופיע בסרטון עצמו…");
       await ocrVideo(j, { silent: true, signal: scanCtl.signal });
     }
@@ -1728,12 +1752,33 @@ async function commonsNear(p){
     const named = want.length > 0 && sameName(want, new Set(toks(title)));
     return { ii, title, km, named };
   }).filter(Boolean).sort((a, b) => (b.named - a.named) || (a.km - b.km));
-  const best = cands.find(x => (x.named || x.km <= 0.25) && !(p.imgBad || []).includes(x.ii.thumburl));
+  const best = cands.find(x => (x.named || x.km <= 0.5) && !(p.imgBad || []).includes(x.ii.thumburl));
   if (!best) return "none";
   p.img = best.ii.thumburl; p.imgSrc = best.ii.descriptionurl; p.imgFrom = "commons"; p.imgNear = !best.named;
   const by = (best.ii.extmetadata?.Artist?.value || "").replace(/<[^>]+>/g, "").trim();
   p.imgBy = by.length > 28 ? by.slice(0, 26) + "…" : by;
   return "ok";
+}
+// v1.79: bakeries/cafes (Layla, Jolene, Miel) have no Wikipedia page and often no
+// geotagged Commons photo nearby. Search Commons by name+city; only a title naming
+// the place counts, so a random croissant never stands in for the bakery.
+async function commonsSearch(p, city){
+  const q = `${p.name} ${city || p.city || ""}`.trim();
+  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(q + " filetype:bitmap")}&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=480&iiextmetadatafilter=Artist`;
+  let pages;
+  try { const r = await fetch(u, { signal: AbortSignal.timeout(7000) }); if (!r.ok) return "retry"; pages = Object.values((await r.json()).query?.pages || {}).sort((a,b)=>(a.index??0)-(b.index??0)); } catch { return "retry"; }
+  const want = toks(p.name);
+  for (const pg of pages) {
+    const ii = pg.imageinfo?.[0]; if (!ii?.thumburl || !/jpe?g/i.test(ii.mime || "")) continue;
+    const title = pg.title.replace(/^File:/, "").replace(/\.[a-z]+$/i, "");
+    if (NOT_PHOTO.test(title) || !sameName(want, new Set(toks(title)))) continue;
+    if ((p.imgBad || []).includes(ii.thumburl)) continue;
+    p.img = ii.thumburl; p.imgSrc = ii.descriptionurl; p.imgFrom = "commons"; p.imgNear = false;
+    const by = (ii.extmetadata?.Artist?.value || "").replace(/<[^>]+>/g, "").trim();
+    p.imgBy = by.length > 28 ? by.slice(0, 26) + "…" : by;
+    return "ok";
+  }
+  return "none";
 }
 const photoRetried = new Set();
 async function nearPhotos(places, onDone){
@@ -1754,7 +1799,9 @@ async function photoPlaces(places, city, onDone){
   try {
     const queue = [...todo];
     const deadline = Date.now() + 30000;
-    const worker = async () => { while (queue.length && Date.now() < deadline) { const p = queue.shift(); const r = await findPhoto(p, p.city || city).catch(() => "retry"); if (r !== "retry") p.imgTried = true; if (r === "ok") onDone(); } };
+    const worker = async () => { while (queue.length && Date.now() < deadline) { const p = queue.shift(); let r = await findPhoto(p, p.city || city).catch(() => "retry"); if (r !== "retry") p.imgTried = true;
+      if (!p.img && !p.searchTried) { const r2 = await commonsSearch(p, city).catch(() => "retry"); if (r2 !== "retry") p.searchTried = true; if (r2 === "ok") r = "ok"; }
+      if (r === "ok") onDone(); } };
     await Promise.all([worker(), worker(), worker(), worker()]);
   } finally { photographingNow.delete(places); onDone(); }
 }
@@ -1776,6 +1823,7 @@ async function photoFallback(p, city){
   try {
     if (!p.img && !p.imgTried) { const r = await findPhoto(p, p.city || city).catch(() => "retry"); if (r !== "retry") p.imgTried = true; }
     if (!p.img && p.lat && !p.nearTried) { const r = await commonsNear(p).catch(() => "retry"); if (r !== "retry") p.nearTried = true; }
+    if (!p.img && !p.searchTried) { const r = await commonsSearch(p, city).catch(() => "retry"); if (r !== "retry") p.searchTried = true; }
     if (p.img) placeCopies(p, city).forEach(x => { if (x !== p && !x.img) Object.assign(x, { img: p.img, imgSrc: p.imgSrc, imgBy: p.imgBy, imgFrom: p.imgFrom, imgNear: p.imgNear }); });
   } finally {
     photoFallbackNow.delete(k);
@@ -1914,7 +1962,8 @@ function locateCurrent(){
     const v = state.res;
     const done = () => { copyToFolders(v); saveFeed(); saveFolders(); scheduleRender(); };
     // Watch the video (if Gemini is set), then Google (if its key is set); the free lookups fill only what is left.
-    deepScan(v).then(async () => { done(); if (!v.deepTried) await ocrVideo(v); }).then(() => {
+    deepScan(v).then(async () => { done(); await ocrVideo(v); }) // v1.77: OCR also after deep — deepTried used to skip it, freezing lists at 3
+    .then(() => {
       done();
       // v1.56: Google runs alongside, never in front — a bad/slow key must not delay
       // locations or the Wikipedia/Commons photo fallback.
@@ -2434,6 +2483,7 @@ function placeHTML(p, i, city, inFolder){
   const credit = p.img ? (safeUrl(p.imgSrc) ? `<a class="credit" href="${safeUrl(p.imgSrc)}" target="_blank" rel="noopener" data-stop>${creditTxt}</a>` : `<span class="credit">${creditTxt}</span>`) : "";
   const line = [nearBadge(p), `<span class="cat-inline cat-${c}">${catIcon(c)}${CATS[c].label}</span>`, inFolder && p.city ? esc(HE_CITY[p.city] || p.city) : "", areaOf(p) ? esc(areaOf(p)) : (p.neighborhood ? esc(p.neighborhood) : ""), p.price ? esc(p.price) : ""].filter(Boolean).join(" · ");
   const open = state.open === p;
+  const whyShort = p.why ? (p.why.length > 110 ? p.why.slice(0,107).replace(/\s+\S*$/,"") + "…" : p.why) : "";
   // Open with a photo: one big photo, with the number and the map button in its bottom-left corner.
   const wide = open && p.img;
   return `<li class="place ${state.sel===i?"sel":""} ${open?"open":""} ${wide?"wide":""}" data-i="${i}" tabindex="0" aria-expanded="${open}" aria-label="${esc(p.name)}">
@@ -2443,7 +2493,7 @@ function placeHTML(p, i, city, inFolder){
       <h3>${esc(p.name)}</h3>${p.local && p.local!==p.name?`<div class="local">${esc(p.local)}</div>`:""}
       <div class="line">${line}</div>
       ${p.rating?`<div class="score">★ ${(+p.rating).toFixed(1)} <small>(${p.ratingCount||0} ביקורות בגוגל)</small></div>`:""}
-      ${p.why?`<p class="why">${esc(p.why)}</p>`:""}${p.why && p.why.length > 70 && !open ? `<span class="more">להמשך קריאה</span>` : ""}${p.dish?`<div class="sub">להזמין: ${esc(p.dish)}</div>`:""}
+      ${whyShort?`<p class="why">${esc(whyShort)}</p>`:""}${p.dish?`<div class="sub">להזמין: ${esc(p.dish)}</div>`:""}
       ${p.from === "speech" || p.from === "screen" ? `<span class="tag-src">${p.from === "speech" ? "נאמר במקור" : "הופיע על המסך"}</span>` : ""}
       <div class="row acts"><a class="btn small" href="${openOne(p, city)}" target="_blank" rel="noopener" data-stop>ניווט</a>
         ${inFolder ? `<button class="small ghost" data-remove="${i}" data-stop>הסר</button>` : `${f ? `<span class="saved">✓ ${esc(f.name)}</span>` : `<button class="small primary-link" data-save="${i}" data-stop>+ שמור</button>`}<button class="small ghost" data-del="${i}" data-stop aria-label="מחק את ${esc(p.name)} מהטיול">מחק</button>`}${credit}</div>
@@ -2986,13 +3036,13 @@ function render(){
   $("#title").textContent = folder ? folder.name : cleanTitle(r.title);
   $("#meta").innerHTML = folder
     ? `<button class="small" id="backFolders" type="button">› כל הטיולים</button><span>${flagOf(folder.name)} ${places.length} מקומות${(() => { const n = new Set(places.map(p => p.video).filter(Boolean)).size; return n > 1 ? ` ממקורות שונים` : ""; })()}</span><button class="small ghost" id="delFolderAsk" type="button">מחק טיול</button>`
-    : `${r.city ? `<span class="chip place-chip">${flagOf(CITY_COUNTRY[r.city] || COUNTRY_HE[r.country] || r.city)} ${esc(HE_CITY[r.city] || r.city)}</span>` : ""}${r.source?.author ? `<span class="author">${esc(cleanTitle(r.source.author).slice(0, 40))}</span>` : ""}${r.source?.url ? `<a class="chip src-chip" href="${safeUrl(r.source.url)}" target="_blank" rel="noopener">למקור ↗</a>` : ""}${r.ocrFailed && !r.ocrDone ? `<button class="small" data-ocr type="button">📷 נסה שוב לקרוא את הטקסט שעל המסך</button>` : ""}${r.summary?`<p class="vsum">${pinny("wink", "vsum-pal")}<span><b>מה נאמר במקור</b>${esc(r.summary)}</span></p>`:""}`;
+    : `${r.city ? `<span class="chip place-chip"><span class="flag" aria-hidden="true">${flagOf(CITY_COUNTRY[r.city] || COUNTRY_HE[r.country] || r.city)}</span><span>${esc(HE_CITY[r.city] || r.city)}</span></span>` : ""}${r.source?.author ? `<span class="author">${esc(cleanTitle(r.source.author).slice(0, 40))}</span>` : ""}${r.source?.url ? `<a class="chip src-chip" href="${safeUrl(r.source.url)}" target="_blank" rel="noopener">למקור ↗</a>` : ""}${r.ocrFailed && !r.ocrDone ? `<button class="small" data-ocr type="button">📷 נסה שוב לקרוא את הטקסט שעל המסך</button>` : ""}${r.summary?`<p class="vsum">${pinny("wink", "vsum-pal")}<span><b>מה נאמר במקור</b>${esc(r.summary)}</span></p>`:""}`;
 
   const sel = state.sel != null ? places[state.sel] : null;
   const mapPlaces = state.catFilter ? shown.map(([p]) => p) : places;
   const src = sel ? embedOne(sel, sel.city || city) : embedAll(mapPlaces, city, mode);
   if ($("#gmap").dataset.src !== src) { $("#gmap").src = src; $("#gmap").dataset.src = src; }
-  $("#mapLabel").textContent = sel ? `${state.sel+1}. ${sel.name}` : (mode === "simple" ? "סמל המפה שעל תמונת המקום מראה אותו כאן" : (places.length > 1 ? "כל המקומות, לפי סדר המסלול" : ""))
+  $("#mapLabel").textContent = sel ? `${state.sel+1}. ${sel.name}` : (mode === "simple" ? "כל המקומות על המפה, סיכה לכל מקום" : (places.length > 1 ? "כל המקומות, לפי סדר המסלול" : ""))
     + (!sel && mapPlaces.length > 10 ? ` · המפה והניווט מציגים 10 מתוך ${mapPlaces.length} מקומות` : "");
   $("#showAll").hidden = !sel;
   $("#openG").href = sel ? openOne(sel, sel.city || city) : openRoute(places, city);
@@ -3363,7 +3413,7 @@ const FT_EN = [
 ["עוד טיול","Another trip"],
 ["הצגת","Show"],
 ["במפה","on the map"],
-["סמל המפה שעל תמונת המקום מראה אותו כאן","The map icon on the place photo shows it here"],
+["כל המקומות על המפה, סיכה לכל מקום","The map icon on the place photo shows it here"],
 ["מרחק","Distance"],
 ["מומלץ בתחבורה ציבורית","transit recommended"],
 ["בדרך כלל עמוס בשעה הזו","Usually busy at this hour"],
