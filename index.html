@@ -1344,13 +1344,30 @@ function routeHTML(ctx, places, itinerary, city, title){
 
 /* ---- find each place's location and area (OpenStreetMap via Photon), from this phone, in the background ---- */
 const GENERIC = new Set(["restaurant","ristorante","trattoria","osteria","pizzeria","cafe","caffe","caffè","café","bar","the","and","di","da","del","della","la","il","le","de","du","of","al","pasticceria","bakery","shop","store","market","hotel","tokyo","rome","roma","paris","prague","london"]);
-const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9֐-׿぀-ヿ一-鿿 ]/g, " ");
+const norm = t => String(t || "").toLowerCase().replace(/ß/g, "ss").replace(/æ/g, "ae").replace(/ø/g, "o").replace(/đ/g, "d").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9֐-׿぀-ヿ一-鿿 ]/g, " ");
 const toks = t => norm(t).split(/\s+/).filter(w => (w.length >= 3 || /^\d+$/.test(w)) && !GENERIC.has(w));
-const sameName = (want, got) => { const hits = want.filter(w => got.has(w)).length; return want.length <= 2 ? hits === want.length : hits >= Math.ceil(want.length * 2 / 3); };
+// v1.53 verify: OCR misreads one letter often ("weiBen" for weißen, truncated "Cathedral"), so a
+// token also matches by long prefix or one edit — exact-only matching rejected real places.
+const tokMatch = (a, b) => {
+  if (a === b) return true;
+  if (Math.min(a.length, b.length) >= 5 && (a.startsWith(b) || b.startsWith(a))) return true;
+  if (Math.min(a.length, b.length) < 6 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
+};
+const nameHits = (want, got) => want.filter(w => [...got].some(g => tokMatch(w, g))).length;
+const sameName = (want, got) => { const hits = nameHits(want, got); return want.length <= 2 ? hits === want.length : hits >= Math.ceil(want.length * 2 / 3); };
+// Words that describe a place but are never its name alone ("Visit", "traditional" passed in Bali).
+const JUNK1 = new Set("visit traditional welcome discover explore hidden famous beautiful amazing paradise authentic original local best top must try enjoy taste rent book hire buy get see go eat drink sleep stay love dream magic secret ultimate perfect wonderful stunning incredible unforgettable".split(" "));
 const kmBetween = (a, b) => { const R = 6371, dLat = (b[1]-a[1])*Math.PI/180, dLon = (b[0]-a[0])*Math.PI/180; const x = Math.sin(dLat/2)**2 + Math.cos(a[1]*Math.PI/180)*Math.cos(b[1]*Math.PI/180)*Math.sin(dLon/2)**2; return 2*R*Math.asin(Math.sqrt(x)); };
-async function photon(q, center, limit = 5, tag = ""){
+async function photon(q, center, limit = 8, tag = "", tries = 3){
   const u = `https://photon.komoot.io/api/?limit=${limit}&q=${encodeURIComponent(q)}${center ? `&lon=${center[0]}&lat=${center[1]}&zoom=12` : ""}${tag ? `&osm_tag=${tag}` : ""}`;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < tries; i++) {
     try { const r = await fetch(u, { signal: AbortSignal.timeout(6000) }); if (r.ok) return (await r.json()).features || []; } catch {}
     await new Promise(res => setTimeout(res, 600 * (i + 1)));
   }
@@ -1369,22 +1386,43 @@ async function cityCenter(city){
   if (c) { cache[city] = c; store.set("ftm_cities", cache); }
   return c;
 }
-async function locateOne(p, city, center){
+async function locateOne(p, city, center, fast = false){
   const want = toks(p.name);
   if ((/[֐-׿]/.test(p.name) && !inIsrael(city)) || !want.length) return "skip";
-  const feats = await photon(`${p.name} ${city}`, center);
+  if (want.length === 1 && JUNK1.has(want[0])) return "none";
+  const feats = await photon(`${p.name} ${city}`, center, 8, "", fast ? 2 : 3);
   if (feats === null) return "retry";
-  const hit = feats.find(f => {
+  // v1.53: score every result instead of taking the first loose match. The name must match the
+  // place's own name — matching locality/district let any POI in "Bali" verify the junk "fi BALI".
+  // A single token passes only as the whole name ("DU PAIN" -> pain) or a long distinctive word
+  // in a short name ("Cathedral" -> St Stephen Cathedral); "traditional" in a long name fails.
+  let best = null;
+  for (const f of feats) {
     const pr = f.properties || {};
-    if (["city","town","country","state"].includes(pr.osm_value)) return false;
-    if (kmBetween(center, f.geometry.coordinates) > geoRadius(city)) return false;
-    return sameName(want, new Set(toks([pr.name, pr.locality, pr.district].filter(Boolean).join(" "))));
-  });
-  if (!hit) return "none";
-  const pr = hit.properties;
+    if (["city","town","country","state","county","region"].includes(pr.osm_value)) continue;
+    if (["highway","railway","waterway","boundary"].includes(pr.osm_key)) continue;
+    const km = kmBetween(center, f.geometry.coordinates);
+    if (km > geoRadius(city)) continue;
+    const got = toks(pr.name || "");
+    const isArea = ["suburb","neighbourhood","quarter","district","borough","village","hamlet"].includes(pr.osm_value);
+    const hits = nameHits(want, new Set(got));
+    const areaHit = isArea && want.length === 1 && [pr.locality, pr.district, pr.suburb].some(a => a && toks(a).includes(want[0]));
+    let ok;
+    if (areaHit && !hits) ok = true;
+    else if (want.length === 1) ok = hits === 1 && (got.length === 1 || (want[0].length >= 6 && got.length <= 3));
+    else if (want.length === 2) ok = hits === 2;
+    else ok = hits >= Math.ceil(want.length * 2 / 3);
+    if (!ok) continue;
+    const typeBonus = ["tourism","amenity","leisure","historic","natural","shop"].includes(pr.osm_key) ? 10 : isArea ? 5 : 0;
+    const score = (hits / want.length) * 100 + typeBonus - Math.min(km, 60) * 0.2 - Math.max(0, got.length - want.length) * 3;
+    if (!best || score > best.score) best = { f, score };
+  }
+  if (!best) return "none";
+  const hit = best.f, pr = hit.properties;
   p.lng = hit.geometry.coordinates[0]; p.lat = hit.geometry.coordinates[1];
   p.area = pr.locality || pr.district || pr.suburb || "";
   p.osm = `${pr.osm_key || ""}=${pr.osm_value || ""}`;
+  p.conf = Math.round(best.score);
   p.address = p.address || [pr.street && (pr.street + (pr.housenumber ? " " + pr.housenumber : "")), pr.locality || pr.district, pr.city].filter(Boolean).join(", ");
   return "ok";
 }
@@ -1852,13 +1890,18 @@ function ocrCandidates(lines){
     if (/[A-Za-zÀ-ÿ]{3}/.test(part) && !/[֐-׿]{3}/.test(part)) part = part.replace(/[֐-׿]+/g, " ");
     part = part.replace(/^\s*(?:stay|sta[vy]|slay|slav|visit|go|try|eat|sleep|drink)?\s*(?:in|at|to|on|near|from|the|a|an)?\s*(?:a|an|the)?\s+(?=[A-Za-zÀ-ÿ])/i, "");
     part = part.replace(/^[\d\s.)\-–#@]+/, "").replace(/[^\p{L}\p{N}'’&.\- ]/gu, " ").replace(/\s+/g, " ").trim();
-    if (part.length < 3 || part.length > 40 || part.split(" ").length > 5) continue;
+    if (part.length < 3 || part.length > 48 || part.split(" ").length > 6) continue;
     if ((part.match(/\p{L}/gu) || []).length / part.length < 0.7) continue;
     if (!/[֐-׿]{2}/.test(part) && !/[A-Za-zÀ-ÿ]{3}/.test(part)) continue;
     const k = norm(part).trim();
     const words = k.split(" ").filter(Boolean);
     if (words.every(w => OCR_STOP.has(w) || GENERIC.has(w) || w.length < 3)) continue;
     if (words.length === 1 && k.length < 5) continue;
+    // v1.53: junk that reached verification in Bali — action phrases, lone adjectives/verbs,
+    // and dish names are not places; filtering here also saves a network round-trip each.
+    if (words.length === 1 && JUNK1.has(words[0])) continue;
+    if (/^(rent|book|hire|buy|get|try|visit|explore|discover|enjoy|taste|order|check|follow|save|share|swipe|planning|welcome)\b/.test(k)) continue;
+    if (/\b(nasi campur|nasi goreng|pad thai|tom yum|gelato|bucket list|coming soon|daydreaming|must save|link in bio)\b/.test(k)) continue;
     if (k && !out.has(k)) out.set(k, part);
   }
   return [...out.values()].slice(0, 40);
@@ -1895,22 +1938,57 @@ function fixCities(){
   });
   if (changed) saveFeed();
 }
+// v1.53: verification cache — the same name in the same city is never checked twice.
+// Positive answers keep 180 days, negatives 14 (OSM grows; a place missing today may exist soon).
+const verifyCache = {
+  get(name, city) {
+    const c = store.get("ftm_verify", {})[norm(city) + "|" + norm(name)];
+    if (!c) return null;
+    return Date.now() - c.t < (c.ok ? 180 : 14) * 864e5 ? c : null;
+  },
+  set(name, city, p) {
+    const all = store.get("ftm_verify", {});
+    all[norm(city) + "|" + norm(name)] = p
+      ? { t: Date.now(), ok: 1, lat: p.lat, lng: p.lng, area: p.area || "", osm: p.osm || "", address: p.address || "", conf: p.conf || 0 }
+      : { t: Date.now(), ok: 0 };
+    const keys = Object.keys(all);
+    if (keys.length > 300) keys.sort((a, b) => all[a].t - all[b].t).slice(0, keys.length - 300).forEach(k => delete all[k]);
+    store.set("ftm_verify", all);
+  },
+};
 async function verifyCandidates(names, city, existing){
   const center = await cityCenter(city);
   if (!center) return [];
   const have = existing.map(p => toks(p.name));
   const dup = (a, b) => a.length && b.length && (sameName(a, new Set(b)) || sameName(b, new Set(a)));
-  const queue = names.filter(n => { const t = toks(n); return t.length && !have.some(h => dup(t, h)); });
+  const cityToks = new Set(toks(city));
+  // Drop junk before any network: the city itself ("fi BALI"), lone adjectives, and shorter
+  // duplicates of a longer candidate ("Sekumpul" next to "Sekumpul Waterfall" checks once).
+  let queue = names.filter(n => {
+    const t = toks(n);
+    return t.length && !t.every(w => cityToks.has(w)) && !(t.length === 1 && JUNK1.has(t[0])) && !have.some(h => dup(t, h));
+  });
+  queue = queue.filter(n => { const t = toks(n); return !queue.some(m => m !== n && toks(m).length > t.length && t.every(w => toks(m).some(x => tokMatch(w, x)))); });
   const found = [];
   const worker = async () => {
     while (queue.length) {
       const p = { name: queue.shift(), from: "screen", category: "מקום", city };
-      let r = /[֐-׿]/.test(p.name) && !inIsrael(city) ? "none" : await locateOne(p, city, center).catch(() => "none");
-      if (r !== "ok") r = await findPhoto(p, city).catch(() => "none"); // located places get photos later, off the scan path
-      if (r === "ok" && p.lat && !found.some(f => dup(toks(f.name), toks(p.name)))) found.push(p);
+      const cached = verifyCache.get(p.name, city);
+      if (cached) {
+        if (cached.ok) { Object.assign(p, { lat: cached.lat, lng: cached.lng, area: cached.area, osm: cached.osm, address: cached.address, conf: cached.conf }); }
+        else continue;
+      } else {
+        let r = /[֐-׿]/.test(p.name) && !inIsrael(city) ? "none" : await locateOne(p, city, center, true).catch(() => "none");
+        // Wikipedia fallback only for names that look like proper places — it cost two fetches
+        // per junk candidate and its loose title match verified names OSM had rightly rejected.
+        if (r !== "ok" && (toks(p.name).length >= 2 || /^[A-ZÀ-Þ]/.test(p.name))) r = await findPhoto(p, city).catch(() => "none");
+        verifyCache.set(p.name, city, r === "ok" && p.lat ? p : null);
+        if (r !== "ok") continue;
+      }
+      if (p.lat && !found.some(f => dup(toks(f.name), toks(p.name)))) found.push(p);
     }
   };
-  await Promise.all([worker(), worker(), worker(), worker()]);
+  await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
   return found;
 }
 async function readAndVerify(images, city, existing, say, extraText, signal){
@@ -2537,7 +2615,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever">FeedTrip v1.52</p>
+    + `<p class="morever">FeedTrip v1.53</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
