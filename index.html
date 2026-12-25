@@ -848,7 +848,7 @@ button.primary,.save-all,.sharemain{min-height:48px;padding:12px 20px;font-size:
 /* route types + days card */
 .routetypes{margin:16px 0 0}
 .rtgrid{gap:var(--sp2)}
-.rtype{border-radius:var(--r-lg);padding:12px 6px;min-height:88px;min-width:0;overflow:hidden}
+.rtype{border-radius:var(--r-lg);padding:12px 6px;min-height:88px;min-width:0;height:auto}
 .rtype .rt,.rtype .rd{overflow-wrap:break-word}
 .rtype .ric{height:var(--icon)}
 .rtype .ric svg{width:var(--icon);height:var(--icon)}
@@ -919,7 +919,7 @@ button.primary,.save-all,.sharemain{min-height:48px;padding:12px 20px;font-size:
         <b dir="ltr">FeedTrip</b></div>
     </div>
     <p class="paste">יש לך קישור? <button id="helloAdd" type="button">הדבק אותו כאן</button></p>
-    <p class="appfoot" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.70</p>
+    <p class="appfoot" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.72</p>
   </section>
 
   <section class="scancard" id="scanCard" aria-live="polite">
@@ -2883,7 +2883,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.70</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.72</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
@@ -3472,11 +3472,28 @@ const FT_EN = [
 ["פתח אינסטגרם","Open Instagram"],["פתח טיקטוק","Open TikTok"],["פתח פייסבוק","Open Facebook"],
 ["כל הזכויות שמורות","All rights reserved"],
 ["✓ נשמר בטיול","✓ Saved to trip"],
+/* v1.71 language consistency audit: every screen, no mixed Hebrew in English mode */
+["הוספה","Add"],["הדבק מהלוח","Paste from clipboard"],["קישור","Link"],["ביטול הסריקה","Cancel scan"],["ביטול המחיקה","Undo deletion"],
+["העתיקו את כיתוב הפוסט מאינסטגרם (או את שמות המקומות שמופיעים בו), הדביקו כאן — שורה לכל מקום עובד הכי טוב — ואמצא אותם על המפה.","Copy the Instagram post caption (or the place names in it), paste it here — one place per line works best — and I will find them on the map."],
+["שם מקום בכל שורה, או כל הכיתוב","One place per line, or the whole caption"],
+["תור סריקה ואישור מהיר","Scan queue & quick approve"],
+["מקומות לא נכנסו למסלול הזה. הם מחכים ברשימה — או בחרו מסלול מלא.","places did not fit this route. They are waiting in the list — or choose the full route."],
+["+ שמור","+ Save"],["מהטיול","from the trip"],["הטיול","The trip"],["נמחק.","deleted."],["המקום","the place"],
+["שתף טיול לחבר","Share trip with a friend"],["אישור מחיקת טיול","Confirm trip deletion"],
+["ה-JSON הוא רשימה, וצריך להיות אובייקט אחד עם","The JSON is a list; it must be a single object with"],
+["ה-JSON צריך להיות אובייקט עם","The JSON must be an object with"],["הגרסה","Version"],["לא נתמכת. האפליקציה קוראת גרסה 1.","is not supported. The app reads version 1."],
+["חסר שם לטיול: שדה","Missing trip name: field"],["עם טקסט.","with text."],["ל-90","to 90"],["בלי","without"],["צריך לכתוב גם את הסדר באותו יום.","also write the order within that day."],
+["מערך של","an array of"],["טוקיו","Tokyo"],["קיוטו","Kyoto"],["אוסקה","Osaka"],["ליסבון","Lisbon"],["פורטו","Porto"],["פריז","Paris"],["מילאנו","Milan"],["לונדון","London"],["ברלין","Berlin"],["אמסטרדם","Amsterdam"],["ברצלונה","Barcelona"],["מדריד","Madrid"],["אתונה","Athens"],["בנגקוק","Bangkok"],["דובאי","Dubai"],["פראג","Prague"],["בודפשט","Budapest"],["ניו יורק","New York"],["וינה","Vienna"],["סיאול","Seoul"],["איסטנבול","Istanbul"],["נאפולי","Naples"],["פירנצה","Florence"],
+["כנרת","Sea of Galilee"],["גליל העליון","Upper Galilee"],["גולן","Golan"],["ים המלח","Dead Sea"],["באלי","Bali"],["טוסקנה","Tuscany"],["סנטוריני","Santorini"],["פוקט","Phuket"],["אמלפי","Amalfi"],["סרדיניה","Sardinia"],["סיציליה","Sicily"],["מדיירה","Madeira"],["כרתים","Crete"],["גאורגיה","Georgia"],["טביליסי","Tbilisi"],
 ];
 const FT_SKIP = "script,style,textarea,input,#title,.fname,.vt,.daytitle b,.sharepreview b,.place h3,.place .local,.place .why,.stop b,.fbtn b,.saved";
 function ftTranslateText(t){
   let out = t;
-  for (const [he,en] of [...FT_EN].sort((a,b)=>b[0].length-a[0].length)) if (out.includes(he)) out = out.split(he).join(en);
+  for (const [he,en] of [...FT_EN].sort((a,b)=>b[0].length-a[0].length)){
+    if (!out.includes(he)) continue;
+    if (he.length <= 3) out = out.replace(new RegExp("(?<![א-ת])" + he.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![א-ת])", "g"), en);
+    else out = out.split(he).join(en);
+  }
   return out;
 }
 function ftApplyLang(){
