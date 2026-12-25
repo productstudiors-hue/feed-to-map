@@ -1112,7 +1112,7 @@ const throwIfAborted = signal => { if (signal?.aborted) throw new DOMException("
 $("#scanCancel").onclick = () => scanCtl?.abort();
 const extractUrls = s => [...new Set((String(s || "").match(/https?:\/\/[^\s"'<>]+/g) || []).map(u => u.replace(/[),.]+$/, "")))].slice(0, 10);
 /* One scan, no UI decisions: returns {j} on success or {error, needsPin, setup} — scan() and the queue share it. */
-async function scanCore(url, onSay){
+async function scanCore(url, onSay, opts = {}){
   const say = onSay || setStatus;
   // v1.52 speed: same link already scanned (places found) returns instantly — no Apify, no OCR.
   // v1.66: but an entry scanned before caption-mentions extraction (scanV<2) must not freeze
@@ -1138,9 +1138,17 @@ async function scanCore(url, onSay){
     if (r.status === 401) return { needsPin: true, error: "הזן את קוד הגישה האישי שלך כדי לסרוק." };
     if (!r.ok) return { error: j.message || "השרת לא הצליח לעבד את הסרטון.", setup: j.needs === "APIFY_TOKEN" };
     j.places ||= [];
+    // v1.98 speed (root cause): scanCore used to BLOCK on deepScan (≤150s) + OCR (≤120s)
+    // even when the caption already gave places — the spinner ran for minutes.
+    // Now: places from the server return at once; caption-merge/deep/OCR finish in the
+    // background via locateCurrent() and merge in. Nothing is dropped, only unblocked.
+    if (j.places.length && !opts.full) {
+      j.key = vidKey(j); j.scanV = 3;
+      if (j.geocoder === "google") { state.google = true; j.places.forEach(p => { if (p.source === "google" || p.lat || p.img) p.gTried = true; }); } else if (j.geocoder === "device") state.google = false;
+      return { j, background: true };
+    }
     if (!j.places.length && state.deep !== false && j.source?.platform === "tiktok") {
-      say("בכיתוב אין שמות של מקומות, אז אני צופה בסרטון ומקשיב לו… (עד דקה)");
-      await deepScan(j, scanCtl.signal);
+      say("בכיתוב אין שמות של מקומות, אז אני צופה בסרטון ומקשיב לו…");
     }
     // Instagram photo/carousel posts carry the place names ON the slides, not in the caption:
     // OCR always runs for /p/ posts and merges with whatever the caption gave (deduped in verify).
@@ -1155,6 +1163,8 @@ async function scanCore(url, onSay){
     await Promise.all([
       mergeCaptionPlaces(j).catch(() => 0),
       ocrNeeded ? ocrVideo(j, { silent: true, signal: scanCtl.signal }) : Promise.resolve(0),
+      // v1.98: deep listens while OCR reads — parallel, not deep-then-OCR (was the sum).
+      (!j.places.length && j.source?.platform === "tiktok") ? deepScan(j, scanCtl.signal).catch(() => false) : Promise.resolve(false),
     ]);
     { const seen = new Set(); j.places = j.places.filter(p => { const k = norm(p.name).replace(/\s+/g, ""); if (seen.has(k)) return false; seen.add(k); return true; }); }
     // Caption merge may still leave few places when OCR was skipped on the pre-merge count.
@@ -1226,7 +1236,7 @@ async function scanQueue(urls){
   for (const item of state.queue){
     if (run !== queueRun) break;
     item.status = "busy"; item.msg = "סורק…"; renderSheet();
-    const res = await scanCore(item.url, () => { item.msg = "סורק…"; });
+    const res = await scanCore(item.url, () => { item.msg = "סורק…"; }, { full: true });
     if (run !== queueRun) break;
     if (res.needsPin) { item.status = "err"; item.msg = "הסריקה לא זמינה כרגע."; break; }
     if (res.error) { item.status = "err"; item.msg = res.error; renderSheet(); if (res.cancelled) break; continue; }
@@ -2024,7 +2034,7 @@ async function deepScan(v, signal){
   const note = $("#geoNote"); if (note) { note.hidden = false; note.textContent = "צופה בסרטון ומקשיב לו, כדי למצוא גם מקומות שנאמרו או הופיעו על המסך… (עד דקה)"; }
   try {
     const r = await fetch(API, { method:"POST", headers:{ "Content-Type":"application/json", Authorization:`Bearer ${ANON}`, apikey: ANON },
-      body: JSON.stringify({ deep: v.source.url, city: v.city || "", pin: store.get("ftm_pin", "") }), signal: anySignal(signal, 150000) });
+      body: JSON.stringify({ deep: v.source.url, city: v.city || "", pin: store.get("ftm_pin", "") }), signal: anySignal(signal, 90000) }); // v1.98: was 150s
     if (!r.ok) return false;
     const j = await r.json();
     if (!j.deep) { state.deep = false; return false; }
@@ -2074,8 +2084,20 @@ function locateCurrent(){
       Promise.all([locatePlaces(v.places, v.city, done), photoPlaces(v.places, v.city, done)]).then(() => nearPhotos(v.places, done));
     };
     enrich();
-    deepScan(v).then(async () => { done(); await ocrVideo(v); }) // v1.77: OCR also after deep — deepTried used to skip it, freezing lists at 3
-    .then(() => { done(); enrich(); });
+    // v1.98: background completion in parallel. OCR only when it can add places
+    // (few found, title promises more, or IG photo post) — a 21-place video no
+    // longer burns minutes of OCR behind the user's back.
+    const promisedBg = Math.max(0, ...((v.title || "").match(/\d{1,2}/g) || []).map(Number).filter(n => n >= 4 && n <= 30));
+    const igPhotoBg = v.source?.platform === "instagram" && /instagram\.com\/p\//i.test(v.source?.url || "");
+    const ocrBg = !v.ocrDone && (!v.places.length || igPhotoBg || v.places.length <= 3 || promisedBg > v.places.length);
+    Promise.all([
+      mergeCaptionPlaces(v).catch(() => 0),
+      deepScan(v).catch(() => false),
+      ocrBg ? ocrVideo(v).catch(() => 0) : Promise.resolve(0),
+    ]).then(() => {
+      const seen = new Set(); v.places = v.places.filter(p => { const k = norm(p.name).replace(/\s+/g, ""); if (seen.has(k)) return false; seen.add(k); return true; });
+      done(); enrich();
+    });
   }
 }
 
@@ -2116,7 +2138,7 @@ async function ocrWorker(second = false){
   return workerP;
 }
 async function ocrRecognize(w, img){
-  try { return await ocrTimeout(w.recognize(img), 60000, "ocr-timeout"); }
+  try { return await ocrTimeout(w.recognize(img), 25000, "ocr-timeout"); } // v1.98: was 60s per pass
   catch (e) { if (e.message === "ocr-timeout") { workerP = null; worker2P = null; try { w.terminate(); } catch {} } throw e; }
 }
 // Frames for reading: the video is scanned quickly at low resolution, and a frame is kept each time the bright
@@ -2130,12 +2152,12 @@ async function videoFrames(blob){
     const dur = vid.duration || 0;
     if (!isFinite(dur) || dur <= 0) throw new Error("video-duration");
     const vw = vid.videoWidth || 720, vh = vid.videoHeight || 1280;
-    const seek = t => new Promise(res => { vid.onseeked = res; vid.currentTime = t; setTimeout(res, 4000); });
+    const seek = t => new Promise(res => { vid.onseeked = res; vid.currentTime = t; setTimeout(res, 1800); }); // v1.98: was 4s per seek
     // 1) quick scan: a small map of "bright, colourless" pixels (white caption text) every ~0.7 s
     const sw = 120, sh = Math.max(40, Math.round(sw * vh / vw));
     const sc = document.createElement("canvas"); sc.width = sw; sc.height = sh;
     const sx = sc.getContext("2d", { willReadFrequently: true });
-    const step = Math.max(0.7, dur / 60), times = [];
+    const step = Math.max(0.9, dur / 40), times = []; // v1.98: ≤40 seeks (was 60)
     let prev = null, lastT = -99;
     for (let t = Math.min(0.4, dur / 2); t < dur; t += step) {
       await seek(t);
@@ -2168,7 +2190,7 @@ async function ocrVariants(src){
   // Remote photo-post pictures: ask for CORS first so the canvas stays readable; fall back to a plain
   // load (the canvas may then be tainted and getImageData throws — the caller handles that).
   const img = /^https?:/.test(src) ? await load(true).catch(() => load(false)) : await load(false);
-  const scale = Math.min(1.5, Math.max(1, 900 / (img.naturalWidth || 900)));
+  const scale = Math.min(1.5, 1000 / (img.naturalWidth || 1000)); // v1.98: cap OCR width ~1000px (was up to 1296)
   const W = Math.round(img.naturalWidth * scale), H = Math.round(img.naturalHeight * scale);
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d", { willReadFrequently: true });
@@ -2225,7 +2247,7 @@ async function ocrImages(images, onProgress, signal){
     for (let i = 0; i + 1 < arr.length; i++) if (arr[i].split(" ").length <= 3 && arr[i+1].split(" ").length <= 3) lines.add(arr[i] + " " + arr[i+1]);
   };
   const letters = arr => arr.join("").replace(/[^\p{L}]/gu, "").length;
-  const deadline = Date.now() + 120000;
+  const deadline = Date.now() + 60000; // v1.98: was 120s
   let next = 0, doneCount = 0, stop = false;
   const runOne = async (w, i) => {
     const mode = async m => { try { await w.setParameters({ tessedit_pageseg_mode: m, preserve_interword_spaces: "1" }); } catch {} };
@@ -2244,13 +2266,13 @@ async function ocrImages(images, onProgress, signal){
     const first = goodLines((await ocrRecognize(w, variants[0])).data);
     add(first);
     let found = letters(first);
-    if (variants[1] && (found < 25 || first.length < 2)) {
+    if (variants[1] && found < 10) { // v1.98: grey pass only when iso read almost nothing (was <25 letters or <2 lines = nearly every frame)
       throwIfAborted(signal);
       await mode("6");
       const second = goodLines((await ocrRecognize(w, variants[1])).data);
       add(second); found += letters(second);
     }
-    if (found < 6 && variants[1]) { throwIfAborted(signal); await mode("11"); add(goodLines((await ocrRecognize(w, images[i])).data)); }
+    if (found < 3 && variants[1]) { throwIfAborted(signal); await mode("11"); add(goodLines((await ocrRecognize(w, images[i])).data)); }
   };
   const lane = async w => {
     while (!stop && next < images.length) {
@@ -2260,7 +2282,7 @@ async function ocrImages(images, onProgress, signal){
       onProgress?.(doneCount, images.length);
       await runOne(w, i);
       doneCount++;
-      if (doneCount >= 6 && ocrCandidates([...lines]).length >= 15) stop = true;
+      if ((doneCount >= 6 && ocrCandidates([...lines]).length >= 15) || (doneCount >= 8 && ocrCandidates([...lines]).length >= 10)) stop = true; // v1.98 earlier stop
     }
   };
   await Promise.all(workers.map(lane));
@@ -3080,7 +3102,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.97</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.99</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
@@ -3681,6 +3703,22 @@ const FT_EN = [
 ["חסר שם לטיול: שדה","Missing trip name: field"],["עם טקסט.","with text."],["ל-90","to 90"],["בלי","without"],["צריך לכתוב גם את הסדר באותו יום.","also write the order within that day."],
 ["מערך של","an array of"],["טוקיו","Tokyo"],["קיוטו","Kyoto"],["אוסקה","Osaka"],["ליסבון","Lisbon"],["פורטו","Porto"],["פריז","Paris"],["מילאנו","Milan"],["לונדון","London"],["ברלין","Berlin"],["אמסטרדם","Amsterdam"],["ברצלונה","Barcelona"],["מדריד","Madrid"],["אתונה","Athens"],["בנגקוק","Bangkok"],["דובאי","Dubai"],["פראג","Prague"],["בודפשט","Budapest"],["ניו יורק","New York"],["וינה","Vienna"],["סיאול","Seoul"],["איסטנבול","Istanbul"],["נאפולי","Naples"],["פירנצה","Florence"],
 ["כנרת","Sea of Galilee"],["גליל העליון","Upper Galilee"],["גולן","Golan"],["ים המלח","Dead Sea"],["באלי","Bali"],["טוסקנה","Tuscany"],["סנטוריני","Santorini"],["פוקט","Phuket"],["אמלפי","Amalfi"],["סרדיניה","Sardinia"],["סיציליה","Sicily"],["מדיירה","Madeira"],["כרתים","Crete"],["גאורגיה","Georgia"],["טביליסי","Tbilisi"],
+/* v1.99 language audit 2: scan messages, countries/cities, fragments — no mixed screens */
+["תוצאות","Results"],["בכיתוב אין שמות של מקומות, אז אני צופה בסרטון ומקשיב לו…","No place names in the caption, so I am watching and listening to the video…"],
+["קורא גם את הטקסט שעל תמונות הפוסט…","Also reading the text on the post images…"],
+["לא הצלחתי להבין באיזו עיר מדובר. הוסיפו את שם העיר בתחילת הטקסט ונסו שוב.","I could not tell which city it is. Add the city name at the start of the text and try again."],
+["לא מצאתי מקומות מוכרים בטקסט. נסו שורה נפרדת לכל שם מקום, באנגלית אם אפשר.","No known places found in the text. Try one place name per line, in English if possible."],
+["מצאתי מיקום ואזור ל־","Found location and area for"],["מצאתי","Found"],["מהטקסט שהדבקת","from your text"],
+["הסריקה לא זמינה כרגע. נסו שוב בעוד כמה דקות.","Scanning is unavailable right now. Try again in a few minutes."],
+["הסריקה לא זמינה כרגע.","Scanning is unavailable right now."],
+["הטיול שלי","My trip"],["קצת מהכל","A bit of everything"],["כל","All"],["עצירות ביום","stops a day"],["כ־","~"],
+["ההעתקה נכשלה","Copy failed"],["חסרה רשימת מקומות: שדה","Missing places list: field"],["שהוא מערך","that is an array"],
+["צריך להיות מספר בין","must be a number between"],["ל-180","to 180"],
+["צ׳כיה","Czechia"],["הונגריה","Hungary"],["ארה״ב","USA"],["איחוד האמירויות","UAE"],["טורקיה","Turkey"],["קוריאה","Korea"],
+["פולין","Poland"],["רומניה","Romania"],["קרואטיה","Croatia"],["מונטנגרו","Montenegro"],["וייטנאם","Vietnam"],["הודו","India"],["מקסיקו","Mexico"],
+["תל אביב","Tel Aviv"],["ירושלים","Jerusalem"],["אילת","Eilat"],["חיפה","Haifa"],["צפת","Safed"],["ראש פינה","Rosh Pina"],
+["מצפה רמון","Mitzpe Ramon"],["עכו","Acre"],["נצרת","Nazareth"],["יפו","Jaffa"],["הגליל העליון","Upper Galilee"],["רמת הגולן","Golan Heights"],
+
 ];
 const FT_SKIP = "script,style,textarea,input,#title,.fname,.vt,.daytitle b,.sharepreview b,.place h3,.place .local,.place .why,.stop b,.stop .sdesc,.fbtn b,.saved";
 function ftTranslateText(t){
