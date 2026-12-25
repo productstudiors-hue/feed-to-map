@@ -671,7 +671,12 @@ body.viewonly #mainNav{display:none!important}
 /* trip / map */
 .card .map{order:0}
 /* v1.81 map proportion (Rafi: map too big) */
-.map{position:sticky;top:66px;z-index:4;height:min(30dvh,240px)}
+.map{position:sticky;top:66px;z-index:4;height:min(30dvh,240px);background:var(--surface)}
+/* v1.102 (QA): reserve a bottom strip so Google's attribution is never clipped
+   by the rounded corners / bottom nav; label it in the strip itself. */
+.map iframe{height:calc(100% - 22px)}
+.map::after{content:"Google Maps";position:absolute;bottom:3px;inset-inline-end:12px;
+  font-size:11px;font-weight:700;color:var(--muted);pointer-events:none}
 .triptools{position:sticky;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:6;
   background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;
   box-shadow:0 10px 28px rgba(20,42,70,.14)}
@@ -1574,7 +1579,15 @@ function routePool(places, kind){
   if (kind === "full") return places;
   if (kind === "food") {
     const eats = places.filter(p => ["food", "cafe", "bar"].includes(catOf(p)));
-    return eats.length >= 2 ? eats : places;
+    if (eats.length < 2) return places;
+    // v1.102 (QA): a trip with only 2 eats out of 7 made a 2-stop "culinary"
+    // route. Food stays the centre, but fill with the best sights to a
+    // viable day (at least 4 stops, or twice the eats) instead of starving it.
+    const target = eats.length < 4 ? Math.min(places.length, Math.max(4, eats.length * 2)) : eats.length;
+    if (eats.length >= target) return eats;
+    const fill = places.filter(p => !eats.includes(p)).sort((a, b) => interest(b) - interest(a)).slice(0, target - eats.length);
+    const keep = new Set([...eats, ...fill]);
+    return places.filter(p => keep.has(p));
   }
   if (places.length <= 12) return places;
   const cap = Math.min(12, Math.ceil(places.length * 0.55));
@@ -3114,7 +3127,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.101</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.102</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
