@@ -913,7 +913,7 @@ button.primary,.save-all,.sharemain{min-height:48px;padding:12px 20px;font-size:
         <b dir="ltr">FeedTrip</b></div>
     </div>
     <p class="paste">יש לך קישור? <button id="helloAdd" type="button">הדבק אותו כאן</button></p>
-    <p class="appfoot">FeedTrip v1.63 · © 2026 Product Studio RS · כל הזכויות שמורות</p>
+    <p class="appfoot">FeedTrip v1.64 · © 2026 Product Studio RS · כל הזכויות שמורות</p>
   </section>
 
   <section class="scancard" id="scanCard" aria-live="polite">
@@ -1033,6 +1033,7 @@ async function scanCore(url, onSay){
     }
     // Instagram photo/carousel posts carry the place names ON the slides, not in the caption:
     // OCR always runs for /p/ posts and merges with whatever the caption gave (deduped in verify).
+    await mergeCaptionPlaces(j).catch(() => 0);
     const igPhotoPost = j.source?.platform === "instagram" && /instagram\.com\/p\//i.test(j.source?.url || url);
     if (!j.places.length || igPhotoPost) {
       say(j.places.length ? "קורא גם את הטקסט שעל תמונות הפוסט…" : "בכיתוב אין שמות של מקומות, אז אני קורא את הטקסט שמופיע בסרטון עצמו…");
@@ -1553,10 +1554,12 @@ async function locateOne(p, city, center, fast = false){
     const got = toks(pr.name || "");
     const isArea = ["suburb","neighbourhood","quarter","district","borough","village","hamlet"].includes(pr.osm_value);
     const hits = nameHits(want, new Set(got));
+    const strip = x => x.replace(/^the/, "").replace(/s$/, "");
+    const joinedEq = strip(want.join("")) === strip(got.join("")) && want.join("").length >= 5; // @circolopopolare = Circolo Popolare, @cecconis = Cecconi's
     const areaHit = isArea && want.length === 1 && [pr.locality, pr.district, pr.suburb].some(a => a && toks(a).includes(want[0]));
     let ok;
     if (areaHit && !hits) ok = true;
-    else if (want.length === 1) ok = hits === 1 && (got.length === 1 || (want[0].length >= 6 && got.length <= 3));
+    else if (want.length === 1) ok = joinedEq || (hits === 1 && (got.length === 1 || (want[0].length >= 6 && got.length <= 3)));
     else if (want.length === 2) ok = hits === 2;
     else ok = hits >= Math.ceil(want.length * 2 / 3);
     if (!ok) continue;
@@ -1566,6 +1569,7 @@ async function locateOne(p, city, center, fast = false){
   }
   if (!best) return "none";
   const hit = best.f, pr = hit.properties;
+  if (pr.name && norm(pr.name).replace(/\s+/g, "").replace(/^the/, "").replace(/s$/, "") === want.join("").replace(/^the/, "").replace(/s$/, "") && pr.name !== p.name) p.name = pr.name;
   p.lng = hit.geometry.coordinates[0]; p.lat = hit.geometry.coordinates[1];
   p.area = pr.locality || pr.district || pr.suburb || "";
   p.osm = `${pr.osm_key || ""}=${pr.osm_value || ""}`;
@@ -2115,6 +2119,38 @@ const verifyCache = {
     store.set("ftm_verify", all);
   },
 };
+// v1.64: caption names the server missed. Instagram captions name places as @mentions
+// (@hakkasan, @circolopopolare) — simpleExtract stripped mentions, so a 7-restaurant reel
+// returned 3. The client already has the caption: pull mentions + Latin names, verify, merge.
+function captionCandidates(caption, author = ""){
+  const out = new Map();
+  const add = (raw) => {
+    const name = String(raw || "").replace(/[._]+/g, " ").replace(/\s+/g, " ").trim();
+    const k = norm(name).replace(/\s+/g, "");
+    if (k.length < 4 || OCR_STOP.has(k) || GENERIC.has(k) || JUNK1.has(k)) return;
+    if (author && k === norm(author).replace(/\s+/g, "")) return;
+    if (!out.has(k)) out.set(k, name);
+  };
+  for (const m of String(caption || "").matchAll(/@([A-Za-z0-9._]{3,40})/g)) add(m[1]);
+  const text = String(caption || "").replace(/@[A-Za-z0-9._]+/g, " ").replace(/#[^\s#]+/g, " ");
+  for (const m of text.matchAll(/[A-ZÀ-Þ][A-Za-zÀ-ÿ0-9'’&.]*(?:[ \t]+[A-Za-zÀ-ÿ0-9'’&.]+){0,3}/g)) add(m[0]);
+  return [...out.values()].slice(0, 25);
+}
+async function mergeCaptionPlaces(j){
+  const city = j.city || cityFromText([j.title, j.source?.caption].filter(Boolean).join("\n"));
+  if (!city || !j.source?.caption) return 0;
+  j.city ||= city;
+  const joined = n => norm(n).replace(/\s+/g, "");
+  const have = new Set(j.places.map(p => joined(p.name)));
+  const cands = captionCandidates(j.source.caption, j.source.author).filter(n => !have.has(joined(n)));
+  if (!cands.length) return 0;
+  const found = await verifyCandidates(cands, city, j.places);
+  found.forEach(p => j.places.push({ ...p, id: "c" + (j.places.length + 1), from: "caption" }));
+  // A Hebrew description with no location abroad ("רשת בשר...") is not a place; the verified
+  // mention for it just joined. Drop unverified Hebrew-only names outside Israel.
+  if (found.length && !inIsrael(city)) j.places = j.places.filter(p => p.lat || !/[֐-׿]/.test(p.name));
+  return found.length;
+}
 async function verifyCandidates(names, city, existing){
   const center = await cityCenter(city);
   if (!center) return [];
@@ -2805,7 +2841,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever">FeedTrip v1.63 · © 2026 Product Studio RS · כל הזכויות שמורות</p>
+    + `<p class="morever">FeedTrip v1.64 · © 2026 Product Studio RS · כל הזכויות שמורות</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
