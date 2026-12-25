@@ -599,7 +599,7 @@ html[dir="ltr"] #nf{direction:ltr!important;text-align:left!important}
    Light in light mode, navy in dark mode (Rafi asked for both). */
 #splash{position:fixed;inset:0;z-index:100;background:#F7FAFC;display:flex;flex-direction:column;
   align-items:center;justify-content:flex-start;padding-top:11dvh;cursor:pointer;
-  animation:splashOut .45s ease 4.05s both}
+  animation:splashOut .35s ease 2.15s both}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
 #splash.gone{animation:none;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s}
 #splash .smap{position:absolute;inset:0;width:100%;height:100%}
@@ -608,22 +608,22 @@ html[dir="ltr"] #nf{direction:ltr!important;text-align:left!important}
 #splash .sstage{position:relative;width:250px;height:300px;z-index:2}
 #splash .sroute{position:absolute;inset:0;width:100%;height:100%}
 #splash .sroute path{stroke:#12A8A2;stroke-width:3;fill:none;stroke-linecap:round;
-  animation:splashRoute 4.1s linear both;stroke-dasharray:460;stroke-dashoffset:460}
+  animation:splashRoute 2.2s linear both;stroke-dasharray:460;stroke-dashoffset:460}
 @keyframes splashRoute{0%{stroke-dashoffset:460}78%,100%{stroke-dashoffset:0}}
-#splash .splane{position:absolute;width:46px;height:46px;left:0;top:238px;animation:splashPlane 4.1s ease-in-out both}
+#splash .splane{position:absolute;width:46px;height:46px;left:0;top:238px;animation:splashPlane 2.2s ease-in-out both}
 @keyframes splashPlane{0%{transform:translate(0,0) rotate(0);opacity:0}12%{opacity:1}
   50%{transform:translate(88px,-96px) rotate(-18deg)}80%{transform:translate(158px,-178px) rotate(-10deg) scale(.72);opacity:1}
   100%{transform:translate(178px,-196px) scale(.35);opacity:0}}
 #splash .spin{position:absolute;width:78px;height:96px;right:34px;top:18px;transform-origin:50% 100%;
-  animation:splashPin 4.1s ease both}
+  animation:splashPin 2.2s ease both}
 @keyframes splashPin{0%,70%{transform:scale(.6);opacity:0}86%{transform:scale(1.08,.94);opacity:1}100%{transform:scale(1);opacity:1}}
 #splash .sring{position:absolute;right:22px;top:8px;width:104px;height:104px;border:2px solid #12A8A2;
-  border-radius:50%;opacity:0;animation:splashRing 4.1s ease-out both}
+  border-radius:50%;opacity:0;animation:splashRing 2.2s ease-out both}
 @keyframes splashRing{0%,74%{transform:scale(.4);opacity:0}84%{opacity:.55}100%{transform:scale(1.45);opacity:0}}
 #splash .sword{font-size:40px;font-weight:800;letter-spacing:-.5px;direction:ltr;color:#142A46;
-  margin-top:14px;position:relative;z-index:2;animation:splashRise 4.1s ease both}
+  margin-top:14px;position:relative;z-index:2;animation:splashRise 2.2s ease both}
 #splash .sword span{color:#12A8A2}
-#splash .stag{font-size:14px;color:#5B6B7F;margin-top:8px;position:relative;z-index:2;animation:splashRise 4.1s ease both}
+#splash .stag{font-size:14px;color:#5B6B7F;margin-top:8px;position:relative;z-index:2;animation:splashRise 2.2s ease both}
 @keyframes splashRise{0%,50%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-color-scheme:dark){
   #splash{background:#0D1B2E}
@@ -700,8 +700,8 @@ body.viewonly #mainNav{display:none!important}
 .morever{text-align:center;color:var(--muted);font-size:12.5px;padding:14px 0 2px}
 /* v1.50: Rafi's flow decisions + live-QA fixes */
 /* splash: full only first time, short on return */
-#splash.short{animation:splashOut .3s ease .65s both}
-#splash.short .sroute path,#splash.short .splane,#splash.short .spin,#splash.short .sring,#splash.short .sword,#splash.short .stag{animation-duration:.8s}
+#splash.short{animation:splashOut .25s ease .55s both}
+#splash.short .sroute path,#splash.short .splane,#splash.short .spin,#splash.short .sring,#splash.short .sword,#splash.short .stag{animation-duration:.65s}
 #scanText{min-height:0}
 /* RTL: trailing ! / punctuation stays at the end of English/Hebrew titles */
 #title,.vt,.fname,.sharepreview b,.status,#geoNote,.sheet p,.sheet h3,.place h3,.stop b{unicode-bidi:plaintext}
@@ -2615,7 +2615,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever">FeedTrip v1.53</p>
+    + `<p class="morever">FeedTrip v1.54</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
@@ -2850,7 +2850,7 @@ $("#helloAdd").onclick = () => setAddBox(true);
 /* shared from another app, or opened with ?url= */
 const qs = new URLSearchParams(location.search);
 const shared = qs.get("url") || qs.get("text") || qs.get("title");
-/* v1.50 splash (Rafi): full animation first time only, short on return, tap to skip,
+/* v1.54 splash (Rafi): full ~2.5s first time, ~0.8s on return, tap to skip,
    never on shared/deep links. */
 const splashEl = document.querySelector("#splash");
 if (splashEl) {
@@ -2860,7 +2860,7 @@ if (splashEl) {
   else {
     if (splashSeen) splashEl.classList.add("short");
     splashEl.addEventListener("pointerdown", () => { splashEl.classList.add("gone"); setTimeout(() => splashEl.remove(), 350); });
-    setTimeout(() => splashEl.remove(), splashSeen ? 1100 : 4700);
+    setTimeout(() => splashEl.remove(), splashSeen ? 900 : 2700);
   }
 }
 
