@@ -609,7 +609,7 @@ button.primary,.primary-link{background:var(--coral);color:#fff;border:0;border-
 .sheet{border-radius:20px 20px 0 0;box-shadow:var(--shadow);padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .sheet .row{flex-wrap:wrap}
 .sheet h3{font-size:22px;font-weight:800}
-.sheet-bg{background:rgba(20,42,70,.5)}
+.sheet-bg{background:rgba(20,42,70,.5);z-index:60}
 .fbtn{border-radius:12px}
 .empty{background:var(--soft);border-radius:16px;box-shadow:none}
 .status:not(:empty),#geoNote:not([hidden]){border-radius:12px;box-shadow:none;border:1px solid var(--line)}
@@ -688,6 +688,73 @@ html[dir="ltr"] #searchIn,html[dir="ltr"] #ctName,html[dir="ltr"] #nf,html[dir="
   #splash{animation:splashOut .3s ease .5s both}
   #splash .sroute path,#splash .spin,#splash .sword,#splash .stag{animation:none}
   #splash .splane,#splash .sring{display:none}}
+
+/* v1.46 (POC approved by Rafi): clean header, fixed bottom nav, focused home,
+   uniform trip cards, sticky map + share, ordered share sheet, one More sheet */
+.hdr .langbtn,.hdr #ver,.hdr .toolbtn{display:none!important}
+.hello .linkish{width:100%;padding:17px;font-size:17px;border-radius:14px}
+body.has-feed .hello{display:flex}
+body.view-trip .hello,body.view-trips .hello{display:none!important}
+body.view-home #card,body.view-home #tabs,body.view-home #panel{display:none!important}
+body.view-trips #feedBar,body.view-trip #feedBar{display:none!important}
+#resetBox{display:none!important}
+.tabs{position:static;max-width:none;margin:2px 0 0;padding:4px;gap:4px;border:1px solid var(--line);
+  border-radius:14px;background:var(--soft);box-shadow:none}
+.tabs button{min-height:46px;border-radius:11px;font-size:14.5px}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+#mainNav{position:fixed;z-index:35;bottom:0;inset-inline:0;max-width:560px;margin:0 auto;
+  display:flex;align-items:flex-end;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));
+  background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(20,42,70,.08)}
+#mainNav button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-size:12px;
+  font-weight:700;cursor:pointer;display:grid;gap:3px;place-items:center;min-height:48px}
+#mainNav button .g{font-size:21px;line-height:1}
+#mainNav button.on{color:var(--coral)}
+#mainNav .fab{width:54px;height:54px;border-radius:16px;background:var(--coral);color:#fff;
+  font-size:31px;display:grid;place-items:center;margin-top:-28px;box-shadow:0 8px 20px rgba(248,100,92,.45)}
+body.viewonly #mainNav{display:none!important}
+#undoToast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+/* uniform trip cards (feed videos + folders) */
+.vids{flex-direction:column;overflow:visible;margin:0;padding:0;gap:14px}
+.vid{flex:none;width:100%}
+.vbtn{width:100%;gap:0;text-align:start;background:var(--surface);border:1px solid var(--line);
+  border-radius:16px;overflow:hidden;padding-bottom:14px}
+.vframe{width:100%;height:132px;border-radius:0;background:var(--navy)}
+.vthumb{width:100%;height:100%;object-fit:cover;display:block}
+.vbtn .vt{padding:12px 16px 2px;font-size:17px;font-weight:800;color:var(--ink)}
+.vbtn .sub{padding:0 16px;font-size:13px;color:var(--teal);font-weight:700}
+.vid.on .vbtn{box-shadow:0 0 0 2.5px var(--coral)}
+.vid.on .vframe{box-shadow:none}
+.vdel{position:absolute;top:8px;inset-inline-end:8px;z-index:2;width:34px;height:34px;border-radius:50%;
+  border:0;background:rgba(20,42,70,.82);color:#fff;cursor:pointer}
+.folder-grid{grid-template-columns:1fr;gap:14px}
+.fcard{padding:0 0 14px;border-radius:16px;overflow:hidden;gap:2px}
+.fcard .tiles{height:132px;margin-bottom:10px;border-radius:0}
+.fcard .fname{padding:0 16px}
+.fcard .sub{padding:0 16px;color:var(--teal);font-weight:700;font-size:13px}
+/* trip / map */
+.card .map{order:0}
+.map{position:sticky;top:66px;z-index:4;height:min(38dvh,320px)}
+.triptools{position:sticky;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:6;
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;
+  box-shadow:0 10px 28px rgba(20,42,70,.14)}
+.triptools .sharemain{flex:1}
+/* share sheet: stacked full-width actions, WhatsApp first */
+.shareacts{display:flex;flex-direction:column;gap:10px}
+.shareacts .btn,.shareacts button{width:100%;min-height:52px;border-radius:14px;font-size:16px;
+  font-weight:800;display:grid;place-items:center;text-decoration:none;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);cursor:pointer}
+.shareacts .wa{background:var(--teal)!important;color:#fff!important;border-color:transparent!important}
+.shareacts .primary-link{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+/* more sheet rows */
+.morerow{display:flex;align-items:center;gap:13px;width:100%;padding:16px 2px;border:0;
+  border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.morerow .ic{width:38px;height:38px;flex:none;border-radius:11px;background:var(--soft);
+  display:grid;place-items:center;font-size:18px}
+.morerow b{font-size:16px;display:block}
+.morerow p{color:var(--muted);font-size:13px;margin:1px 0 0}
+.morerow .chev{margin-inline-start:auto;color:var(--muted);font-size:18px}
+.morerow.danger b{color:var(--coral)}
+.morever{text-align:center;color:var(--muted);font-size:12.5px;padding:14px 0 2px}
 </style>
 </head>
 <body>
@@ -704,7 +771,7 @@ html[dir="ltr"] #searchIn,html[dir="ltr"] #ctName,html[dir="ltr"] #nf,html[dir="
 </div>
 <main class="app">
   <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg><h1 dir="ltr">Feed<span class="trip">Trip</span></h1></div>
-    <div class="hdr"><button class="langbtn" id="langBtn" type="button" aria-label="Language / שפה">EN</button><span class="count" id="ver">v1.45</span><button class="toolbtn" id="toolSearch" type="button" aria-label="חיפוש המלצות בטיקטוק ובאינסטגרם"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span class="badge" hidden></span></button><button class="toolbtn" id="toolChat" type="button" aria-label="מסלול מצ'ט"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button><button class="addbtn" id="addBtn" type="button" aria-expanded="false" aria-controls="addBox" aria-label="הוספת קישור לסרטון"><span aria-hidden="true">+</span></button></div></header>
+    <div class="hdr"><button class="langbtn" id="langBtn" type="button" aria-label="Language / שפה">EN</button><span class="count" id="ver">v1.46</span><button class="toolbtn" id="toolSearch" type="button" aria-label="חיפוש המלצות בטיקטוק ובאינסטגרם"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span class="badge" hidden></span></button><button class="toolbtn" id="toolChat" type="button" aria-label="מסלול מצ'ט"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button><button class="addbtn" id="addBtn" type="button" aria-expanded="false" aria-controls="addBox" aria-label="הוספת קישור לסרטון"><span aria-hidden="true">+</span></button></div></header>
 
 
   <div class="addbox" id="addBox" hidden>
@@ -738,7 +805,7 @@ html[dir="ltr"] #searchIn,html[dir="ltr"] #ctName,html[dir="ltr"] #nf,html[dir="
       <li>מעבירים ל-FeedTrip — נוצר תכנון טיול על מפה</li>
       <li>שומרים בתיקייה לפעם הבאה ומשתפים את הטיול לחבר</li>
     </ol>
-    <button class="linkish" id="helloAdd" type="button">או הדביקו קישור</button>
+    <button class="linkish" id="helloAdd" type="button">הדביקו קישור לסרטון</button>
   </section>
 
   <section class="scancard" id="scanCard" aria-live="polite">
@@ -769,6 +836,13 @@ html[dir="ltr"] #searchIn,html[dir="ltr"] #ctName,html[dir="ltr"] #nf,html[dir="
     </div>
   </footer>
 </main>
+<nav id="mainNav" aria-label="ניווט ראשי">
+  <button type="button" data-nav="home"><span class="g" aria-hidden="true">⌂</span>בית</button>
+  <button type="button" data-nav="trips"><span class="g" aria-hidden="true">▤</span>טיולים</button>
+  <button type="button" data-nav="add" aria-label="הוספת קישור לסרטון"><span class="fab" aria-hidden="true">+</span></button>
+  <button type="button" data-nav="share"><span class="g" aria-hidden="true">↗</span>שיתוף</button>
+  <button type="button" data-nav="more"><span class="g" aria-hidden="true">•••</span>עוד</button>
+</nav>
 <div id="sheet" class="sheet-bg" hidden></div>
 <div id="undoToast" role="status" hidden><span id="undoText"></span><button id="undoBtn" type="button">ביטול המחיקה</button></div>
 
@@ -843,8 +917,11 @@ async function scanCore(url, onSay){
       say("בכיתוב אין שמות של מקומות, אז אני צופה בסרטון ומקשיב לו… (עד דקה)");
       await deepScan(j, scanCtl.signal);
     }
-    if (!j.places.length) {
-      say("בכיתוב אין שמות של מקומות, אז אני קורא את הטקסט שמופיע בסרטון עצמו…");
+    // Instagram photo/carousel posts carry the place names ON the slides, not in the caption:
+    // OCR always runs for /p/ posts and merges with whatever the caption gave (deduped in verify).
+    const igPhotoPost = j.source?.platform === "instagram" && /instagram\.com\/p\//i.test(j.source?.url || url);
+    if (!j.places.length || igPhotoPost) {
+      say(j.places.length ? "קורא גם את הטקסט שעל תמונות הפוסט…" : "בכיתוב אין שמות של מקומות, אז אני קורא את הטקסט שמופיע בסרטון עצמו…");
       await ocrVideo(j, { silent: true, signal: scanCtl.signal });
     }
     if (!j.places.length) return { partial: j.ocrPartial ? j : null, error: j.ocrEmpty ? "בכיתוב אין שמות של מקומות, ולא הצלחתי לקרוא טקסט מהתמונות של הסרטון — אולי הוא קטן או מטושטש מדי." : j.ocrFailed ? "בכיתוב אין שמות של מקומות, ולא הצלחתי להוריד את הסרטון כדי לקרוא את הטקסט שבו. נסה שוב בעוד דקה." : j.ocrPartial ? "לא מצאתי שמות של מקומות בכיתוב ובתמונה הראשונה של הפוסט. מאינסטגרם אפשר לקרוא כרגע רק את התמונה הראשונה." : "קראתי את הכיתוב ואת הטקסט שבסרטון, ולא מצאתי בהם שמות של מקומות." };
@@ -879,7 +956,7 @@ function showCaptionFallback(j){
 function acceptScan(j){
   state.feed = [j, ...state.feed.filter(v => v.key !== j.key)];
   saveFeed();
-  state.res = j; state.sel = null; state.tab = "list"; state.folder = null; delete state.days.v;
+  state.res = j; state.sel = null; state.tab = "list"; state.folder = null; state.view = "trip"; delete state.days.v;
 }
 async function scan(raw){
   const urls = extractUrls(raw);
@@ -1067,9 +1144,9 @@ document.addEventListener("submit", e => {
 });
 function renderSheet(){
   if (state.chatPick) return renderChatSheet();
-  if (state.tool === "export" || state.tool === "share" || state.tool === "import" || state.tool === "queue") {
+  if (state.tool === "export" || state.tool === "share" || state.tool === "import" || state.tool === "queue" || state.tool === "more") {
     const el = $("#sheet"); el.hidden = false;
-    el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="toolT"><span class="grab" aria-hidden="true"></span>${state.tool === "export" ? exportSheetHTML(state.toolCtx) : state.tool === "share" ? shareSheetHTML() : state.tool === "queue" ? queueSheetHTML() : importSheetHTML()}</div>`;
+    el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="toolT"><span class="grab" aria-hidden="true"></span>${state.tool === "export" ? exportSheetHTML(state.toolCtx) : state.tool === "share" ? shareSheetHTML() : state.tool === "queue" ? queueSheetHTML() : state.tool === "more" ? moreSheetHTML() : importSheetHTML()}</div>`;
     return;
   }
   if (state.tool) return renderToolSheet();
@@ -1949,7 +2026,7 @@ async function ocrImages(images, onProgress, signal){
   return [...lines];
 }
 // Everyday words that show up on screen but are never a place name by themselves.
-const OCR_STOP = new Set("instagram instaguam bucket list part coming soon stay love best food pasta pizza gelato coffee top must day night part follow like likes save share comment comments link bio tiktok instagram reels video travel trip guide tips cheap free open close closed price prices menu here there this that what where when best new old city center centre street day1 day2 day3 euro eur שמרו שתפו עקבו לייק תגיות קישור".split(" "));
+const OCR_STOP = new Set("instagram instaguam bucket list part coming soon stay love best food pasta pizza gelato coffee top must day night part follow like likes save share comment comments link bio tiktok instagram reels video travel trip guide tips cheap free open close closed price prices menu here there this that what where when best new old city center centre street day1 day2 day3 euro eur planning plan soon later your next swipe שמרו שתפו עקבו לייק תגיות קישור".split(" "));
 function ocrCandidates(lines){
   const out = new Map();
   for (const raw of lines) for (let part of raw.split(/[|•·,;:📍]|\s[-–—]\s/u)) {
@@ -2755,9 +2832,10 @@ function shareSheetHTML(){
   return `<h3 id="toolT">שתף טיול לחבר</h3>
     <p class="sub" style="margin:0">החבר פותח ב-FeedTrip ורואה בדיוק את אותו טיול — מפה, מקומות וסדר ימים. בלי חשבון ובלי צילומי מסך. הטיול שמור בתוך הקישור עצמו, ולכן שינויים אחר כך לא יופיעו בו; כדי לעדכן שלחו קישור חדש.</p>
     <div class="sharepreview"><span class="sub">ככה החבר רואה את זה</span><br><b>${esc(s.name)}</b><br><span class="sub">טיול ששותף איתך · מפה ומסלול לפי ימים · אפשר לשמור עותק</span></div>
-    ${qrSVG(s.url, "קוד QR לקישור הטיול") ? `<div class="qrwrap">${qrSVG(s.url, "קוד QR לקישור הטיול")}<span class="sub">החבר סורק במצלמה ופותח את הטיול</span></div>` : `<p class="sub tiny">הטיול גדול מכדי להיכנס לקוד QR אחד — שולחים את הקישור עצמו.</p>`}
+    <div class="shareacts"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(`הטיול שלי ב-FeedTrip: ${s.name}\n${s.url}`)}">שליחה בוואטסאפ</a><button class="primary-link" type="button" id="shareCopy">העתקת קישור</button>${navigator.share ? `<button type="button" id="shareNative">שיתוף…</button>` : ""}<a class="btn" target="_blank" rel="noopener" href="${esc(s.url)}">פתח כתצוגת החבר</a></div>
+    ${qrSVG(s.url, "קוד QR לקישור הטיול") ? `<div class="qrwrap">${qrSVG(s.url, "קוד QR לקישור הטיול")}<span class="sub">סריקה מהטלפון של החבר</span></div>` : `<p class="sub tiny">הטיול גדול מכדי להיכנס לקוד QR אחד — שולחים את הקישור עצמו.</p>`}
     <input class="linkout" id="shareOut" dir="ltr" readonly value="${esc(s.url)}" aria-label="הקישור">
-    <div class="row"><button class="primary-link" type="button" id="shareCopy">העתקת הקישור</button><a class="btn small wa" target="_blank" rel="noopener" href="${waLink(`הטיול שלי ב-FeedTrip: ${s.name}\n${s.url}`)}">וואטסאפ</a>${navigator.share ? `<button class="small" type="button" id="shareNative">שיתוף…</button>` : ""}<a class="btn small" target="_blank" rel="noopener" href="${esc(s.url)}">פתח כתצוגת החבר</a><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>
+    <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>
     ${s.url.length > 6000 ? `<p class="sub tiny">הקישור ארוך (${s.url.length.toLocaleString()} תווים) כי יש בטיול הרבה מקומות. וואטסאפ ומייל מעבירים אותו כמו שהוא.</p>` : ""}`;
 }
 function importSheetHTML(){
@@ -2789,6 +2867,50 @@ Each (day, order) pair must be unique. JSON only: no comments in the real file.`
 function tripToolsHTML(ctx){
   return `<div class="triptools" role="group" aria-label="שיתוף וייצוא"><button class="sharemain" type="button" data-tripshare="${ctx}">שתף טיול לחבר</button><button class="small" type="button" data-tripexport="${ctx}">⬇︎ ייצוא JSON</button></div>`;
 }
+
+/* v1.46: one More sheet — search, chat route, language, import, reset */
+function moreSheetHTML(){
+  const row = (act, ic, b, sub, danger) => `<button type="button" class="morerow${danger ? " danger" : ""}" data-more="${act}"><span class="ic" aria-hidden="true">${ic}</span><span><b>${b}</b><p>${sub}</p></span><span class="chev" aria-hidden="true">‹</span></button>`;
+  return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
+    + row("search", "⌕", "חיפוש המלצות", "סרטונים מטיקטוק ומאינסטגרם לפי יעד")
+    + row("chat", "💬", "מסלול מצ'ט", "הדביקו מסלול מ-ChatGPT או Claude")
+    + row("lang", "א", "שפה", "עברית / English")
+    + row("dark", "◐", "מצב כהה", "לפי הגדרת הטלפון")
+    + row("import", "⇅", "ייבוא טיול מ-JSON", "גיבוי ושחזור של טיולים")
+    + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
+    + `<p class="morever">FeedTrip v1.46</p>
+    <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
+}
+document.addEventListener("click", e => {
+  const m = e.target.closest("[data-more]");
+  if (m) {
+    const act = m.dataset.more;
+    if (act === "search") { state.tool = "search"; renderSheet(); setTimeout(() => $("#searchIn")?.focus(), 60); }
+    else if (act === "chat") { state.tool = "chat"; renderSheet(); }
+    else if (act === "lang") { $("#langBtn")?.click(); }
+    else if (act === "dark") { setStatus("מצב כהה נדלק לפי הגדרת הטלפון."); }
+    else if (act === "import") { state.tool = "import"; state.importErrors = null; renderSheet(); }
+    else if (act === "reset") {
+      if (confirm("למחוק מהמכשיר הזה את כל התיקיות, הסרטונים והמקומות? אי אפשר לבטל את זה.")) {
+        state.tool = null; renderSheet(); $("#resetYes")?.click();
+      }
+    }
+    return;
+  }
+  const n = e.target.closest("#mainNav [data-nav]");
+  if (!n) return;
+  const v = n.dataset.nav;
+  if (v === "add") { state.view = "home"; render(); setAddBox(true); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (v === "home") { state.view = "home"; render(); window.scrollTo({ top: 0 }); return; }
+  if (v === "trips") { state.view = "trips"; state.tab = "folders"; state.folder = null; state.sel = null; render(); window.scrollTo({ top: 0 }); return; }
+  if (v === "more") { state.tool = "more"; renderSheet(); return; }
+  if (v === "share") {
+    const ctx = state.tab === "folders" && state.folder ? "f:" + state.folder : state.res ? "v" : null;
+    if (!ctx) { setStatus("אין עדיין טיול לשתף — הדביקו קישור לסרטון ונתחיל."); state.view = "home"; render(); setAddBox(true); return; }
+    state.tool = "share"; state.shareLink = null; renderSheet();
+    shareLinkFor(ctx).then(url => { if (state.tool !== "share") return; state.shareLink = { url, name: tripOf(ctx)?.name || "" }; renderSheet(); });
+  }
+});
 function renderHomeChat(){ const el = $("#homeChat"); if (el) el.innerHTML = ""; }
 let renderTimer = null;
 function scheduleRender(){ clearTimeout(renderTimer); renderTimer = setTimeout(render, 150); }
@@ -2798,6 +2920,11 @@ function render(){
   renderHomeChat(); renderHomeSearch();
   document.body.classList.toggle("has-feed", state.feed.length > 0);
   document.body.classList.toggle("infolders", state.tab === "folders");
+  const view = state.view || (state.tab === "folders" ? "trips" : state.res ? "trip" : "home");
+  document.body.classList.toggle("view-home", view === "home");
+  document.body.classList.toggle("view-trips", view === "trips");
+  document.body.classList.toggle("view-trip", view === "trip");
+  document.querySelectorAll("#mainNav [data-nav]").forEach(b => b.classList.toggle("on", b.dataset.nav === view || (b.dataset.nav === "trips" && view === "trip" && state.tab === "folders")));
   renderFeedBar();
   const r = state.res;
   const onFolders = state.tab === "folders";
@@ -2856,7 +2983,7 @@ function render(){
       : emptyHTML("sleepy", "התיקייה ריקה", "אפשר להוסיף לה מקומות מכל סרטון בפיד."));
   } else if (state.tab === "list") {
     const savedN = places.filter(p => folderOf(withCity(p))).length;
-    html = `<div class="savebar"><div><b>${savedN === places.length ? "הכל שמור בתיקיות ✓" : `${places.length - savedN} מקומות מחכים לתיקייה`}</b><div class="sub">הם נשארים גם כאן בפיד</div></div>
+    html = tripToolsHTML("v") + `<div class="savebar"><div><b>${savedN === places.length ? "הכל שמור בתיקיות ✓" : `${places.length - savedN} מקומות מחכים לתיקייה`}</b><div class="sub">הם נשארים גם כאן בפיד</div></div>
       <button class="primary-link save-all" id="addAll">+ שמור הכל לתיקייה</button></div>
       ${nearbyBarHTML()}${catbar}${shareRow(shareText("list", cleanTitle(r.title), shown.map(([p]) => p), city))}
       <ul class="list">${sortNearby(shown).map(([p,i])=>placeHTML(p,i,city,false)).join("")}</ul>`;
@@ -2907,7 +3034,7 @@ document.addEventListener("click", e => {
     const res = importTrip(state.importDraft);
     if (res.errors) { state.importErrors = res.errors; renderSheet(); $(".importerr")?.scrollIntoView({ block: "nearest" }); return; }
     state.importDraft = ""; state.importErrors = null; state.tool = null; renderSheet();
-    state.tab = "folders"; state.folder = res.folder.id; state.folderTab = res.days ? "route" : "list"; state.res = state.res || null;
+    state.tab = "folders"; state.folder = res.folder.id; state.view = "trip"; state.folderTab = res.days ? "route" : "list"; state.res = state.res || null;
     render(); locateCurrent(); window.scrollTo?.({ top: 0, behavior: "smooth" });
     setStatus(`ייבאתי את "${res.folder.name}": ${res.folder.places.length} מקומות${res.days ? `, ${res.days} ימים במסלול` : ""}.`);
     return;
@@ -2941,16 +3068,16 @@ document.addEventListener("click", e => {
     if (ctx.startsWith("f:")) { state.tab = "folders"; state.folder = ctx.slice(2); state.folderTab = "route"; } else { state.tab = "route"; state.folder = null; }
     applyChatText(ctx, txt); return; }
   if (t.matches("[data-pick]")) { addToFolder(t.dataset.pick); return; }
-  if (t.matches("[data-tab]")) { state.tab = t.dataset.tab; state.sel = null; if (state.tab !== "folders") state.folder = null; render(); return; }
+  if (t.matches("[data-tab]")) { state.tab = t.dataset.tab; state.sel = null; if (state.tab !== "folders") state.folder = null; state.view = state.tab === "folders" && !state.folder ? "trips" : "trip"; render(); return; }
   if (t.matches("[data-catf]")) { state.catFilter = t.dataset.catf || null; state.sel = null; render(); return; }
   if (t.matches("[data-ftab]")) { state.folderTab = t.dataset.ftab; state.sel = null; render(); return; }
-  if (t.matches("[data-folder]")) { state.folder = t.dataset.folder; state.folderTab = "list"; state.sel = null; state.catFilter = null; render(); locateCurrent(); return; }
-  if (t.id === "backFolders") { state.folder = null; state.sel = null; render(); return; }
+  if (t.matches("[data-folder]")) { state.folder = t.dataset.folder; state.folderTab = "list"; state.sel = null; state.catFilter = null; state.view = "trip"; render(); locateCurrent(); window.scrollTo({top:0}); return; }
+  if (t.id === "backFolders") { state.folder = null; state.sel = null; state.view = "trips"; render(); return; }
   if (t.id === "showAll") { state.sel = null; render(); return; }
   if (t.id === "addAll") { openPicker(state.res.places); return; }
   if (t.matches("[data-save]")) { openPicker([state.res.places[+t.dataset.save]]); return; }
   if (t.matches("[data-del]")) { const p = state.res.places[+t.dataset.del]; const snap = snapshot(); removeFromFeed(x => x === p); render(); showUndo(`"${p.name}" נמחק מהפיד.`, snap); return; }
-  if (t.matches("[data-video]")) { state.res = state.feed.find(v => v.key === t.dataset.video) || null; state.tab = "list"; state.sel = null; state.catFilter = null; state.folder = null; delete state.days.v; render(); locateCurrent(); return; }
+  if (t.matches("[data-video]")) { state.res = state.feed.find(v => v.key === t.dataset.video) || null; state.tab = "list"; state.sel = null; state.catFilter = null; state.folder = null; state.view = "trip"; delete state.days.v; render(); locateCurrent(); window.scrollTo({top:0}); return; }
   if (t.matches("[data-delvideo]")) { const v = state.feed.find(x => x.key === t.dataset.delvideo); const snap = snapshot(); if (v) removeVideo(v); render(); if (v) showUndo(`הסרטון "${cleanTitle(v.title)}" נמחק מהפיד.`, snap); return; }
   if (t.id === "delFolderAsk") { $("#delFolderConfirm").hidden = false; return; }
   if (t.id === "delFolderNo") { $("#delFolderConfirm").hidden = true; return; }
@@ -3412,7 +3539,15 @@ const FT_EN = [
 ["עצירת התור","Stop the queue"],["התור נעצר.","The queue was stopped."],["מקומות מאושרים לתיקייה","approved places to a folder"],["שמירת","Save"],
 ["החבר סורק במצלמה ופותח את הטיול","Your friend scans with the camera and opens the trip"],
 ["הטיול גדול מכדי להיכנס לקוד QR אחד — שולחים את הקישור עצמו.","This trip is too big for one QR code — send the link itself."],
-["קוד QR לקישור הטיול","QR code for the trip link"],["נמצאו","Found"],
+["קוד QR לקישור הטיול","QR code for the trip link"],["נמצאו","Found"],["הדביקו קישור לסרטון","Paste a video link"],["בית","Home"],["טיולים","Trips"],["עוד","More"],
+["ניווט ראשי","Main navigation"],["כל השאר, במקום אחד","Everything else, in one place"],
+["סרטונים מטיקטוק ומאינסטגרם לפי יעד","TikTok and Instagram videos by destination"],
+["הדביקו מסלול מ-ChatGPT או Claude","Paste a route from ChatGPT or Claude"],["שפה","Language"],
+["מצב כהה","Dark mode"],["לפי הגדרת הטלפון","Follows your phone setting"],
+["גיבוי ושחזור של טיולים","Back up and restore trips"],["עם אישור, לא בטעות","With confirmation, never by accident"],
+["שליחה בוואטסאפ","Send on WhatsApp"],["העתקת קישור","Copy link"],["סריקה מהטלפון של החבר","Scan with your friend's phone"],
+["אין עדיין טיול לשתף — הדביקו קישור לסרטון ונתחיל.","No trip to share yet — paste a video link to start."],
+["מצב כהה נדלק לפי הגדרת הטלפון.","Dark mode follows your phone setting."],
 ];
 const FT_SKIP = "script,style,textarea,input,#title,.fname,.vt,.daytitle b,.sharepreview b,.place h3,.place .local,.place .why,.stop b,.fbtn b,.saved";
 function ftTranslateText(t){
