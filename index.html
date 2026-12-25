@@ -759,6 +759,36 @@ body.viewonly #mainNav{display:none!important}
 @media (prefers-reduced-motion:reduce){
   .homestage .routes path,.homestage .appic,.homedest .ring,
   .bot,.bot .orbit,.bot .eye,.bot .antenna-dot,.botwrap .botring{animation:none}}
+
+/* v1.58 route types (approved POC team/route-types): best / culinary / full +
+   designed days card. Icons are designed SVG in the logo palette, no emojis (Rafi). */
+.routetypes{margin:16px 0 4px}
+.routetypes .rtlabel{font-size:13px;font-weight:800;color:var(--muted);margin:0 2px 10px}
+.rtgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.rtype{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:14px 6px 12px;
+  text-align:center;cursor:pointer;color:var(--ink);font:inherit;transition:border-color .2s,box-shadow .2s}
+.rtype .ric{display:grid;place-items:center;height:30px}
+.rtype .ric svg{width:28px;height:28px}
+.rtype .rt{display:block;font-weight:800;font-size:15px;margin-top:7px}
+.rtype .rd{display:block;font-size:11px;color:var(--muted);margin-top:3px;line-height:1.35}
+.rtype.on{border-color:var(--coral);background:linear-gradient(180deg,rgba(248,100,92,.10),rgba(18,168,162,.07));
+  box-shadow:0 8px 22px rgba(248,100,92,.18)}
+.rtype.on .rt{color:var(--coral)}
+.dayscard{display:flex;align-items:center;gap:14px;margin:16px 0 18px;color:#fff;border-radius:22px;
+  padding:16px 18px;background:linear-gradient(120deg,var(--navy),#1D4A5E);box-shadow:0 12px 28px rgba(20,42,70,.28)}
+@media (prefers-color-scheme:dark){.dayscard{background:linear-gradient(120deg,#1D3A5C,#14524E)}}
+.dayscard .cal{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+.dayscard .cal svg{width:26px;height:26px}
+.dayscard .mid{flex:1;min-width:0}
+.dayscard .big{display:block;font-weight:800;font-size:17px}
+.dayscard .small{display:block;font-size:12px;opacity:.78;margin-top:2px}
+.dayscard .stepper{background:rgba(255,255,255,.14);border-radius:999px;padding:4px;box-shadow:none;gap:4px}
+.dayscard .stepper button{width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:var(--navy);
+  font-size:20px;font-weight:800;cursor:pointer;line-height:1;padding:0}
+.dayscard .stepper button:active{transform:scale(.92)}
+.dayscard .stepper .n{min-width:30px;text-align:center;font-weight:800;font-size:18px}
+.besttag{display:inline-flex;align-items:center;gap:4px}
+.besttag svg{width:13px;height:13px}
 </style>
 </head>
 <body>
@@ -1051,7 +1081,7 @@ function loadFeed(){
 }
 const vidKey = v => (v.source?.url || v.title || "").replace(/\?.*$/, "");
 const saveFeed = () => store.set("ftm_feed", state.feed);
-let state = { feed: [], res: null, tab: "list", sel: null, folders: loadFolders(), folder: null, days: {}, pick: null, tool: null, shared: null, shareLink: null };
+let state = { feed: [], res: null, tab: "list", sel: null, folders: loadFolders(), folder: null, days: {}, routeKind: {}, pick: null, tool: null, shared: null, shareLink: null };
 state.feed = loadFeed(); state.res = state.feed[0] || null;
 const saveFolders = () => store.set("ftm_folders", state.folders);
 
@@ -1287,15 +1317,29 @@ function planDays(places, nDays, culinary = false, myHotel = null){
   for (let d = 0; d < nDays; d++) { const chunk = pool.slice(d * per, d * per + per); if (chunk.length) days.push({ day: d + 1, title: "", name: dayName(chunk, ""), stops: chunk.map(p => ({ p, slot: "" })) }); }
   return { byArea: false, rest: [], days, hotel: null };
 }
+// v1.58 route types: best (default, top-ranked, no overload) / food (culinary) / full (everything)
+const routeKindOf = ctx => state.routeKind?.[ctx] || "best";
+function routePool(places, kind){
+  if (kind === "full") return places;
+  if (kind === "food") {
+    const eats = places.filter(p => ["food", "cafe", "bar"].includes(catOf(p)));
+    return eats.length >= 2 ? eats : places;
+  }
+  if (places.length <= 12) return places;
+  const cap = Math.min(12, Math.ceil(places.length * 0.55));
+  return [...places].sort((a, b) => interest(b) - interest(a)).slice(0, cap);
+}
 function currentDays(ctx, places, itinerary){
   const n = state.days[ctx];
-  if (itinerary?.length && n == null) {
+  if (itinerary?.length && n == null && !state.routeKind?.[ctx]) {
     const byId = Object.fromEntries(places.map(p => [p.id, p]));
     const inIt = new Set(itinerary.flatMap(d => (d.stops || []).map(s => s.id)));
     return { byArea: true, rest: places.filter(p => !inIt.has(p.id)), restWhy: "unscheduled", hotel: null, left: 0, days: itinerary.map(d => ({ day: d.day, title: d.title, name: d.title, stops: (d.stops || []).map(s => ({ p: byId[s.id], slot: s.slot })).filter(s => s.p) })).filter(d => d.stops.length) };
   }
-  const plan = planDays(places, Math.max(1, Math.min(places.length, n ?? defaultDays(places))), false);
-  plan.left = 0;
+  const kind = routeKindOf(ctx), pool = routePool(places, kind);
+  const plan = planDays(pool, Math.max(1, Math.min(pool.length, n ?? defaultDays(pool))), kind === "food");
+  plan.left = places.length - pool.length;
+  plan.kind = kind; plan.pool = pool.length;
   return plan;
 }
 /* ---- sharing on WhatsApp ---- */
@@ -1322,22 +1366,35 @@ const waLink = text => `https://wa.me/?text=${encodeURIComponent(text)}`;
 
 // walking time and distance between two stops; a long hop suggests transit
 const legText = l => `${l.km > 2.5 ? "🚇" : "🚶"} ${l.min >= 60 ? Math.floor(l.min / 60) + " ש׳ " + (l.min % 60 ? (l.min % 60) + " דק׳" : "") : l.min + " דק׳"} · ${l.km < 1 ? Math.round(l.km * 100) * 10 + " מ׳" : l.km.toFixed(1) + " ק״מ"}${l.km > 2.5 ? " · כדאי בתחבורה" : ""}${l.fromHotel ? " מהמלון" : ""}`;
+// designed SVG icons in the logo palette (coral/navy/teal) — no emojis (Rafi)
+const RT_ICONS = {
+  best: `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l3.9 8.2 9 1.2-6.6 6.2 1.7 8.9L16 23.2 8 27.5l1.7-8.9L3.1 12.4l9-1.2z" fill="#F8645C"/><path d="M16 8.2l2 4.2 4.6.6-3.4 3.2.9 4.6L16 18.6l-4.1 2.2.9-4.6L9.4 13l4.6-.6z" fill="#fff" opacity=".85"/></svg>`,
+  food: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="none" stroke="#12A8A2" stroke-width="2.6"/><circle cx="16" cy="16" r="7" fill="none" stroke="#142A46" stroke-width="2.2"/><path d="M16 12.6c1.9 0 3.4 1.5 3.4 3.4S17.9 19.4 16 19.4s-3.4-1.5-3.4-3.4 1.5-3.4 3.4-3.4z" fill="#F8645C"/></svg>`,
+  full: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="none" stroke="#142A46" stroke-width="2.6"/><path d="M21.5 10.5l-3.2 7.8-7.8 3.2 3.2-7.8z" fill="#12A8A2"/><circle cx="16" cy="16" r="2.1" fill="#F8645C"/></svg>`,
+  cal: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="6.5" width="24" height="21" rx="4" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M4 13h24" stroke="#12A8A2" stroke-width="2.4"/><path d="M10 3.5v6M22 3.5v6" stroke="#F8645C" stroke-width="2.8" stroke-linecap="round"/><circle cx="11" cy="19" r="1.9" fill="#fff"/><circle cx="16.5" cy="19" r="1.9" fill="#F8645C"/><circle cx="22" cy="19" r="1.9" fill="#12A8A2"/></svg>`,
+};
 function routeHTML(ctx, places, itinerary, city, title){
   if (!places.length) return emptyHTML("oops", "אין עדיין מקומות למסלול", "");
   const plan = currentDays(ctx, places, itinerary);
   const count = plan.days.length;
+  const kind = plan.kind || routeKindOf(ctx);
+  const poolN = plan.pool ?? places.length;
   const best = plan.days.find(d => d.best);
   const whyBest = best ? best.stops.map(s => s.p).sort((a, b) => interest(b) - interest(a)).slice(0, 2).map(p => p.name) : [];
+  const types = [["best", "הכי מומלץ", "השווים ביותר, בלי עומס"], ["food", "קולינרי", "אוכל וקפה במרכז"], ["full", "מלא", `כל ${places.length} המקומות`]];
   return `
-    <div class="row daysbar"><span class="sub">${plan.byArea ? "כל יום באזור אחד" : "אין מספיק מיקומים לחלוקה לפי אזורים"}</span>
-      <span class="stepper"><button class="small" data-days="${ctx}|-1" aria-label="פחות ימים">−</button><span>${count} ימים</span><button class="small" data-days="${ctx}|1" aria-label="יותר ימים">+</button></span></div>
+    <div class="routetypes"><p class="rtlabel">איזה מסלול בא לך?</p>
+      <div class="rtgrid">${types.map(([k, t, d]) => `<button class="rtype ${kind === k ? "on" : ""}" data-routekind="${ctx}|${k}" aria-pressed="${kind === k}"><span class="ric">${RT_ICONS[k]}</span><span class="rt">${t}</span><span class="rd">${d}</span></button>`).join("")}</div></div>
+    <div class="dayscard"><span class="cal">${RT_ICONS.cal}</span>
+      <span class="mid"><span class="big">חלוקה לימים</span><span class="small">כ־${Math.max(1, Math.ceil(poolN / Math.max(1, count)))} עצירות ביום, בקצב נעים${plan.byArea ? " · כל יום באזור אחד" : ""}</span></span>
+      <span class="stepper"><button data-days="${ctx}|-1" aria-label="פחות ימים">−</button><span class="n">${count}</span><button data-days="${ctx}|1" aria-label="יותר ימים">+</button></span></div>
     ${best ? `<p class="bestnote">${pinny("wink", "best-pal")}<span>אם יש לכם רק יום אחד, הייתי הולך על <b>יום ${best.day}</b>: ${whyBest.map(esc).join(" ו־")}.</span></p>` : ""}
-    ${plan.days.map(d => `<div class="day ${d.best ? "best" : ""}"><div class="dayhead"><span class="daynum"><small>יום</small>${esc(d.day)}</span><span class="daytitle">${d.best ? `<span class="besttag">⭐ היום הכי שווה</span>` : ""}<b>${esc(d.name || dayLabel(d.day))}</b><span class="sub">${[d.title, d.stops.length + " עצירות", d.km != null ? `${d.km < 1 ? "פחות מק״מ" : "כ־" + Math.round(d.km) + " ק״מ"} ${d.transit ? "· מומלץ בתחבורה ציבורית" : "ברגל"}` : ""].filter(Boolean).map(esc).join(" · ")}</span></span>
+    ${plan.days.map(d => `<div class="day ${d.best ? "best" : ""}"><div class="dayhead"><span class="daynum"><small>יום</small>${esc(d.day)}</span><span class="daytitle">${d.best ? `<span class="besttag">${RT_ICONS.best}היום הכי שווה</span>` : ""}<b>${esc(d.name || dayLabel(d.day))}</b><span class="sub">${[d.title, d.stops.length + " עצירות", d.km != null ? `${d.km < 1 ? "פחות מק״מ" : "כ־" + Math.round(d.km) + " ק״מ"} ${d.transit ? "· מומלץ בתחבורה ציבורית" : "ברגל"}` : ""].filter(Boolean).map(esc).join(" · ")}</span></span>
       <a class="btn small primary-link" target="_blank" rel="noopener" href="${openRoute(d.stops.map(s => s.p), city, d.transit, plan.hotel)}">ניווט</a></div>
       <ol class="stops">${d.stops.map(s => `${s.leg ? `<li class="leg" aria-label="מרחק"><span>${legText(s.leg)}</span></li>` : ""}<li><span class="dot cat-${catOf(s.p)}">${catIcon(catOf(s.p))}</span><span class="stop"><b>${esc(s.p.name)}</b><span class="sub">${[s.slot, areaOf(s.p) && !(d.title || "").includes(areaOf(s.p)) ? areaOf(s.p) : ""].filter(Boolean).map(esc).join(" · ")}</span>${s.crowd ? `<span class="crowd ${s.crowd.busy ? "busy" : "ok"}">${esc(s.crowd.text)}</span>` : ""}</span><span class="snum">${places.indexOf(s.p) + 1}</span></li>`).join("")}</ol></div>`).join("")}
     ${plan.rest.length ? `<div class="day rest"><h3>עוד מקומות</h3><p class="sub" style="margin:0">${plan.restWhy === "unscheduled" ? "לא שובצו באף יום במסלול." : "לא מצאתי להם מיקום מדויק, ולכן לא שובצו ביום."} לחצו על סמל המפה שלהם ברשימה כדי לראות אותם.</p>
       <ol class="stops">${plan.rest.map(p => `<li><span class="dot cat-${catOf(p)}">${catIcon(catOf(p))}</span><span class="stop"><b>${esc(p.name)}</b></span><span class="snum">${places.indexOf(p) + 1}</span></li>`).join("")}</ol></div>` : ""}
-    ${plan.left > 0 ? `<p class="sub">עוד ${plan.left} מקומות לא נכנסו למסלול הזה. הם מחכים ברשימה.</p>` : ""}
+    ${plan.left > 0 ? `<p class="sub">עוד ${plan.left} מקומות לא נכנסו למסלול הזה. הם מחכים ברשימה — או בחרו מסלול מלא.</p>` : ""}
     <p class="sub">השעות הן הערכה לפי סוג המקום וזמן ההליכה. העומס לפי דפוסים כלליים (אתרים מפורסמים מתמלאים מהבוקר המאוחר, מסעדות בשעות הארוחה), לא נתונים בזמן אמת. "ניווט" פותח את מפות Google עם כל התחנות של היום, לפי הסדר.</p>`;
 }
 
@@ -2631,7 +2688,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever">FeedTrip v1.57</p>
+    + `<p class="morever">FeedTrip v1.58</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
@@ -2744,7 +2801,7 @@ function renderTabs(r){
 }
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-qok],#queueCancel,#queueSave,[data-nearby],[data-tripshare],#shareCopy,#sharedSave,#sharedClose,[data-sstop],[data-sday],[data-showmap],[data-catf],[data-ocr],[data-tab],[data-save],[data-remove],[data-del],[data-folder],[data-pick],[data-days],.place,#addAll,[data-video],[data-delvideo],#showAll,#backFolders,#delFolderAsk,#delFolderYes,#delFolderNo,#sheetClose,#sheet");
+  const t = e.target.closest("[data-qok],#queueCancel,#queueSave,[data-nearby],[data-tripshare],#shareCopy,#sharedSave,#sharedClose,[data-sstop],[data-sday],[data-showmap],[data-catf],[data-ocr],[data-tab],[data-save],[data-remove],[data-del],[data-folder],[data-pick],[data-days],[data-routekind],.place,#addAll,[data-video],[data-delvideo],#showAll,#backFolders,#delFolderAsk,#delFolderYes,#delFolderNo,#sheetClose,#sheet");
   if (!t) return;
   if (t.id === "sheet") { if (e.target === t) { state.pick = null; renderSheet(); } return; }
   if (t.id === "sheetClose") { state.pick = null; state.tool = null; renderSheet(); return; }
@@ -2789,11 +2846,15 @@ document.addEventListener("click", e => {
   if (t.id === "delFolderYes") { const f = state.folders.find(x => x.id === state.folder); const snap = snapshot(); state.folders = state.folders.filter(x => x !== f); saveFolders(); state.folder = null; state.sel = null; state.view = "trips"; render(); showUndo(`הטיול "${f.name}" נמחק.`, snap); return; }
   if (t.matches("[data-remove]")) { const f = state.folders.find(x => x.id === state.folder); const snap = snapshot(); const [gone] = f.places.splice(+t.dataset.remove, 1); saveFolders(); state.sel = null; render(); showUndo(`"${gone?.name || "המקום"}" הוסר מהטיול.`, snap); return; }
   if (t.matches("[data-ocr]")) { if (state.res) { delete state.res.ocrFailed; ocrVideo(state.res); } return; }
+  if (t.matches("[data-routekind]")) {
+    const [ctx, kind] = t.dataset.routekind.split("|");
+    (state.routeKind ??= {})[ctx] = kind; delete state.days[ctx]; render(); return;
+  }
   if (t.matches("[data-days]")) {
     const [ctx, step] = t.dataset.days.split("|");
     const list = ctx === "v" ? state.res.places : (state.folders.find(f => "f:" + f.id === ctx)?.places || []);
     const cur = state.days[ctx] ?? (ctx === "v" && state.res.itinerary?.length ? state.res.itinerary.length : currentDays(ctx, list, null).days.length);
-    state.days[ctx] = Math.max(1, Math.min(list.length, cur + +step));
+    state.days[ctx] = Math.max(1, Math.min(routePool(list, routeKindOf(ctx)).length || list.length, cur + +step));
     render(); return;
   }
   if (t.matches("[data-showmap]")) { const i = +t.dataset.showmap; state.sel = state.sel === i ? null : i; render(); $(".map").scrollIntoView({behavior:"smooth", block:"nearest"}); return; }
@@ -2851,7 +2912,7 @@ document.addEventListener("keydown", e => {
 /* ---- reset everything stored on this device (from More only) ---- */
 function resetApp(){
   try { Object.keys(localStorage).filter(k => k.startsWith("ftm_")).forEach(k => localStorage.removeItem(k)); } catch {}
-  state = { feed: [], res: null, tab: "list", sel: null, folders: [], folder: null, days: {}, pick: null, tool: null, shared: null, shareLink: null, view: "home" };
+  state = { feed: [], res: null, tab: "list", sel: null, folders: [], folder: null, days: {}, routeKind: {}, pick: null, tool: null, shared: null, shareLink: null, view: "home" };
   $("#url").value = ""; $("#gmap").removeAttribute("src"); delete $("#gmap").dataset.src;
   setStatus("ניקיתי הכל. מתחילים מחדש!");
   renderSheet(); render(); window.scrollTo({ top: 0 });
@@ -2917,6 +2978,7 @@ const FT_EN = [
 ["טיול ששותף איתך","A trip shared with you"],["ככה החבר שיתף את הטיול: מפה, מקומות ומסלול לפי ימים. אפשר לשמור עותק אצלך.","Your friend shared this trip: map, places and a day-by-day route. You can save your own copy."],
 ["שמור עותק אצלי","Save a copy"],["ל-FeedTrip שלי","To my FeedTrip"],["צפייה בלבד","View only"],
 ["הטיול שלי ב-FeedTrip:","My FeedTrip trip:"],
+["איזה מסלול בא לך?","What kind of route?"],["הכי מומלץ","Top picks"],["השווים ביותר, בלי עומס","The best ones, no overload"],["קולינרי","Culinary"],["אוכל וקפה במרכז","Food & coffee first"],["מלא","Full"],["חלוקה לימים","Split into days"],["עצירות ביום, בקצב נעים","stops a day, easy pace"],["כל יום באזור אחד","each day in one area"],["היום הכי שווה","Best day"],
 ["מקומות","places"],["מקום","place"],["ימים","days"],["יום","Day"],["עצירות","stops"],["ניווט","Navigate"],["במפה","On map"],
 ["עוד מקומות בטיול","More places in this trip"],["המקומות בטיול","Places in this trip"],["הסרטון המקורי","Original video"],
 ["כל הימים, לפי סדר המסלול","All days, in route order"],["ל־",""],["מקומות אין מיקום מדויק, והמפה מחפשת אותם לפי השם.","places have no exact location; the map searches them by name."],
