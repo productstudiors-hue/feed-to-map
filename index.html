@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F8F6FF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#17152A" media="(prefers-color-scheme: dark)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https: blob:; connect-src 'self' https:; worker-src 'self' blob:; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0D1B2E" media="(prefers-color-scheme: dark)">
 <title>FeedTrip</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="FeedTrip">
 <meta name="description" content="שומרים סרטוני טיול ואוכל מטיקטוק ומאינסטגרם, ו-FeedTrip הופך אותם למקומות על מפה ולמסלול לפי ימים. חינם ובלי הרשמה.">
@@ -16,12 +17,12 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Varela+Round&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap">
 <style>
 :root{
   --paper:#FFFFFF; --surface:#FFFFFF; --ink:#0F1B2D; --muted:#6B7686; --line:#E7EAEE; --soft:#F3F5F8;
-  --brand:#1F5BFF; --brand-ink:#FFFFFF; --air-red:#E8413C; --air-blue:#1F5BFF; --pin:#E8413C; --pin-ink:#FFFFFF;
-  --sel:#EEF3FF; --ok:#0E8A5F; --route:#1F5BFF; --warn:#8A5A00; --warn-bg:#FFF4D6;
+  --brand:#142A46; --brand-ink:#FFFFFF; --air-red:#F8645C; --air-blue:#12A8A2; --pin:#F8645C; --pin-ink:#FFFFFF;
+  --sel:#EEF3FF; --ok:#0E8A5F; --route:#12A8A2; --warn:#8A5A00; --warn-bg:#FFF4D6;
   --f-display:"Rubik","Segoe UI",system-ui,sans-serif; --f-body:"Rubik","Segoe UI",Arial,sans-serif; --f-mono:"Rubik",system-ui,sans-serif;
   color-scheme:light;
 }
@@ -180,9 +181,9 @@ button:disabled{opacity:.55;cursor:default}
 .reset{margin-top:36px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 #resetAsk{background:transparent;border-color:transparent;color:var(--muted);text-decoration:underline;padding-inline:0;font-size:13px}
 /* ---------- gentle & sweet ---------- */
-:root{--paper:#F8F6FF;--surface:#FFFFFF;--ink:#3B3654;--muted:#8A85A3;--line:#ECE9F5;--soft:#F1EEFA;
-  --brand:#3B3654;--pin:#FF8FA3;--pin-ink:#FFFFFF;--blush:#FFC9D4;--face:#3B3654;--mint:#BDEBDD;--mint-ink:#1F6B55;
-  --sel:#FFF0F3;--ok:#1F8A6B;--route:#FF8FA3;--f-display:"Varela Round","Rubik",sans-serif;--shadow:0 8px 24px rgba(59,54,84,.07)}
+:root{--paper:#F8F6FF;--surface:#FFFFFF;--ink:#3B3654;--muted:#655F82;--line:#ECE9F5;--soft:#F1EEFA;
+  --brand:#3B3654;--pin:#C93A56;--pin-ink:#FFFFFF;--blush:#FFC9D4;--face:#3B3654;--mint:#BDEBDD;--mint-ink:#1F6B55;
+  --sel:#FFF0F3;--ok:#1F8A6B;--route:#FF8FA3;--f-display:"Rubik",sans-serif;--shadow:0 8px 24px rgba(59,54,84,.07)}
 @media (prefers-color-scheme: dark){:root{--paper:#17152A;--surface:#211E38;--ink:#EEEBFA;--muted:#A6A1C0;--line:#2F2B4A;--soft:#2A2645;
   --brand:#EEEBFA;--pin:#FF9DB0;--blush:#FF7E98;--face:#2A2140;--sel:#33263F;--mint:#244A40;--mint-ink:#A7E9D6;--shadow:0 8px 24px rgba(0,0,0,.35)}}
 h1,h2,h3,.sec,.tabs button,.catbar button{font-family:var(--f-display);font-weight:400}
@@ -437,23 +438,238 @@ body.viewonly #homeSearch{margin:4px 0 14px}body.viewonly #homeSearch .row{margi
 .besttag{align-self:flex-start;font-size:11.5px;font-weight:600;color:#C2456A;background:var(--sel);border-radius:8px;padding:1px 8px;margin-bottom:3px}
 @media (prefers-color-scheme: dark){.besttag{color:var(--pin)}}
 @media (min-width:600px){.card,.tabs,.catbar,.vids{margin-inline:0}.map{border-radius:18px;overflow:hidden}.tabs{padding:0}}
+.scan input,.sheet input,.sheet textarea,.chatbox textarea,.newf input{font-size:16px}
+.small{min-height:40px}
+.vdel{width:36px;height:36px;font-size:13px}
+.mapbtn{width:40px;height:40px}
+.tabs button{min-height:44px}
+.catbar button{min-height:40px}
+.stepper button{min-width:40px;min-height:40px}
+.place:focus-visible{outline:3px solid var(--brand);outline-offset:-3px;border-radius:14px}
+.toolbtn .badge{color:var(--pin-ink)}
+#undoToast{position:fixed;inset-inline:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;max-width:528px;margin:0 auto;background:var(--ink);color:var(--paper);border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14.5px}
+#undoToast span{flex:1;min-width:0}
+#undoToast button{background:transparent;border:0;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:40px;padding:6px 4px}
+#scanCancel{align-self:center}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- v1.38 modern refresh (Mia): tokens, contrast, touch, glass ---------- */
+:root{--accent:#C93A56;--accent-text:#B93350;--accent-soft:#FFF0F3;--focus:#6D4BD8;--tap:44px;
+  --r-sm:10px;--r-md:14px;--r-lg:20px;--r-xl:24px;--r-pill:99px;
+  --shadow-sm:0 2px 8px rgba(59,54,84,.06);--shadow-md:0 10px 30px rgba(59,54,84,.10);
+  --grad:linear-gradient(135deg,#FF8FA3,#C93A56 55%,#6D4BD8)}
+@media (prefers-color-scheme:dark){:root{--pin-ink:#2A2140;--accent:#FF9DB0;--accent-text:#FF9DB0;--accent-soft:#3A2A44;
+  --focus:#B9A7FF;--surface:#23203C;--line:#38335A;--shadow-sm:0 2px 8px rgba(0,0,0,.30);--shadow-md:0 10px 30px rgba(0,0,0,.42)}}
+body{background:radial-gradient(120% 60% at 85% -10%,rgba(255,143,163,.20),transparent 60%),radial-gradient(100% 50% at 0% 0%,rgba(109,75,216,.14),transparent 55%),var(--paper);background-attachment:fixed}
+.brand h1{font-size:24px}
+.addbtn,.toolbtn{width:var(--tap);height:var(--tap)}
+.addbtn{background:var(--grad);color:#fff;box-shadow:0 8px 20px rgba(201,58,86,.35)}
+.hello h2{font-size:32px;line-height:1.15}
+.hello .hi{color:var(--accent-text)}
+.addbox{border-radius:var(--r-xl);box-shadow:var(--shadow-md);border:1px solid var(--line)}
+.scan{border-radius:18px}
+.scan:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.scan input{font-size:16px;min-height:var(--tap)}
+button.primary,.save-all,.primary-link{background:var(--grad);color:#fff;border:0;min-height:48px;border-radius:var(--r-md);box-shadow:0 8px 20px rgba(201,58,86,.28)}
+.tabs{top:calc(6px + env(safe-area-inset-top,0px));border-radius:18px;box-shadow:var(--shadow-sm);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.tabs button{min-height:var(--tap);border-radius:var(--r-md)}
+.catbar button{min-height:var(--tap);border-radius:var(--r-pill)}
+.list,.day,.map{border-radius:var(--r-xl);box-shadow:var(--shadow-md)}
+.place.sel{background:var(--accent-soft)}
+.tag-src{color:var(--accent-text);font-size:12px}
+.acts .btn,.acts button,.small{min-height:var(--tap)}
+.vdel,.cb-x{width:36px;height:36px;min-height:36px}
+.linkish{min-height:var(--tap);padding-inline:10px}
+.num,.snum,.toolbtn .badge{color:var(--pin-ink)}
+.toolbtn .badge{font-size:11px}
+.sheet{max-height:82dvh;border-radius:28px 28px 0 0;box-shadow:var(--shadow-md)}
+.map{height:min(46dvh,380px)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (hover:hover){button:hover,.btn:hover{filter:brightness(1.04)} .place:hover{background:var(--soft)} .place.sel:hover{background:var(--accent-soft)}}
+.catbar,.feedrow{scrollbar-width:none}
+
+/* ============================================================
+   v1.40 Minimal product (direction C, approved by Rafi 2026-12-24):
+   white/navy Swiss grid, logo palette coral #F8645C / navy #142A46 /
+   teal #12A8A2 everywhere. Bold v1.39 language removed.
+   ============================================================ */
+:root{
+  --paper:#FFFFFF; --surface:#FFFFFF; --ink:#142A46; --muted:#5C6B7E; --line:#E3E9F0; --soft:#F2F6F9;
+  --coral:#F8645C; --navy:#142A46; --teal:#12A8A2;
+  --brand:#142A46; --brand-ink:#FFFFFF; --air-red:#F8645C; --air-blue:#12A8A2; --pin:#F8645C; --pin-ink:#FFFFFF;
+  --blush:#FFD9D6; --face:#142A46; --sel:#EAF4F4; --ok:#0E8A5F; --route:#12A8A2;
+  --accent:#F8645C; --accent-text:#D84A42; --accent-soft:#FDECEA; --focus:#12A8A2;
+  --mint:#E6F4F3; --mint-ink:#0B7C77;
+  --shadow:0 1px 2px rgba(20,42,70,.05),0 8px 24px rgba(20,42,70,.06);
+  --f-display:"Rubik","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#0D1B2E; --surface:#142A46; --ink:#F2F6FA; --muted:#A9BACB; --line:#24405F; --soft:#1A3454;
+  --brand:#F8645C; --sel:#173A3C; --accent-soft:#3A2728; --accent-text:#FF9A93; --mint:#123B3A; --mint-ink:#5FD3CC;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); color-scheme:dark}}
+html,body{overflow-x:clip}
+body{background:var(--paper);font-size:15px}
+.app{max-width:560px;gap:14px;padding-block:12px 96px}
+h1,h2,h3,.sec,.feedhead b,.fname,.daytitle b{font-family:var(--f-display);font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+/* header: flat, logo + wordmark Feed navy / Trip teal */
+.brand{position:sticky;top:0;z-index:25;background:var(--paper);border-bottom:1px solid var(--line);
+  padding:10px 2px;margin:0 -2px}
+.logo{gap:9px}
+.logo .pal{width:26px;height:32px;animation:none}
+.brand h1{display:block;font-size:23px;font-weight:800;color:var(--navy);background:none;-webkit-text-fill-color:currentColor}
+@media (prefers-color-scheme:dark){.brand h1{color:#fff}}
+.brand h1 .trip{color:var(--teal)}
+.hdr{display:flex;align-items:center;gap:7px}
+.brand .count{color:var(--muted);font-size:12px;font-weight:600}
+.toolbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface);box-shadow:none;color:var(--navy)}
+@media (prefers-color-scheme:dark){.toolbtn{color:var(--ink)}}
+.addbtn{width:44px;height:44px;border-radius:12px;background:var(--coral);color:#fff;font-size:26px;box-shadow:none}
+.langbtn{min-height:42px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--surface);
+  color:var(--teal);font-weight:800;font-size:13.5px}
+@media (max-width:430px){.brand .count{display:none}}
+/* hero / hello: editorial minimal, no mascot */
+.hello{align-items:flex-start;text-align:start;padding:26px 2px 6px;gap:10px;background:none;color:var(--ink)}
+.hello-pal{display:none}
+.hello .hi{color:var(--teal);font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:0}
+.hello h2{font-size:clamp(34px,9vw,44px);font-weight:800;line-height:1.05;color:var(--ink)}
+.hello p{color:var(--muted);font-size:16px;max-width:38ch}
+.steps{width:100%;max-width:none;gap:0;margin-top:10px;border-top:1px solid var(--line)}
+.steps li{display:block;position:relative;padding-inline-start:48px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;
+  padding-block:13px;padding-inline-end:2px;font-size:15px;color:var(--ink);text-align:start}
+.steps li::before{position:absolute;inset-inline-start:2px;top:9px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--coral);color:#fff;font-weight:800}
+.steps li:nth-child(2)::before{background:var(--navy)}
+.steps li:nth-child(3)::before{background:var(--teal)}
+.hello .linkish{color:#fff;background:var(--coral);border-radius:12px;padding:12px 22px;font-weight:800;text-decoration:none;margin-top:10px}
+/* inputs + buttons */
+.addbox{border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);background:var(--surface)}
+.scan{border-radius:12px;border:1.5px solid var(--navy);background:var(--surface);background-image:none}
+@media (prefers-color-scheme:dark){.scan{border-color:var(--line)}}
+button.primary,.primary-link{background:var(--coral);color:#fff;border:0;border-radius:12px;min-height:48px;font-weight:800;box-shadow:none}
+.small{border-radius:10px;min-height:42px;font-weight:600}
+.wa{background:var(--teal)!important;color:#fff!important;border-color:transparent!important}
+/* feed cards */
+.feedhead b{font-size:22px}
+.vframe{border-radius:14px;background:var(--soft);box-shadow:none}
+.vid.on .vframe{box-shadow:0 0 0 2.5px var(--coral)}
+/* trip card + map */
+.map{border-radius:16px;overflow:hidden;box-shadow:none;border:1px solid var(--line);height:min(44dvh,380px)}
+.head{padding:14px 2px 2px}
+.head h2{font-size:clamp(26px,7vw,32px);font-weight:800}
+.chip,.place-chip,.src-chip{border-radius:99px;font-weight:700}
+.place-chip{background:var(--teal);color:#fff}
+.vsum{border-radius:12px;background:var(--soft);box-shadow:none}
+/* bottom nav: flat bar, navy selected, coral marker */
+.tabs{position:fixed;z-index:30;top:auto;bottom:0;inset-inline:0;max-width:560px;margin:0 auto;
+  padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));gap:6px;border-radius:0;
+  background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(20,42,70,.07)}
+.tabs button{flex:1;min-height:52px;border-radius:12px;font-size:15px;font-weight:700;color:var(--muted);border:0;background:none}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+.tabs .count{background:var(--soft);color:var(--muted);border-radius:99px;padding:1px 8px;font-size:12px;font-weight:800}
+.tabs button[aria-selected=true] .count{background:var(--coral);color:#fff}
+#undoToast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+/* save + categories + share */
+.savebar{background:var(--navy);color:#fff;border-radius:16px;padding:18px;box-shadow:none}
+.savebar .sub{color:rgba(255,255,255,.78)}
+.save-all{background:var(--coral);color:#fff;border:0;border-radius:12px;min-height:48px;font-weight:800}
+.catbar button{min-height:42px;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--surface);box-shadow:none;font-weight:700}
+.catbar button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.triptools{gap:8px}
+.triptools .sharemain{background:var(--coral);color:#fff;border:0;border-radius:12px;min-height:50px;padding-inline:20px;font-weight:800;font-size:15px}
+.triptools .small{box-shadow:none;border:1px solid var(--line)}
+.sharepreview{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--soft)}
+.sharepreview b{color:var(--navy)}
+@media (prefers-color-scheme:dark){.sharepreview b{color:var(--ink)}}
+/* place rows: precise grid */
+.list{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:2px 14px;box-shadow:none}
+.place{grid-template-columns:88px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:none;animation:none}
+.place.sel{margin:0 -14px;padding-inline:14px;background:var(--sel);box-shadow:inset 3px 0 0 var(--teal)}
+[dir="ltr"] .place.sel{box-shadow:inset -3px 0 0 var(--teal)}
+.thumb{width:88px;height:88px;border-radius:12px;background:var(--soft)}
+.place .num,.corner .num{background:var(--coral);color:#fff;font-weight:800;border:2px solid #fff}
+.place .body h3{font-size:18px;font-weight:800}
+.place .score{color:var(--accent-text);font-weight:800}
+.acts .btn,.acts button{border-radius:10px;font-weight:700;min-height:42px}
+.bigimg{border-radius:14px}
+/* route + folders */
+.day{border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:none;margin-bottom:12px;background:var(--surface);animation:none}
+.daynum{border-radius:12px;background:var(--navy);color:#fff;font-weight:800}
+.daynum small{color:rgba(255,255,255,.8)}
+.snum{background:var(--coral);color:#fff;font-weight:800}
+.seg{border-radius:12px;background:var(--soft)}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.askroute,.chatbox,.collect{border:1px solid var(--line);border-radius:16px;box-shadow:none;background:var(--surface)}
+.focus button[aria-pressed="true"]{background:var(--teal);color:#fff}
+.fcard{border:1px solid var(--line);border-radius:16px;box-shadow:none;background:var(--surface);animation:none;text-align:start}
+.tiles{height:120px}
+.tile{border-radius:10px;background:var(--soft)}
+.fname{font-size:18px}
+[dir="ltr"] .fcard{text-align:left}
+/* sheets + misc */
+.sheet{border-radius:20px 20px 0 0;box-shadow:var(--shadow);padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.sheet .row{flex-wrap:wrap}
+.sheet h3{font-size:22px;font-weight:800}
+.sheet-bg{background:rgba(20,42,70,.5)}
+.fbtn{border-radius:12px}
+.empty{background:var(--soft);border-radius:16px;box-shadow:none}
+.status:not(:empty),#geoNote:not([hidden]){border-radius:12px;box-shadow:none;border:1px solid var(--line)}
+.collectbar{border-radius:14px;border:1.5px solid var(--teal)}
+.chatadd{border-radius:14px;border:1.5px dashed var(--teal);background:var(--surface)}
+.chatadd .plus{background:var(--teal);color:#fff}
+:linkish{color:var(--teal)}
+:focus-visible{outline:2.5px solid var(--teal);outline-offset:2px}
+[dir="ltr"] .steps li,[dir="ltr"] .hello{text-align:left}
+[dir="ltr"] .scan input{direction:ltr;text-align:left}
+[dir="ltr"] .scan input::placeholder{direction:ltr;text-align:left}
+.cat-food,.cat-bar,.cat-shop{background:#FDECEA}.cat-site,.cat-museum,.cat-stay{background:#E8EEF5}
+.cat-cafe,.cat-nature{background:#E6F4F3}
+.cat-food,.cat-bar,.cat-shop{--ci:#D84A42}.cat-site,.cat-museum,.cat-stay{--ci:#142A46}
+.cat-cafe,.cat-nature{--ci:#0B7C77}
+html[dir="ltr"] #searchIn,html[dir="ltr"] #ctName,html[dir="ltr"] #nf,html[dir="ltr"] #pin{direction:ltr!important;text-align:left!important}
+
+/* v1.42: nearby & open now, scan queue, share QR */
+.nearbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.nearbar .nearbtn{border:1.5px solid var(--teal);color:var(--navy);font-weight:700;background:var(--surface)}
+.nearbar .nearbtn[aria-pressed="true"]{background:var(--teal);color:#fff}
+.nearbar .sub{flex:1;min-width:140px}
+.nearbadge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--navy);background:#E8EEF5;border-radius:999px;padding:2px 8px;margin-inline-end:6px}
+.openbadge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px}
+.openbadge.on{color:#0B6B4F;background:#E2F4EC}
+.openbadge.off{color:#B23A34;background:#FDECEA}
+.openbadge.unk{color:var(--muted);background:var(--soft);font-weight:500}
+.qrwrap{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface)}
+.qrsvg{width:196px;height:196px;max-width:70vw}
+.qlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.qitem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.qitem .qurl{direction:ltr;text-align:left;font-size:12px;color:var(--muted);word-break:break-all}
+.qstat{font-weight:700;font-size:13px}
+.qstat.done{color:#0B6B4F}.qstat.err{color:#B23A34}.qstat.busy{color:var(--teal)}
+.qplaces{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.qplaces li{display:flex;align-items:center;gap:8px}
+.qplaces button{flex:0 0 auto}
+.qplaces .off{opacity:.45;text-decoration:line-through}
+.queuebox{width:100%;box-sizing:border-box;font:inherit;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);color:var(--ink);direction:ltr;text-align:left}
 </style>
 </head>
 <body>
 <main class="app">
-  <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 64 80" aria-hidden="true"><path d="M32 4C18 4 7 15 7 29c0 19 25 45 25 45s25-26 25-45C57 15 46 4 32 4z" fill="var(--pin)"/><ellipse cx="18.5" cy="35" rx="4.5" ry="2.6" fill="var(--blush)"/><ellipse cx="45.5" cy="35" rx="4.5" ry="2.6" fill="var(--blush)"/><circle cx="24" cy="28" r="3.4" fill="var(--face)"/><circle cx="40" cy="28" r="3.4" fill="var(--face)"/><circle cx="25.3" cy="26.8" r="1.1" fill="#fff"/><circle cx="41.3" cy="26.8" r="1.1" fill="#fff"/><path d="M26.5 36.5q5.5 4.6 11 0" stroke="var(--face)" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><h1 dir="ltr">FeedTrip</h1></div>
-    <div class="hdr"><span class="count" id="ver">v1.34</span><button class="toolbtn" id="toolSearch" type="button" aria-label="חיפוש המלצות בטיקטוק ובאינסטגרם"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span class="badge" hidden></span></button><button class="toolbtn" id="toolChat" type="button" aria-label="מסלול מצ'ט"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button><button class="addbtn" id="addBtn" type="button" aria-expanded="false" aria-controls="addBox" aria-label="הוספת קישור לסרטון"><span aria-hidden="true">+</span></button></div></header>
+  <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg><h1 dir="ltr">Feed<span class="trip">Trip</span></h1></div>
+    <div class="hdr"><button class="langbtn" id="langBtn" type="button" aria-label="Language / שפה">EN</button><span class="count" id="ver">v1.43</span><button class="toolbtn" id="toolSearch" type="button" aria-label="חיפוש המלצות בטיקטוק ובאינסטגרם"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span class="badge" hidden></span></button><button class="toolbtn" id="toolChat" type="button" aria-label="מסלול מצ'ט"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button><button class="addbtn" id="addBtn" type="button" aria-expanded="false" aria-controls="addBox" aria-label="הוספת קישור לסרטון"><span aria-hidden="true">+</span></button></div></header>
 
 
   <div class="addbox" id="addBox" hidden>
     <form class="scan" id="form">
-      <input id="url" type="url" inputmode="url" placeholder="הדביקו כאן קישור לסרטון" aria-label="קישור לסרטון" required>
+      <input id="url" type="text" inputmode="url" autocomplete="off" placeholder="הדביקו כאן קישור לסרטון, או מסלול מצ'ט" aria-label="קישור לסרטון או מסלול מצ'ט">
       <button class="primary" id="go" type="submit">הוספה</button>
     </form>
-    <div class="row"><button class="small" id="paste" type="button">הדבק מהלוח</button><button class="small ghost" type="button" data-importopen>ייבוא טיול מ-JSON</button></div>
+    <div class="row"><button class="small" id="paste" type="button">הדבק מהלוח</button><button class="small" id="queueToggle" type="button" aria-expanded="false">כמה קישורים ברצף</button><button class="small ghost" type="button" data-importopen>ייבוא טיול מ-JSON</button></div>
+    <div id="queueBox" hidden>
+      <textarea id="queueIn" class="queuebox" rows="4" placeholder="https://www.tiktok.com/@user/video/1&#10;https://www.instagram.com/reel/2&#10;https://www.tiktok.com/@user/video/3" aria-label="כמה קישורים, אחד בכל שורה"></textarea>
+      <div class="row"><button class="primary-link" id="queueGo" type="button">סריקת כל הקישורים</button><span class="sub">אחד בכל שורה, עד 10. בסוף מאשרים מקומות במסך אחד.</span></div>
+    </div>
   </div>
   <div class="bar" id="bar" hidden><i></i></div>
+  <button class="small" id="scanCancel" type="button" hidden>ביטול הסריקה</button>
   <p class="status" id="status" role="status"></p>
   <div id="setup"></div>
   <form class="scan" id="pinForm" hidden>
@@ -463,14 +679,14 @@ body.viewonly #homeSearch{margin:4px 0 14px}body.viewonly #homeSearch .row{margi
 
   <section class="homesearch" id="homeSearch" aria-label="חיפוש המלצות"></section>
   <section class="hello" id="hello">
-    <div class="hello-pal"><svg class="pal" viewBox="0 0 64 80" aria-hidden="true"><path d="M32 4C18 4 7 15 7 29c0 19 25 45 25 45s25-26 25-45C57 15 46 4 32 4z" fill="var(--pin)"/><ellipse cx="18.5" cy="35" rx="4.5" ry="2.6" fill="var(--blush)"/><ellipse cx="45.5" cy="35" rx="4.5" ry="2.6" fill="var(--blush)"/><circle cx="24" cy="28" r="3.4" fill="var(--face)"/><circle cx="40" cy="28" r="3.4" fill="var(--face)"/><circle cx="25.3" cy="26.8" r="1.1" fill="#fff"/><circle cx="41.3" cy="26.8" r="1.1" fill="#fff"/><path d="M26.5 36.5q5.5 4.6 11 0" stroke="var(--face)" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></div>
-    <p class="hi">היי, אני פיני 👋</p>
-    <h2>מה נשמור היום?</h2>
-    <p>כל סרטון טיול או אוכל שאהבתם הופך כאן לרשימת מקומות על מפה, מסודרת לפי אזורים.</p>
+    <div class="hello-pal"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg></div>
+    <p class="hi">מהסרטון לטיול</p>
+    <h2>רואים סרטון.<br>יוצא טיול.</h2>
+    <p>מעבירים סרטון טיול או אוכל ל-FeedTrip, ומקבלים תכנון טיול עם מקומות על מפה — שומרים בתיקייה ומשתפים לחבר.</p>
     <ol class="steps">
-      <li>בטיקטוק או באינסטגרם לוחצים על <b>שיתוף</b></li>
-      <li>בוחרים ב-<b>FeedTrip</b></li>
-      <li>המקומות מחכים לכם כאן</li>
+      <li>רואים סרטון בטיקטוק או באינסטגרם ולוחצים שיתוף</li>
+      <li>מעבירים ל-FeedTrip — נוצר תכנון טיול על מפה</li>
+      <li>שומרים בתיקייה לפעם הבאה ומשתפים את הטיול לחבר</li>
     </ol>
     <button class="linkish" id="helloAdd" type="button">או הדביקו קישור</button>
   </section>
@@ -494,7 +710,7 @@ body.viewonly #homeSearch{margin:4px 0 14px}body.viewonly #homeSearch .row{margi
   </section>
 
   <nav class="tabs" role="tablist" id="tabs" hidden></nav>
-  <section id="panel"></section>
+  <section id="panel" role="tabpanel" tabindex="0"></section>
   <footer class="reset" id="resetBox">
     <button class="small" id="resetAsk" type="button">איפוס האפליקציה</button>
     <div id="resetConfirm" class="setup" hidden>
@@ -504,6 +720,7 @@ body.viewonly #homeSearch{margin:4px 0 14px}body.viewonly #homeSearch .row{margi
   </footer>
 </main>
 <div id="sheet" class="sheet-bg" hidden></div>
+<div id="undoToast" role="status" hidden><span id="undoText"></span><button id="undoBtn" type="button">ביטול המחיקה</button></div>
 
 <script>
 /* ---- config: the server that reads the video ---- */
@@ -512,7 +729,13 @@ const ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const store = { get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}} };
+let quotaWarned = false;
+const store = { get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }
+    catch{ if (!quotaWarned) { quotaWarned = true; setStatus("האחסון במכשיר מלא, אז השמירה האחרונה לא נשמרה. כדאי למחוק סרטונים ישנים מהפיד או לייצא טיול ל-JSON.", true); } return false; } } };
+// Only http(s) links from server/imported data may reach href/src (blocks javascript: and friends).
+const safeUrlRaw = u => { if (!u || !String(u).trim()) return ""; try { const x = new URL(String(u).trim(), location.href); return (x.protocol === "https:" || x.protocol === "http:") ? x.href : ""; } catch { return ""; } };
+const safeUrl = u => esc(safeUrlRaw(u));
 try { localStorage.removeItem("ftm_hotels"); } catch {}
 
 
@@ -532,7 +755,7 @@ function embedAll(places, city, mode){
 function embedOne(p, city){
   return `https://maps.google.com/maps?output=embed&hl=he&z=16&q=${encodeURIComponent(label(p, city))}${isFinite(p.lat)&&p.lat?`&ll=${p.lat},${p.lng}`:""}`;
 }
-const openOne = (p, city) => p.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(label(p, city))}`;
+const openOne = (p, city) => safeUrlRaw(p.mapsUrl) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(label(p, city))}`;
 function openRoute(places, city, transit = false, hotel = null){
   if (hotel) places = [hotel, ...places, hotel];
   const q = places.slice(0, 10).map(p => encodeURIComponent(loc(p, city)));
@@ -549,48 +772,111 @@ const cleanTitle = t => (String(t || "").split(/📍|\d\uFE0F?\u20E3|\s\d{1,2}[.
 function setStatus(t, err){ $("#status").textContent = t; $("#status").classList.toggle("err", !!err); }
 const extractUrl = s => (String(s||"").match(/https?:\/\/[^\s"'<>]+/) || [""])[0];
 
+let scanCtl = null, scanTimedOut = false;
+const anySignal = (signal, ms) => { const t = AbortSignal.timeout(ms); return signal ? (AbortSignal.any ? AbortSignal.any([signal, t]) : signal) : t; };
+const throwIfAborted = signal => { if (signal?.aborted) throw new DOMException("Aborted", "AbortError"); };
+$("#scanCancel").onclick = () => scanCtl?.abort();
+const extractUrls = s => [...new Set((String(s || "").match(/https?:\/\/[^\s"'<>]+/g) || []).map(u => u.replace(/[),.]+$/, "")))].slice(0, 10);
+/* One scan, no UI decisions: returns {j} on success or {error, needsPin, setup} — scan() and the queue share it. */
+async function scanCore(url, onSay){
+  const say = onSay || setStatus;
+  scanCtl = new AbortController(); scanTimedOut = false;
+  const scanTimer = setTimeout(() => { scanTimedOut = true; scanCtl?.abort(); }, 90000);
+  try {
+    const r = await fetch(API, { method:"POST", headers:{ "Content-Type":"application/json", Authorization:`Bearer ${ANON}`, apikey: ANON }, body: JSON.stringify({ url, pin: store.get("ftm_pin", "") }), signal: scanCtl.signal });
+    clearTimeout(scanTimer);   // the 90s cap is for the first response; deep/OCR have their own, cancel still works
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401) return { needsPin: true, error: "הזן את קוד הגישה האישי שלך כדי לסרוק." };
+    if (!r.ok) return { error: j.message || "השרת לא הצליח לעבד את הסרטון.", setup: j.needs === "APIFY_TOKEN" };
+    j.places ||= [];
+    if (!j.places.length && state.deep !== false && j.source?.platform === "tiktok") {
+      say("בכיתוב אין שמות של מקומות, אז אני צופה בסרטון ומקשיב לו… (עד דקה)");
+      await deepScan(j, scanCtl.signal);
+    }
+    if (!j.places.length) {
+      say("בכיתוב אין שמות של מקומות, אז אני קורא את הטקסט שמופיע בסרטון עצמו…");
+      await ocrVideo(j, { silent: true, signal: scanCtl.signal });
+    }
+    if (!j.places.length) return { error: j.ocrEmpty ? "בכיתוב אין שמות של מקומות, ולא הצלחתי לקרוא טקסט מהתמונות של הסרטון — אולי הוא קטן או מטושטש מדי." : j.ocrFailed ? "בכיתוב אין שמות של מקומות, ולא הצלחתי להוריד את הסרטון כדי לקרוא את הטקסט שבו. נסה שוב בעוד דקה." : j.ocrPartial ? "לא מצאתי שמות של מקומות בכיתוב ובתמונה הראשונה של הפוסט. מאינסטגרם אפשר לקרוא כרגע רק את התמונה הראשונה." : "קראתי את הכיתוב ואת הטקסט שבסרטון, ולא מצאתי בהם שמות של מקומות." };
+    j.key = vidKey(j);
+    if (j.geocoder === "google") { state.google = true; j.places.forEach(p => { if (p.source === "google" || p.lat || p.img) p.gTried = true; }); } else if (j.geocoder === "device") state.google = false;
+    { const c = getCollect(); if (c) j.collectFor = c.id; }
+    return { j };
+  } catch (e) {
+    if (e?.name === "AbortError") return { error: scanTimedOut ? "הסריקה לקחה יותר מדי זמן ועצרתי אותה. נסו שוב בעוד רגע." : "הסריקה בוטלה.", cancelled: !scanTimedOut };
+    return { error: "אין חיבור לשרת. בדוק את האינטרנט ונסה שוב." };
+  } finally { clearTimeout(scanTimer); scanCtl = null; }
+}
+function acceptScan(j){
+  state.feed = [j, ...state.feed.filter(v => v.key !== j.key)];
+  saveFeed();
+  state.res = j; state.sel = null; state.tab = "list"; state.folder = null; delete state.days.v;
+}
 async function scan(raw){
-  const url = extractUrl(raw);
+  const urls = extractUrls(raw);
+  if (urls.length > 1) return scanQueue(urls);
+  const url = urls[0] || "";
   if (!url && looksLikeChatRoute(raw)) { setAddBox(false); $("#url").value = ""; state.pick = null; state.chatPick = String(raw); renderSheet(); return; }
   if (!url) { setStatus("לא מצאתי קישור. הדבק קישור שמתחיל ב־https://", true); return; }
   $("#url").value = url;
-  $("#go").disabled = true; $("#bar").hidden = false; document.body.classList.add("busy"); $("#setup").innerHTML = "";
+  $("#go").disabled = true; $("#bar").hidden = false; $("#scanCancel").hidden = false; document.body.classList.add("busy"); $("#setup").innerHTML = "";
   setStatus("רגע, אני קורא את הסרטון ומחפש את המקומות…");
   try {
-    const r = await fetch(API, { method:"POST", headers:{ "Content-Type":"application/json", Authorization:`Bearer ${ANON}`, apikey: ANON }, body: JSON.stringify({ url, pin: store.get("ftm_pin", "") }) });
-    const j = await r.json().catch(() => ({}));
-    if (r.status === 401) { $("#pinForm").hidden = false; $("#pin").focus(); setStatus("הזן את קוד הגישה האישי שלך כדי לסרוק.", true); state.pendingUrl = url; return; }
-    if (!r.ok) {
-      setStatus(j.message || "השרת לא הצליח לעבד את הסרטון.", true);
-      if (j.needs === "APIFY_TOKEN") $("#setup").innerHTML = `<div class="setup"><b>חסר שלב הגדרה:</b> טיקטוק מסתיר את הכיתוב משרתים בענן. צריך להוסיף מפתח Apify לשרת, ואז הקישור לבד יספיק.</div>`;
+    const res = await scanCore(url);
+    if (res.needsPin) { $("#pinForm").hidden = false; $("#pin").focus(); setStatus(res.error, true); state.pendingUrl = url; return; }
+    if (res.error) {
+      setStatus(res.error, true);
+      if (res.setup) $("#setup").innerHTML = `<div class="setup"><b>חסר שלב הגדרה:</b> טיקטוק מסתיר את הכיתוב משרתים בענן. צריך להוסיף מפתח Apify לשרת, ואז הקישור לבד יספיק.</div>`;
       return;
     }
-    j.places ||= [];
-    if (!j.places.length && state.deep !== false && j.source?.platform === "tiktok") {
-      setStatus("בכיתוב אין שמות של מקומות, אז אני צופה בסרטון ומקשיב לו… (עד דקה)");
-      await deepScan(j);
-    }
-    if (!j.places.length) {
-      setStatus("בכיתוב אין שמות של מקומות, אז אני קורא את הטקסט שמופיע בסרטון עצמו…");
-      await ocrVideo(j, { silent: true });
-    }
-    if (!j.places.length) { setStatus(j.ocrFailed ? "בכיתוב אין שמות של מקומות, ולא הצלחתי להוריד את הסרטון כדי לקרוא את הטקסט שבו. נסה שוב בעוד דקה." : j.ocrPartial ? "לא מצאתי שמות של מקומות בכיתוב ובתמונה הראשונה של הפוסט. מאינסטגרם אפשר לקרוא כרגע רק את התמונה הראשונה." : "קראתי את הכיתוב ואת הטקסט שבסרטון, ולא מצאתי בהם שמות של מקומות.", true); return; }
-    j.key = vidKey(j);
-    if (j.geocoder === "google") { state.google = true; j.places.forEach(p => p.gTried = true); } else if (j.geocoder === "device") state.google = false;
-    { const c = getCollect(); if (c) j.collectFor = c.id; }
-    state.feed = [j, ...state.feed.filter(v => v.key !== j.key)];
-    saveFeed();
-    state.res = j; state.sel = null; state.tab = "list"; state.folder = null; delete state.days.v;
+    acceptScan(res.j);
     setAddBox(false); $("#url").value = "";
-    setStatus(`מצאתי ${j.places.length} מקומות! אפשר לשמור אותם בתיקייה, או למחוק את מה שפחות מעניין.`);
+    setStatus(`מצאתי ${res.j.places.length} מקומות! אפשר לשמור אותם בתיקייה, או למחוק את מה שפחות מעניין.`);
     render();
     locateCurrent();
-  } catch {
-    setStatus("אין חיבור לשרת. בדוק את האינטרנט ונסה שוב.", true);
-  } finally { $("#go").disabled = false; $("#bar").hidden = true; document.body.classList.remove("busy"); }
+  } finally { $("#go").disabled = false; $("#bar").hidden = true; $("#scanCancel").hidden = true; document.body.classList.remove("busy"); }
+}
+/* ---- scan queue: several links in a row, one quick-approve screen at the end ---- */
+let queueRun = 0;
+async function scanQueue(urls){
+  const run = ++queueRun;
+  state.queue = urls.map(url => ({ url, status: "waiting", msg: "", j: null, ok: null }));
+  state.tool = "queue"; setAddBox(false); renderSheet();
+  document.body.classList.add("busy"); $("#bar").hidden = false; $("#scanCancel").hidden = false;
+  for (const item of state.queue){
+    if (run !== queueRun) break;
+    item.status = "busy"; item.msg = "סורק…"; renderSheet();
+    const res = await scanCore(item.url, m => { item.msg = m; if (run === queueRun) renderSheet(); });
+    if (run !== queueRun) break;
+    if (res.needsPin) { item.status = "err"; item.msg = res.error; $("#pinForm").hidden = false; state.pendingUrl = item.url; break; }
+    if (res.error) { item.status = "err"; item.msg = res.error; renderSheet(); if (res.cancelled) break; continue; }
+    item.j = res.j; item.status = "done"; item.msg = `נמצאו ${res.j.places.length} מקומות`;
+    item.ok = res.j.places.map(() => true);
+    state.feed = [res.j, ...state.feed.filter(v => v.key !== res.j.key)]; saveFeed();
+    renderSheet();
+  }
+  document.body.classList.remove("busy"); $("#bar").hidden = true; $("#scanCancel").hidden = true;
+  if (run === queueRun) { render(); renderSheet(); locateCurrent(); }
+}
+function queueSheetHTML(){
+  const q = state.queue || [];
+  const busy = q.some(x => x.status === "busy" || x.status === "waiting");
+  const approved = q.reduce((a, x) => a + (x.j ? x.ok.filter(Boolean).length : 0), 0);
+  const stat = x => x.status === "done" ? `<span class="qstat done">✓ ${esc(x.msg)}</span>`
+    : x.status === "err" ? `<span class="qstat err">${esc(x.msg)}</span>`
+    : x.status === "busy" ? `<span class="qstat busy">${esc(x.msg || "סורק…")}</span>`
+    : `<span class="qstat">ממתין בתור</span>`;
+  return `<h3 id="toolT">תור סריקה ואישור מהיר</h3>
+    <p class="sub" style="margin:0">כל קישור נסרק בתורו. בסוף מסמנים אילו מקומות לשמור בתיקייה — מה שלא אושר נשאר בפיד.</p>
+    <ul class="qlist">${q.map((x, qi) => `<li class="qitem"><div class="qurl">${esc(x.url)}</div>${stat(x)}
+      ${x.j ? `<ul class="qplaces">${x.j.places.map((p, pi) => `<li><button class="small ${x.ok[pi] ? "" : "ghost"}" type="button" data-qok="${qi}|${pi}" aria-pressed="${x.ok[pi]}">${x.ok[pi] ? "✓ לשמור" : "לא לשמור"}</button><span class="${x.ok[pi] ? "" : "off"}"><b>${esc(p.name)}</b>${p.city ? ` <span class="sub">${esc(HE_CITY[p.city] || p.city)}</span>` : ""}</span></li>`).join("")}</ul>` : ""}
+    </li>`).join("")}</ul>
+    <div class="row">${busy ? `<button class="small danger" type="button" id="queueCancel">עצירת התור</button>` : `<button class="primary-link" type="button" id="queueSave" ${approved ? "" : "disabled"}>שמירת ${approved} מקומות מאושרים לתיקייה</button>`}<button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 $("#form").addEventListener("submit", e => { e.preventDefault(); scan($("#url").value); });
 $("#pinForm").addEventListener("submit", e => { e.preventDefault(); store.set("ftm_pin", $("#pin").value.trim()); $("#pinForm").hidden = true; $("#pin").value = ""; if (state.pendingUrl) scan(state.pendingUrl); });
+$("#queueToggle").onclick = () => { const b = $("#queueBox"); b.hidden = !b.hidden; $("#queueToggle").setAttribute("aria-expanded", String(!b.hidden)); if (!b.hidden) $("#queueIn").focus(); };
+$("#queueGo").onclick = () => { const urls = extractUrls($("#queueIn").value); if (!urls.length) { setStatus("לא מצאתי קישורים. הדביקו קישור אחד בכל שורה.", true); return; } $("#queueIn").value = ""; scanQueue(urls); };
 $("#paste").onclick = async () => { try { const t = await navigator.clipboard.readText(); $("#url").value = extractUrl(t) || t; if (extractUrl(t) || looksLikeChatRoute(t)) scan(t); } catch { $("#url").focus(); setStatus("הדבק את הקישור בשדה (לחיצה ארוכה ← הדבק)."); } };
 
 /* ---- saved places live in folders, one per country by default ---- */
@@ -644,6 +930,20 @@ function addToFolder(id){
   setStatus(added ? `שמרתי ${added} מקומות בתיקייה "${f.name}". הם נשארים גם בפיד.` : `המקומות כבר נמצאים בתיקייה "${f.name}".`);
   render();
 }
+// Undo for deletions: snapshot feed+folders before, offer restore for a few seconds.
+let undoSnap = null, undoTimer = null;
+function snapshot(){ return JSON.stringify({ feed: state.feed, folders: state.folders, resKey: state.res?.key || null, tab: state.tab, folder: state.folder }); }
+function showUndo(msg, snap){
+  undoSnap = snap; $("#undoText").textContent = msg; $("#undoToast").hidden = false;
+  clearTimeout(undoTimer); undoTimer = setTimeout(() => { $("#undoToast").hidden = true; undoSnap = null; }, 9000);
+}
+$("#undoBtn").onclick = () => {
+  if (!undoSnap) return;
+  const s = JSON.parse(undoSnap); undoSnap = null; $("#undoToast").hidden = true; clearTimeout(undoTimer);
+  state.feed = s.feed; state.folders = s.folders; state.tab = s.tab; state.folder = s.folder; state.sel = null; state.open = null;
+  state.res = state.feed.find(v => v.key === s.resKey) || state.feed[0] || null;
+  saveFeed(); saveFolders(); setStatus("המחיקה בוטלה, הכל חזר."); render(); locateCurrent();
+};
 // Deleting from the feed never touches folders.
 function removeFromFeed(test){
   if (!state.res) return;
@@ -697,9 +997,9 @@ document.addEventListener("submit", e => {
 });
 function renderSheet(){
   if (state.chatPick) return renderChatSheet();
-  if (state.tool === "export" || state.tool === "share" || state.tool === "import") {
+  if (state.tool === "export" || state.tool === "share" || state.tool === "import" || state.tool === "queue") {
     const el = $("#sheet"); el.hidden = false;
-    el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="toolT"><span class="grab" aria-hidden="true"></span>${state.tool === "export" ? exportSheetHTML(state.toolCtx) : state.tool === "share" ? shareSheetHTML() : importSheetHTML()}</div>`;
+    el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="toolT"><span class="grab" aria-hidden="true"></span>${state.tool === "export" ? exportSheetHTML(state.toolCtx) : state.tool === "share" ? shareSheetHTML() : state.tool === "queue" ? queueSheetHTML() : importSheetHTML()}</div>`;
     return;
   }
   if (state.tool) return renderToolSheet();
@@ -836,19 +1136,23 @@ function orderDay(g, hotel, culinary = false){
   if (hotel && prev) walked += km(prev, hotel) * 1.3;
   return { stops, km: walked, maxLeg };
 }
+const ftIsEn = () => { try { return localStorage.getItem("ftm_lang") === "en"; } catch { return false; } };
+const dayLabel = n => ftIsEn() ? `Day ${n}` : `יום ${n}`;
 function dayName(g, area){
   const n = {}; g.forEach(p => { const c = catOf(p); n[c] = (n[c] || 0) + 1; });
   const has = c => n[c] || 0, half = g.length / 2;
-  const at = area ? ` ב־${area.split(" · ")[0]}` : "";
-  if (has("museum") >= 2) return "יום של מוזיאונים" + at;
-  if (has("food") + has("cafe") >= half && has("bar")) return "אוכל ובילוי" + at;
-  if (has("cafe") >= half && has("cafe") >= 2) return "בוקר מתוק" + at;
-  if (has("food") + has("cafe") >= half) return "יום של טעמים" + at;
-  if (has("nature") >= half) return "יום בטבע" + at;
-  if (has("site") + has("museum") >= half) return "הקלאסיקות" + at;
-  if (has("shop") >= half) return "שווקים וקניות" + at;
-  if (has("bar") >= half) return "לילה בעיר" + at;
-  return "קצת מהכל" + at;
+  const en = ftIsEn();
+  const at = area ? (en ? ` in ${area.split(" · ")[0]}` : ` ב־${area.split(" · ")[0]}`) : "";
+  const pick = (he, enName) => (en ? enName : he) + at;
+  if (has("museum") >= 2) return pick("יום של מוזיאונים", "Museum day");
+  if (has("food") + has("cafe") >= half && has("bar")) return pick("אוכל ובילוי", "Food & nightlife");
+  if (has("cafe") >= half && has("cafe") >= 2) return pick("בוקר מתוק", "Sweet morning");
+  if (has("food") + has("cafe") >= half) return pick("יום של טעמים", "A day of flavours");
+  if (has("nature") >= half) return pick("יום בטבע", "Day in nature");
+  if (has("site") + has("museum") >= half) return pick("הקלאסיקות", "The classics");
+  if (has("shop") >= half) return pick("שווקים וקניות", "Markets & shopping");
+  if (has("bar") >= half) return pick("לילה בעיר", "Night in the city");
+  return pick("קצת מהכל", "A bit of everything");
 }
 function defaultDays(places){
   const located = places.filter(p => p.lat && catOf(p) !== "stay");
@@ -905,12 +1209,12 @@ function currentDaysFor(ctx, places, itinerary, culinary){
   return plan;
 }
 /* ---- sharing on WhatsApp ---- */
-const mapsLink = (p, city) => p.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(label(p, p.city || city))}`;
+const mapsLink = (p, city) => safeUrlRaw(p.mapsUrl) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(label(p, p.city || city))}`;
 function shareText(kind, title, places, city, plan){
   const lines = [`🗺️ ${title}`, ""];
   if (kind === "route") {
     plan.days.forEach(d => {
-      lines.push(`*יום ${d.day}: ${d.name || d.title || ""}*${d.best ? " ⭐" : ""}`);
+      lines.push(`*${dayLabel(d.day)}: ${d.name || d.title || ""}*${d.best ? " ⭐" : ""}`);
       d.stops.forEach(s => lines.push(`${s.slot ? s.slot + " " : ""}${CATS[catOf(s.p)].icon} ${s.p.name}`));
       lines.push(`ניווט ביום הזה: ${openRoute(d.stops.map(s => s.p), city, d.transit, plan.hotel)}`, "");
     });
@@ -1051,7 +1355,7 @@ function chatRouteHTML(ctx, places, city, title){
   return `<p class="bestnote">${pinny("happy", "best-pal")}<span><b>${m.days.length} ימים מהצ'ט</b>${fromVid ? `, ועוד ${fromVid} מקומות מהסרטונים שובצו בהם` : ""}.${m.pending ? ` מאתר על המפה עוד ${m.pending} עצירות…` : ""}</span></p>
     <div class="row chatactions"><button class="small" data-chatedit="${ctx}">עריכת הטקסט</button><button class="small ghost" data-chatdel="${ctx}">הסרת המסלול מהצ'ט</button></div>
     ${shareRow(share)}
-    ${m.days.map(d => `<div class="day"><div class="dayhead"><span class="daynum"><small>יום</small>${esc(d.day)}</span><span class="daytitle"><b>${esc(d.title || "יום " + d.day)}</b><span class="sub">${[d.stops.length + " עצירות", d.km ? `${d.km < 1 ? "פחות מק״מ" : d.km.toFixed(1) + " ק״מ"} ${d.transit ? "· כדאי בתחבורה" : "ברגל"}` : ""].filter(Boolean).join(" · ")}</span></span>
+    ${m.days.map(d => `<div class="day"><div class="dayhead"><span class="daynum"><small>יום</small>${esc(d.day)}</span><span class="daytitle"><b>${esc(d.title || dayLabel(d.day))}</b><span class="sub">${[d.stops.length + " עצירות", d.km ? `${d.km < 1 ? "פחות מק״מ" : d.km.toFixed(1) + " ק״מ"} ${d.transit ? "· כדאי בתחבורה" : "ברגל"}` : ""].filter(Boolean).join(" · ")}</span></span>
       <a class="btn small primary-link" target="_blank" rel="noopener" href="${openRoute(d.stops.map(s => s.p), city, d.transit)}">ניווט</a></div>
       <ol class="stops">${d.stops.map(s => `${s.leg ? `<li class="leg" aria-label="מרחק"><span>${legText(s.leg)}</span></li>` : ""}<li><span class="dot cat-${catOf(s.p)}">${catIcon(catOf(s.p))}</span><span class="stop"><b>${esc(s.p.name)}</b><span class="sub">${[s.slot, s.note].filter(Boolean).map(esc).join(" · ")}</span></span><span class="src ${s.both || s.added ? "vid" : "chat"}">${s.both ? "🎬 גם בסרטון" : s.added ? "🎬 מהסרטון, קרוב" : "💬"}</span></li>`).join("")}</ol></div>`).join("")}
     ${m.extra.length ? `<div class="day rest"><h3>🎬 עוד מהסרטונים</h3><p class="sub" style="margin:0">לא נמצאים ליד אף יום במסלול מהצ'ט. אפשר לבקש מהצ'ט לשלב אותם.</p>
@@ -1085,7 +1389,7 @@ function routeAutoHTML(ctx, places, itinerary, city, title){
       <span class="stepper"><button class="small" data-days="${ctx}|-1" aria-label="פחות ימים">−</button><span>${count} ימים</span><button class="small" data-days="${ctx}|1" aria-label="יותר ימים">+</button></span></div>
     ${best ? `<p class="bestnote">${pinny("wink", "best-pal")}<span>אם יש לכם רק יום אחד, הייתי הולך על <b>יום ${best.day}</b>: ${whyBest.map(esc).join(" ו־")}.</span></p>` : ""}
     ${shareRow(shareText("route", title, places, city, plan))}
-    ${plan.days.map(d => `<div class="day ${d.best ? "best" : ""}"><div class="dayhead"><span class="daynum"><small>יום</small>${esc(d.day)}</span><span class="daytitle">${d.best ? `<span class="besttag">⭐ היום הכי שווה</span>` : ""}<b>${esc(d.name || "יום " + d.day)}</b><span class="sub">${[d.title, d.stops.length + " עצירות", d.km != null ? `${d.km < 1 ? "פחות מק״מ" : "כ־" + Math.round(d.km) + " ק״מ"} ${d.transit ? "· מומלץ בתחבורה ציבורית" : "ברגל"}` : ""].filter(Boolean).map(esc).join(" · ")}</span></span>
+    ${plan.days.map(d => `<div class="day ${d.best ? "best" : ""}"><div class="dayhead"><span class="daynum"><small>יום</small>${esc(d.day)}</span><span class="daytitle">${d.best ? `<span class="besttag">⭐ היום הכי שווה</span>` : ""}<b>${esc(d.name || dayLabel(d.day))}</b><span class="sub">${[d.title, d.stops.length + " עצירות", d.km != null ? `${d.km < 1 ? "פחות מק״מ" : "כ־" + Math.round(d.km) + " ק״מ"} ${d.transit ? "· מומלץ בתחבורה ציבורית" : "ברגל"}` : ""].filter(Boolean).map(esc).join(" · ")}</span></span>
       <a class="btn small primary-link" target="_blank" rel="noopener" href="${openRoute(d.stops.map(s => s.p), city, d.transit, plan.hotel)}">ניווט</a></div>
       <ol class="stops">${d.stops.map(s => `${s.leg ? `<li class="leg" aria-label="מרחק"><span>${legText(s.leg)}</span></li>` : ""}<li><span class="dot cat-${catOf(s.p)}">${catIcon(catOf(s.p))}</span><span class="stop"><b>${esc(s.p.name)}</b><span class="sub">${[s.slot, areaOf(s.p) && !(d.title || "").includes(areaOf(s.p)) ? areaOf(s.p) : ""].filter(Boolean).map(esc).join(" · ")}</span>${s.crowd ? `<span class="crowd ${s.crowd.busy ? "busy" : "ok"}">${esc(s.crowd.text)}</span>` : ""}</span><span class="snum">${places.indexOf(s.p) + 1}</span></li>`).join("")}</ol></div>`).join("")}
     ${plan.rest.length ? `<div class="day rest"><h3>עוד מקומות</h3><p class="sub" style="margin:0">${plan.restWhy === "unscheduled" ? "לא שובצו באף יום במסלול." : "לא מצאתי להם מיקום מדויק, ולכן לא שובצו ביום."} לחצו על סמל המפה שלהם ברשימה כדי לראות אותם.</p>
@@ -1195,7 +1499,8 @@ async function findPhoto(p, city){
     pg = found.find(x => goodPage(x, center, geoRadius(city)) && want.length && sameName(want, new Set(toks(x.title))));
   }
   if (!pg) return "none";
-  p.img = pg.thumbnail.source;
+  if ((p.imgBad || []).includes(pg.thumbnail.source)) return "none";
+  p.img = pg.thumbnail.source; p.imgFrom = "wiki";
   p.imgSrc = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(pg.title.replace(/ /g, "_"))}`;
   p.wiki = true;
   if (!p.lat && pg.coordinates?.[0]) { p.lat = pg.coordinates[0].lat; p.lng = pg.coordinates[0].lon; }
@@ -1218,7 +1523,7 @@ async function commonsNear(p){
     const named = want.length > 0 && sameName(want, new Set(toks(title)));
     return { ii, title, km, named };
   }).filter(Boolean).sort((a, b) => (b.named - a.named) || (a.km - b.km));
-  const best = cands[0];
+  const best = cands.find(x => !(p.imgBad || []).includes(x.ii.thumburl));
   if (!best) return "none";
   p.img = best.ii.thumburl; p.imgSrc = best.ii.descriptionurl; p.imgFrom = "commons"; p.imgNear = !best.named;
   const by = (best.ii.extmetadata?.Artist?.value || "").replace(/<[^>]+>/g, "").trim();
@@ -1244,8 +1549,69 @@ async function photoPlaces(places, city, onDone){
   } finally { photographingNow.delete(places); onDone(); }
 }
 
+/* ---- broken place photos heal themselves: clear, then Wikipedia, then Commons, then the category icon ---- */
+const photoFallbackNow = new Set();
+function placeCopies(p, city){
+  const k = key({ name: p.name, city: p.city || city || "" });
+  const out = [];
+  state.feed.forEach(v => v.places.forEach(x => { if (key({ name: x.name, city: x.city || v.city || "" }) === k) out.push(x); }));
+  state.folders.forEach(f => f.places.forEach(x => { if (key(x) === k) out.push(x); }));
+  if (!out.includes(p)) out.push(p);
+  return out;
+}
+async function photoFallback(p, city){
+  const k = key({ name: p.name, city: p.city || city || "" });
+  if (photoFallbackNow.has(k)) return;
+  photoFallbackNow.add(k);
+  try {
+    if (!p.img && !p.imgTried) { const r = await findPhoto(p, p.city || city).catch(() => "retry"); if (r !== "retry") p.imgTried = true; }
+    if (!p.img && p.lat && !p.nearTried) { const r = await commonsNear(p).catch(() => "retry"); if (r !== "retry") p.nearTried = true; }
+    if (p.img) placeCopies(p, city).forEach(x => { if (x !== p && !x.img) Object.assign(x, { img: p.img, imgSrc: p.imgSrc, imgBy: p.imgBy, imgFrom: p.imgFrom, imgNear: p.imgNear }); });
+  } finally {
+    photoFallbackNow.delete(k);
+    saveFeed(); saveFolders(); scheduleRender();
+  }
+}
+function imgPlace(el){
+  const i = +el.dataset.imgi;
+  if (el.dataset.imgctx === "tile") return state.folders.find(f => f.id === el.dataset.folderid)?.places[i];
+  if (el.dataset.imgctx === "folder") return state.folders.find(f => f.id === state.folder)?.places[i];
+  return state.res?.places[i];
+}
+function imgOk(el){   // the photo really loaded: no need to look for a Wikipedia one
+  const p = imgPlace(el);
+  if (p && !p.imgTried) { p.imgTried = true; saveFeed(); saveFolders(); }
+}
+function imgFail(el){
+  el.onerror = null;
+  const p = imgPlace(el);
+  const city = el.dataset.imgcity || p?.city || state.res?.city || "";
+  // category-icon placeholder right away, while the fallback runs
+  const holder = el.closest(".thumb, .tile, .bigwrap");
+  if (holder?.classList.contains("bigwrap")) holder.classList.add("noimg");
+  if (p) {
+    const badUrl = p.img;
+    const from = p.imgFrom || (p.wiki ? "wiki" : "google");
+    placeCopies(p, city).forEach(x => {
+      if (badUrl && x.img === badUrl) {
+        x.imgBad = [...new Set([...(x.imgBad || []), badUrl])].slice(-5);
+        ["img", "imgSrc", "imgBy", "imgFrom", "imgNear", "wiki"].forEach(f => delete x[f]);
+      }
+      // reset only the sources not yet exhausted: Google/unknown -> Wikipedia -> Commons
+      if (from === "commons") { x.nearTried = true; if (!x.wiki) x.imgTried = false; }
+      else if (from === "wiki") { x.imgTried = true; x.nearTried = false; }
+      else { x.imgTried = false; x.nearTried = false; }
+    });
+    saveFeed(); saveFolders();
+  }
+  if (holder && !holder.classList.contains("bigwrap")) { el.remove(); holder.insertAdjacentHTML("afterbegin", catIcon(catOf(p || {}), holder.classList.contains("thumb") ? "big" : "")); }
+  else el.remove();
+  scheduleRender();   // re-render shows the category icon placeholder (and drops the credit line)
+  if (p) photoFallback(p, city);
+}
+
 /* ---- Google Places (when the server has a Google key): exact location, area, rating and a photo ---- */
-const GKEYS = ["lat","lng","address","area","rating","ratingCount","mapsUrl","img","imgSrc","imgBy","source"];
+const GKEYS = ["lat","lng","address","area","rating","ratingCount","mapsUrl","img","imgSrc","imgBy","source","openNow","openingHours","hours"];
 const googlingNow = new WeakSet();
 async function googleEnrich(places, city){
   if (state.google === false || googlingNow.has(places)) return;
@@ -1259,15 +1625,19 @@ async function googleEnrich(places, city){
     if (!r.ok) return;
     const j = await r.json();
     if (!j.google) { state.google = false; return; }
-    if (j.error) { state.googleError = j.error; return; }   // key refused by Google: try again next time
+    if (j.error) {   // key refused by Google: say so once, and try again next time
+      state.googleError = j.error;
+      if (!state.googleErrorShown) { state.googleErrorShown = true; setStatus("תמונות ומיקומים מ־Google לא זמינים כרגע (שגיאת מפתח בשרת), אז אני משתמש בוויקיפדיה ובוויקישיתוף.", true); }
+      return;
+    }
     state.google = true;
     (j.places || []).forEach(g => {
       const p = todo[+g.id]; if (!p) return;
-      GKEYS.forEach(k => { if (g[k] !== undefined && g[k] !== null && g[k] !== "") p[k] = g[k]; });
+      p.gTried = true;   // only places the server actually answered for; the rest retry next time
+      GKEYS.forEach(k => { if (g[k] !== undefined && g[k] !== null && g[k] !== "" && !(k === "img" && (p.imgBad || []).includes(g.img))) p[k] = g[k]; });
       if (g.lat) p.geoTried = true;
-      if (g.img) p.imgTried = true;
+      // imgTried is set only when the Google photo actually loads (imgOk), never before.
     });
-    todo.forEach(p => p.gTried = true);
   } catch {} finally { googlingNow.delete(places); }
 }
 // What the app learns later about a place (location, photo, rating, details) also reaches its saved copies.
@@ -1276,7 +1646,7 @@ function copyToFolders(v){
     const src = v.places.find(p => key(withCity(p)) === key(fp));
     if (!src) return;
     if (src.lat && !fp.lat) Object.assign(fp, { lat: src.lat, lng: src.lng, area: src.area, address: src.address, osm: src.osm });
-    const better = src.img && (!fp.img || (src.imgFrom !== fp.imgFrom && src.source === "google") || (fp.imgNear && !src.imgNear));
+    const better = src.img && !(fp.imgBad || []).includes(src.img) && (!fp.img || (src.imgFrom !== fp.imgFrom && src.source === "google") || (fp.imgNear && !src.imgNear));
     if (better) Object.assign(fp, { img: src.img, imgSrc: src.imgSrc, imgBy: src.imgBy, imgFrom: src.imgFrom, imgNear: src.imgNear });
     if (src.rating && !fp.rating) Object.assign(fp, { rating: src.rating, ratingCount: src.ratingCount, mapsUrl: src.mapsUrl });
     for (const k of ["wiki", "why", "dish", "local", "gtype", "from"]) if (src[k] && !fp[k]) fp[k] = src[k];
@@ -1285,13 +1655,13 @@ function copyToFolders(v){
 /* ---- deep scan: the server watches the video (speech + text on screen) with Gemini ---- */
 const deepNow = new WeakSet();
 const nameKey = n => norm(String(n || "")).replace(/\s+/g, " ").trim();
-async function deepScan(v){
+async function deepScan(v, signal){
   if (state.deep === false || v.deepTried || deepNow.has(v) || v.source?.platform !== "tiktok") return false;
   deepNow.add(v);
   const note = $("#geoNote"); if (note) { note.hidden = false; note.textContent = "צופה בסרטון ומקשיב לו, כדי למצוא גם מקומות שנאמרו או הופיעו על המסך… (עד דקה)"; }
   try {
     const r = await fetch(API, { method:"POST", headers:{ "Content-Type":"application/json", Authorization:`Bearer ${ANON}`, apikey: ANON },
-      body: JSON.stringify({ deep: v.source.url, city: v.city || "", pin: store.get("ftm_pin", "") }), signal: AbortSignal.timeout(150000) });
+      body: JSON.stringify({ deep: v.source.url, city: v.city || "", pin: store.get("ftm_pin", "") }), signal: anySignal(signal, 150000) });
     if (!r.ok) return false;
     const j = await r.json();
     if (!j.deep) { state.deep = false; return false; }
@@ -1316,7 +1686,7 @@ async function deepScan(v){
     if (added && v.mode === "simple" && v.places.every(p => p.lat)) v.mode = "full";
     if (added) setStatus(`מצאתי עוד ${added} מקומות ממה שנאמר או הופיע בסרטון.`);
     return added > 0;
-  } catch { return false; }
+  } catch (e) { if (signal?.aborted) throw e; return false; }
   finally { deepNow.delete(v); if (note) note.hidden = true; }
 }
 function locateCurrent(){
@@ -1324,7 +1694,7 @@ function locateCurrent(){
     const f = state.folders.find(x => x.id === state.folder);
     if (f) {
       const byCity = {}; f.places.forEach(p => (byCity[p.city || ""] ||= []).push(p));
-      const done = () => { saveFolders(); render(); };
+      const done = () => { saveFolders(); scheduleRender(); };
       Promise.all(Object.entries(byCity).map(([c, ps]) => googleEnrich(ps, c))).then(() => {
         done();
         const photos = photoPlaces(f.places, "", done);
@@ -1333,7 +1703,7 @@ function locateCurrent(){
     }
   } else if (state.res) {
     const v = state.res;
-    const done = () => { copyToFolders(v); collectInto(v); saveFeed(); saveFolders(); render(); };
+    const done = () => { copyToFolders(v); collectInto(v); saveFeed(); saveFolders(); scheduleRender(); };
     // Watch the video (if Gemini is set), then Google (if its key is set); the free lookups fill only what is left.
     deepScan(v).then(async () => { done(); if (!v.deepTried) await ocrVideo(v); return googleEnrich(v.places, v.city); }).then(() => {
       done();
@@ -1354,7 +1724,25 @@ function loadTess(){
     document.head.appendChild(sc);
   });
 }
-async function ocrWorker(){ const T = await loadTess(); return workerP ||= T.createWorker(["heb", "eng"]); }
+// A hung or failed worker must not poison every later attempt: time it out, forget it, and let the
+// next scan build a fresh one. Explicit CDN paths keep the worker/core/lang data on the hosts the
+// CSP already allows (script-src/connect-src: cdn.jsdelivr.net).
+const ocrTimeout = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(what)), ms))]);
+async function ocrWorker(){
+  if (workerP) return workerP;
+  const T = await loadTess();
+  // langPath stays unset on purpose: the library default already points at the per-language
+  // @tesseract.js-data packages on jsdelivr, and an explicit langPath would replace that path.
+  workerP = ocrTimeout(T.createWorker(["heb", "eng"], 1, {
+    workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/dist/worker.min.js",
+    corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.0",
+  }), 90000, "ocr-worker-timeout").catch(e => { workerP = null; throw e; });
+  return workerP;
+}
+async function ocrRecognize(w, img){
+  try { return await ocrTimeout(w.recognize(img), 60000, "ocr-timeout"); }
+  catch (e) { if (e.message === "ocr-timeout") { workerP = null; try { w.terminate(); } catch {} } throw e; }
+}
 // Frames for reading: the video is scanned quickly at low resolution, and a frame is kept each time the bright
 // text on screen changes (a new caption appears), instead of at fixed times that can miss a caption.
 async function videoFrames(blob){
@@ -1364,6 +1752,7 @@ async function videoFrames(blob){
   try {
     await new Promise((res, rej) => { vid.onloadeddata = res; vid.onerror = rej; setTimeout(rej, 20000); });
     const dur = vid.duration || 0;
+    if (!isFinite(dur) || dur <= 0) throw new Error("video-duration");
     const vw = vid.videoWidth || 720, vh = vid.videoHeight || 1280;
     const seek = t => new Promise(res => { vid.onseeked = res; vid.currentTime = t; setTimeout(res, 4000); });
     // 1) quick scan: a small map of "bright, colourless" pixels (white caption text) every ~0.7 s
@@ -1376,7 +1765,7 @@ async function videoFrames(blob){
       await seek(t);
       sx.drawImage(vid, 0, 0, sw, sh);
       const d = sx.getImageData(0, 0, sw, sh).data, mask = new Uint8Array(sw * sh);
-      for (let k = 0; k < mask.length; k++) { const r = d[k*4], g = d[k*4+1], b = d[k*4+2]; mask[k] = (Math.min(r, g, b) > 185 && Math.max(r, g, b) - Math.min(r, g, b) < 45) ? 1 : 0; }
+      for (let k = 0; k < mask.length; k++) { const r = d[k*4], g = d[k*4+1], b = d[k*4+2], mn = Math.min(r, g, b), mx = Math.max(r, g, b); mask[k] = ((mn > 175 && mx - mn < 60) || (mx > 180 && mx - mn > 80)) ? 1 : 0; }
       let diff = 0; if (prev) for (let k = 0; k < mask.length; k++) diff += mask[k] !== prev[k];
       if (!prev || diff / mask.length > 0.004 || t - lastT > 3) { times.push(t); lastT = t; }
       prev = mask;
@@ -1392,55 +1781,100 @@ async function videoFrames(blob){
     return frames;
   } finally { URL.revokeObjectURL(url); }
 }
-// Two clean versions of a picture for the reader: caption text isolated (bright, colourless pixels → black on
-// white), and a high-contrast grey version for dark text on light boxes.
+// Two clean versions of a picture for the reader: caption text isolated (bright pixels → black on white),
+// and a high-contrast grey version for dark text on light boxes. The isolation keeps BOTH white captions
+// and bright coloured ones (the yellow text reels love): colourless-bright OR saturated-bright. A white
+// quiet-zone border is added, which Tesseract needs around text near the frame edge.
 async function ocrVariants(src){
-  const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+  const load = cors => new Promise((res, rej) => { const im = new Image(); if (cors) im.crossOrigin = "anonymous"; im.onload = () => res(im); im.onerror = rej; im.src = src; });
+  // Remote photo-post pictures: ask for CORS first so the canvas stays readable; fall back to a plain
+  // load (the canvas may then be tainted and getImageData throws — the caller handles that).
+  const img = /^https?:/.test(src) ? await load(true).catch(() => load(false)) : await load(false);
   const scale = Math.min(2, Math.max(1, 1080 / (img.naturalWidth || 1080)));
   const W = Math.round(img.naturalWidth * scale), H = Math.round(img.naturalHeight * scale);
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d", { willReadFrequently: true });
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
   x.drawImage(img, 0, 0, W, H);
   const id = x.getImageData(0, 0, W, H), d = id.data;
   const grey = new Uint8ClampedArray(d.length), iso = new Uint8ClampedArray(d.length);
-  let lo = 255, hi = 0, bright = 0;
-  for (let k = 0; k < d.length; k += 4) { const y = 0.299*d[k] + 0.587*d[k+1] + 0.114*d[k+2]; if (y < lo) lo = y; if (y > hi) hi = y; }
+  // Contrast stretch by percentiles, not min/max: one white caption pixel must not flatten the rest.
+  const hist = new Uint32Array(256);
+  for (let k = 0; k < d.length; k += 4) hist[Math.round(0.299*d[k] + 0.587*d[k+1] + 0.114*d[k+2])]++;
+  const total = W * H; let lo = 0, hi = 255, acc = 0;
+  for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= total * 0.02) { lo = v; break; } }
+  acc = 0;
+  for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= total * 0.02) { hi = v; break; } }
   const span = Math.max(1, hi - lo);
   for (let k = 0; k < d.length; k += 4) {
     const r = d[k], g = d[k+1], b = d[k+2], y = 0.299*r + 0.587*g + 0.114*b;
     const v = Math.max(0, Math.min(255, (y - lo) * 255 / span));
     grey[k] = grey[k+1] = grey[k+2] = v; grey[k+3] = 255;
-    const text = Math.min(r, g, b) > 195 && Math.max(r, g, b) - Math.min(r, g, b) < 45;
-    iso[k] = iso[k+1] = iso[k+2] = text ? 0 : 255; iso[k+3] = 255; if (text) bright++;
+    const mn = Math.min(r, g, b), mx = Math.max(r, g, b);
+    const text = (mn > 175 && mx - mn < 60) || (mx > 180 && mx - mn > 80);
+    iso[k] = iso[k+1] = iso[k+2] = text ? 0 : 255; iso[k+3] = 255;
   }
+  const pad = 24, pc = document.createElement("canvas"); pc.width = W + pad * 2; pc.height = H + pad * 2;
+  const px2 = pc.getContext("2d");
   const out = [];
-  for (const px of [iso, grey]) { x.putImageData(new ImageData(px, W, H), 0, 0); out.push(c.toDataURL("image/png")); }
+  for (const px of [iso, grey]) {
+    x.putImageData(new ImageData(px, W, H), 0, 0);
+    px2.fillStyle = "#fff"; px2.fillRect(0, 0, pc.width, pc.height); px2.drawImage(c, pad, pad);
+    out.push(pc.toDataURL("image/png"));
+  }
   return out;
 }
 // Lines the reader is fairly sure about; low-confidence words (texture read as letters) are dropped.
 function goodLines(data){
   const lines = (data.lines && data.lines.length) ? data.lines : String(data.text || "").split("\n").map(t => ({ text: t, confidence: 70, words: null }));
-  return lines.map(l => (l.words ? l.words.filter(w => w.confidence >= 45).map(w => w.text).join(" ") : l.text).trim())
-    .filter((t, i) => t && (lines[i].confidence ?? 70) >= 40);
+  // Stylised caption fonts score low even when read correctly, and the place-verification step
+  // filters noise later — so keep the bar low here rather than dropping real names.
+  return lines.map(l => (l.words ? l.words.filter(w => w.confidence >= 35).map(w => w.text).join(" ") : l.text).trim())
+    .filter((t, i) => t && (lines[i].confidence ?? 70) >= 30);
 }
-async function ocrImages(images, onProgress){
+async function ocrImages(images, onProgress, signal){
   const w = await ocrWorker();
-  const mode = async m => { try { await w.setParameters({ tessedit_pageseg_mode: m }); } catch {} };
+  const mode = async m => { try { await w.setParameters({ tessedit_pageseg_mode: m, preserve_interword_spaces: "1" }); } catch {} };
   const lines = new Set();
   const add = arr => {
     arr.forEach(l => lines.add(l));
     // a name split over two caption lines ("bamboo house" / "in Sidemen") is tried joined as well
     for (let i = 0; i + 1 < arr.length; i++) if (arr[i].split(" ").length <= 3 && arr[i+1].split(" ").length <= 3) lines.add(arr[i] + " " + arr[i+1]);
   };
+  const letters = arr => arr.join("").replace(/[^\p{L}]/gu, "").length;
+  const deadline = Date.now() + 240000;   // a long video must not spin forever on a phone
   for (let i = 0; i < images.length; i++) {
+    throwIfAborted(signal);
+    if (Date.now() > deadline) break;
     onProgress?.(i, images.length);
-    let variants; try { variants = await ocrVariants(images[i]); } catch { variants = [images[i]]; }
-    // tested on reel-style captions: the isolated version read in automatic layout finds white text, outlined
-    // text and white stickers; the grey version, read as one block, is the fallback when it finds almost nothing
+    let variants;
+    try { variants = await ocrVariants(images[i]); }
+    catch {
+      // Tainted canvas (remote picture without CORS): fetch the bytes and retry from a data URL.
+      variants = [images[i]];
+      try {
+        const blob = await (await fetch(images[i])).blob();
+        const dataUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); });
+        variants = await ocrVariants(dataUrl);
+      } catch {}
+    }
+    // The isolated version (automatic layout) finds white/coloured captions and stickers. The grey
+    // version (one block) catches dark-on-light text — try it whenever the first pass found little,
+    // not only when it found nothing: a frame can hold both a white title and a dark name plate.
+    throwIfAborted(signal);
     await mode("3");
-    const first = goodLines((await w.recognize(variants[0])).data);
+    const first = goodLines((await ocrRecognize(w, variants[0])).data);
     add(first);
-    if (variants[1] && first.join("").replace(/[^\p{L}]/gu, "").length < 6) { await mode("6"); add(goodLines((await w.recognize(variants[1])).data)); }
+    let found = letters(first);
+    if (variants[1] && (found < 40 || first.length < 2)) {
+      throwIfAborted(signal);
+      await mode("6");
+      const second = goodLines((await ocrRecognize(w, variants[1])).data);
+      add(second); found += letters(second);
+    }
+    // Last resort for text both clean-ups destroy (gradients, busy stickers): the original frame,
+    // sparse-text layout.
+    if (found < 6 && variants[1]) { throwIfAborted(signal); await mode("11"); add(goodLines((await ocrRecognize(w, images[i])).data)); }
   }
   return [...lines];
 }
@@ -1514,21 +1948,21 @@ async function verifyCandidates(names, city, existing){
   await Promise.all([worker(), worker()]);
   return found;
 }
-async function readAndVerify(images, city, existing, say, extraText){
+async function readAndVerify(images, city, existing, say, extraText, signal){
   say("טוען את קורא הטקסט (בפעם הראשונה זה לוקח קצת יותר)…");
-  const lines = await ocrImages(images, (i, n) => say(`קורא את הטקסט שעל המסך… ${i + 1}/${n}`));
+  const lines = await ocrImages(images, (i, n) => say(`קורא את הטקסט שעל המסך… ${i + 1}/${n}`), signal);
   city ||= cityFromText(lines.join(" ") + " " + (extraText || ""));
   return { lines, city, found: city ? (say("בודק אילו מהשמות הם מקומות אמיתיים בעיר…"), await verifyCandidates(ocrCandidates(lines), city, existing)) : null };
 }
 // Reads the text that appears in the post itself: frames of the video, or every picture of a photo post.
 // Runs by itself after a scan (when Gemini is not available), once per video.
-async function ocrVideo(v, { silent = false } = {}){
+async function ocrVideo(v, { silent = false, signal } = {}){
   if (ocrNow || v.ocrDone || !["tiktok", "instagram"].includes(v.source?.platform)) return 0;
   ocrNow = true;
   const note = $("#geoNote"), say = t => { note.hidden = false; note.textContent = t; };
   try {
     say("מוריד את הסרטון כדי לקרוא את הטקסט שעל המסך…");
-    const r = await fetch(API, { method:"POST", headers:{ "Content-Type":"application/json", Authorization:`Bearer ${ANON}`, apikey: ANON }, body: JSON.stringify({ media: v.source.url, pin: store.get("ftm_pin", "") }), signal: AbortSignal.timeout(120000) });
+    const r = await fetch(API, { method:"POST", headers:{ "Content-Type":"application/json", Authorization:`Bearer ${ANON}`, apikey: ANON }, body: JSON.stringify({ media: v.source.url, pin: store.get("ftm_pin", "") }), signal: anySignal(signal, 120000) });
     let images, partial = false;
     if ((r.headers.get("content-type") || "").includes("video")) { const blob = await r.blob(); say("מצלם תמונות מתוך הסרטון…"); images = await videoFrames(blob); }
     else {
@@ -1536,9 +1970,16 @@ async function ocrVideo(v, { silent = false } = {}){
       if (j.type !== "photos" || !j.images?.length) { v.ocrFailed = true; return 0; }
       images = j.images; partial = !!j.partial;
     }
-    const { lines, city, found } = await readAndVerify(images, v.city, v.places, say, [v.title, v.source?.caption].join(" "));
+    const { lines, city, found } = await readAndVerify(images, v.city, v.places, say, [v.title, v.source?.caption].join(" "), signal);
     v.screenText = lines.join("\n").slice(0, 3000);
-    v.ocrDone = true; v.ocrPartial = partial; delete v.ocrFailed;
+    v.ocrPartial = partial;
+    // Read literally nothing: do not mark done forever — leave the retry button and say so plainly.
+    if (!lines.length) {
+      v.ocrFailed = true; v.ocrEmpty = true;
+      if (!silent) { saveFeed(); render(); setStatus("לא הצלחתי לקרוא טקסט מהתמונות של הסרטון. אפשר לנסות שוב בכפתור, או שהטקסט קטן/מטושטש מדי.", true); }
+      return 0;
+    }
+    v.ocrDone = true; delete v.ocrFailed; delete v.ocrEmpty;
     if (!city) { if (!silent) setStatus("קראתי את הטקסט שעל המסך, אבל לא הצלחתי להבין באיזו עיר מדובר."); return 0; }
     v.city ||= city;
     found.forEach(p => v.places.push({ ...p, id: "s" + (v.places.length + 1) }));
@@ -1549,7 +1990,15 @@ async function ocrVideo(v, { silent = false } = {}){
         + (partial ? " מאינסטגרם אפשר לקרוא כרגע רק את התמונה הראשונה של הפוסט." : ""));
     }
     return found.length;
-  } catch (e) { console.error(e); v.ocrFailed = true; if (!silent) setStatus("קריאת הטקסט מהמסך נכשלה. אפשר לנסות שוב בכפתור.", true); return 0; }
+  } catch (e) {
+    if (signal?.aborted) throw e;   // user cancelled: not a failure, scan() reports it
+    console.error(e); v.ocrFailed = true;
+    if (!silent) setStatus(e?.message === "tesseract" || e?.message === "ocr-worker-timeout"
+      ? "קורא הטקסט לא נטען מהאינטרנט. בדוק חיבור ונסה שוב בכפתור."
+      : e?.message === "ocr-timeout" ? "קריאת הטקסט לקחה יותר מדי זמן ועצרתי אותה. אפשר לנסות שוב בכפתור."
+      : "קריאת הטקסט מהמסך נכשלה. אפשר לנסות שוב בכפתור.", true);
+    return 0;
+  }
   finally { ocrNow = false; note.hidden = true; }
 }
 
@@ -1656,8 +2105,8 @@ const FLAGS = { "יפן":"🇯🇵", "צ׳כיה":"🇨🇿", "פורטוגל":"
 const flagOf = name => FLAGS[String(name || "").trim()] || "📍";
 // Up to three little tiles for a folder: real photos first, otherwise the category icons.
 function folderTiles(f){
-  const withImg = f.places.filter(p => p.img).slice(0, 3);
-  const tiles = withImg.map(p => `<span class="tile"><img src="${esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span>`);
+  const withImg = f.places.map((p, i) => [p, i]).filter(([p]) => p.img).slice(0, 3);
+  const tiles = withImg.map(([p, i]) => `<span class="tile"><img src="${safeUrl(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-imgctx="tile" data-folderid="${esc(f.id)}" data-imgi="${i}" data-imgcity="${esc(p.city || "")}" onload="imgOk(this)" onerror="imgFail(this)"></span>`);
   for (const p of f.places) { if (tiles.length >= 3) break; if (!p.img) tiles.push(`<span class="tile cat-${catOf(p)}">${catIcon(catOf(p))}</span>`); }
   return `<span class="tiles">${tiles.join("") || `<span class="tile">${flagOf(f.name)}</span>`}</span>`;
 }
@@ -1666,17 +2115,18 @@ function folderTiles(f){
 function placeHTML(p, i, city, inFolder){
   const f = inFolder ? null : folderOf(withCity(p));
   const c = catOf(p);
-  const credit = p.img ? `<a class="credit" href="${esc(p.imgSrc)}" target="_blank" rel="noopener" data-stop>${p.imgFrom === "commons" ? `${p.imgNear ? "צילום מהסביבה" : "תמונה"} · ויקישיתוף${p.imgBy ? " · " + esc(p.imgBy) : ""}` : p.imgBy ? "תמונה: גוגל · " + esc(p.imgBy) : "תמונה: ויקיפדיה"}</a>` : "";
-  const line = [`<span class="cat-inline cat-${c}">${catIcon(c)}${CATS[c].label}</span>`, inFolder && p.city ? esc(HE_CITY[p.city] || p.city) : "", areaOf(p) ? esc(areaOf(p)) : (p.neighborhood ? esc(p.neighborhood) : ""), p.price ? esc(p.price) : ""].filter(Boolean).join(" · ");
+  const creditTxt = p.imgFrom === "commons" ? `${p.imgNear ? "צילום מהסביבה" : "תמונה"} · ויקישיתוף${p.imgBy ? " · " + esc(p.imgBy) : ""}` : p.imgBy ? "תמונה: גוגל · " + esc(p.imgBy) : "תמונה: ויקיפדיה";
+  const credit = p.img ? (safeUrl(p.imgSrc) ? `<a class="credit" href="${safeUrl(p.imgSrc)}" target="_blank" rel="noopener" data-stop>${creditTxt}</a>` : `<span class="credit">${creditTxt}</span>`) : "";
+  const line = [nearBadge(p), `<span class="cat-inline cat-${c}">${catIcon(c)}${CATS[c].label}</span>`, inFolder && p.city ? esc(HE_CITY[p.city] || p.city) : "", areaOf(p) ? esc(areaOf(p)) : (p.neighborhood ? esc(p.neighborhood) : ""), p.price ? esc(p.price) : ""].filter(Boolean).join(" · ");
   const open = state.open === p;
   const mapBtn = `<button class="mapbtn" type="button" data-showmap="${i}" data-stop aria-label="הצגת ${esc(p.name)} במפה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/></svg></button>`;
   // Open with a photo: one big photo, with the number and the map button in its bottom-left corner.
   const wide = open && p.img;
-  return `<li class="place ${state.sel===i?"sel":""} ${open?"open":""} ${wide?"wide":""}" data-i="${i}" aria-expanded="${open}">
-    ${wide ? "" : `<div class="thumb cat-${c}">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : catIcon(c, "big")}<span class="num">${i+1}</span>
+  return `<li class="place ${state.sel===i?"sel":""} ${open?"open":""} ${wide?"wide":""}" data-i="${i}" tabindex="0" aria-expanded="${open}" aria-label="${esc(p.name)}">
+    ${wide ? "" : `<div class="thumb cat-${c}">${p.img ? `<img src="${safeUrl(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-imgctx="${inFolder ? "folder" : "feed"}" data-imgi="${i}" data-imgcity="${esc(city || p.city || "")}" onload="imgOk(this)" onerror="imgFail(this)">` : catIcon(c, "big")}<span class="num">${i+1}</span>
       ${mapBtn}</div>`}
     <div class="body">
-      ${wide ? `<div class="bigwrap"><img class="bigimg" src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.bigwrap').classList.add('noimg')"><span class="corner"><span class="num">${i+1}</span>${mapBtn}</span></div>` : ""}
+      ${wide ? `<div class="bigwrap"><img class="bigimg" src="${safeUrl(p.img)}" alt="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer" data-imgctx="${inFolder ? "folder" : "feed"}" data-imgi="${i}" data-imgcity="${esc(city || p.city || "")}" onload="imgOk(this)" onerror="imgFail(this)"><span class="corner"><span class="num">${i+1}</span>${mapBtn}</span></div>` : ""}
       <h3>${esc(p.name)}</h3>${p.local && p.local!==p.name?`<div class="local">${esc(p.local)}</div>`:""}
       <div class="line">${line}</div>
       ${p.rating?`<div class="score">★ ${(+p.rating).toFixed(1)} <small>(${p.ratingCount||0} ביקורות בגוגל)</small></div>`:""}
@@ -1687,14 +2137,80 @@ function placeHTML(p, i, city, inFolder){
     </div></li>`;
 }
 
+
+/* ---- "near & open now": distance from the phone (with permission) + opening hours only when known ---- */
+function openState(p, now = new Date()){
+  if (typeof p.openNow === "boolean") return p.openNow;
+  const raw = p.openingHours ?? p.hours;
+  if (raw == null) return null;
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const inRange = (a, b) => b > a ? (mins >= a && mins < b) : (mins >= a || mins < b);
+  const parseRange = t => {
+    const m = String(t).match(/(\d{1,2})[:.](\d{2})\s*(AM|PM)?\s*[–—-]\s*(\d{1,2})[:.](\d{2})\s*(AM|PM)?/i);
+    if (!m) return null;
+    const toMin = (h, min, ap) => { h = +h; if (ap) { h %= 12; if (/pm/i.test(ap)) h += 12; } return h * 60 + +min; };
+    return inRange(toMin(m[1], m[2], m[3]), toMin(m[4], m[5], m[6]));
+  };
+  if (Array.isArray(raw)) {           // Google weekday_text, Monday first
+    const line = raw[(now.getDay() + 6) % 7];
+    if (!line) return null;
+    if (/closed|סגור/i.test(line)) return false;
+    if (/24\s*(hours|שעות)/i.test(line)) return true;
+    return parseRange(line);
+  }
+  if (typeof raw === "string") {
+    if (/24\s*(hours|שעות)/i.test(raw)) return true;
+    return parseRange(raw);
+  }
+  return null;
+}
+const fmtDist = d => d < 1 ? `${Math.max(50, Math.round(d * 1000 / 50) * 50)} מ׳` : d < 10 ? `${d.toFixed(1)} ק״מ` : `${Math.round(d)} ק״מ`;
+function nearBadge(p){
+  if (!state.nearby) return "";
+  const parts = [];
+  if (state.myPos && p.lat && p.lng) parts.push(`<span class="nearbadge">📍 ${fmtDist(km(state.myPos, p))}</span>`);
+  const o = openState(p);
+  parts.push(o === true ? `<span class="openbadge on">פתוח עכשיו</span>`
+    : o === false ? `<span class="openbadge off">סגור עכשיו</span>`
+    : `<span class="openbadge unk">שעות פתיחה לא ידועות</span>`);
+  return parts.join("");
+}
+function nearbyBarHTML(){
+  const note = !state.nearby ? "מסדר לפי מרחק מהמיקום שלך ומסמן מה פתוח עכשיו"
+    : state.myPos ? "מסודר מהקרוב לרחוק. שעות פתיחה מוצגות רק כשידועות."
+    : state.nearbyDenied ? "בלי מיקום אי אפשר למדוד מרחק — מסודר לפי פתוח עכשיו קודם."
+    : "מחפש את המיקום שלך…";
+  return `<div class="nearbar"><button class="small nearbtn" type="button" data-nearby aria-pressed="${!!state.nearby}">מה קרוב ופתוח עכשיו</button><span class="sub">${note}</span></div>`;
+}
+function sortNearby(shown){
+  if (!state.nearby) return shown;
+  const score = ([p]) => {
+    const o = openState(p);
+    const d = state.myPos && p.lat && p.lng ? km(state.myPos, p) : null;
+    return [d == null ? 1 : 0, d ?? 0, o === true ? 0 : o === null ? 1 : 2];
+  };
+  return [...shown].sort((a, b) => { const x = score(a), y = score(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
+}
+function toggleNearby(){
+  state.nearby = !state.nearby;
+  if (state.nearby && !state.myPos && !state.nearbyDenied){
+    if (!navigator.geolocation) { state.nearbyDenied = true; }
+    else navigator.geolocation.getCurrentPosition(
+      pos => { state.myPos = { lat: pos.coords.latitude, lng: pos.coords.longitude }; if (state.nearby) render(); },
+      () => { state.nearbyDenied = true; if (state.nearby) render(); },
+      { timeout: 8000, maximumAge: 300000 });
+  }
+  render();
+}
+
 function renderFeedBar(){
   const el = $("#feedBar");
   el.hidden = !state.feed.length;
   if (!state.feed.length) { el.innerHTML = ""; return; }
-  el.innerHTML = `<div class="feedhead"><b>הסרטונים שלך</b><span class="sub">${state.feed.length} סרטונים</span></div>
+  el.innerHTML = `<div class="feedhead"><b>הסרטונים שלך</b><span class="sub">${state.feed.length} ${state.feed.length === 1 ? "סרטון" : "סרטונים"}</span></div>
     <ul class="vids">${state.feed.map(v => {
       const on = v === state.res && state.tab !== "folders";
-      return `<li class="vid ${on ? "on" : ""}"><button class="vbtn" data-video="${esc(v.key)}" aria-current="${on}"><span class="vframe">${v.source?.thumbnail ? `<img class="vthumb" src="${esc(v.source.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span><span class="vt">${esc(cleanTitle(v.title))}</span><span class="sub">${v.places.length} מקומות${v.city ? " · " + esc(HE_CITY[v.city] || v.city) : ""}</span></button><button class="vdel" data-delvideo="${esc(v.key)}" aria-label="מחק את הסרטון מהפיד">✕</button></li>`;
+      return `<li class="vid ${on ? "on" : ""}"><button class="vbtn" data-video="${esc(v.key)}" aria-current="${on}"><span class="vframe">${v.source?.thumbnail ? `<img class="vthumb" src="${safeUrl(v.source.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span><span class="vt">${esc(cleanTitle(v.title))}</span><span class="sub">${v.places.length} מקומות${v.city ? " · " + esc(HE_CITY[v.city] || v.city) : ""}</span></button><button class="vdel" data-delvideo="${esc(v.key)}" aria-label="מחק את הסרטון מהפיד">✕</button></li>`;
     }).join("")}</ul>`;
 }
 
@@ -1754,7 +2270,7 @@ function searchSheetHTML(){
 function chatSheetHTML(){
   const r = state.res, prompt = r ? chatPrompt(r.places, r.city, Math.max(1, defaultDays(r.places))) : chatPrompt([], "", 3).replace("ב" + "היעד", "ב___").replace("ל־3 ימים", "ל־___ ימים");
   return `<h3 id="toolT">מסלול מצ'ט</h3>
-    <p class="sub" style="margin:0">${r ? `הבקשה כוללת את המקומות מ"${esc(cleanTitle(r.title))}". ` : "השלימו בבקשה את היעד ומספר הימים. "}את התשובה מהצ'ט הדביקו כאן, ואשאל לאיזה טיול לצרף אותה.</p>
+    <p class="sub" style="margin:0">${r ? `הבקשה כוללת את המקומות מ"<span class="vt">${esc(cleanTitle(r.title))}</span>". ` : "השלימו בבקשה את היעד ומספר הימים. "}את התשובה מהצ'ט הדביקו כאן, ואשאל לאיזה טיול לצרף אותה.</p>
     <div class="row"><a class="btn small" target="_blank" rel="noopener" href="https://chatgpt.com/?q=${encodeURIComponent(prompt)}">פתיחה ב-ChatGPT</a><a class="btn small" target="_blank" rel="noopener" href="https://claude.ai/new?q=${encodeURIComponent(prompt)}">פתיחה ב-Claude</a><button class="small" type="button" data-chatcopy="${esc(encodeURIComponent(prompt))}">העתקת הבקשה</button></div>
     <textarea id="homeChatIn" class="chatin" rows="7" placeholder="הדביקו כאן את המסלול מהצ'ט. למשל:&#10;יום 1: העיר העתיקה&#10;09:00 - Colosseum&#10;13:00 - Roscioli - צהריים"></textarea>
     <div class="row"><button class="primary-link" type="button" id="homeChatGo">המשך</button><button class="small ghost" id="sheetClose" type="button">ביטול</button></div>`;
@@ -1991,16 +2507,16 @@ function renderShared(){
   if ($("#gmap").dataset.src !== src) { $("#gmap").src = src; $("#gmap").dataset.src = src; }
   $("#title").textContent = sh.name;
   $("#meta").innerHTML = `<span>${flagOf(sh.name)} ${sh.places.length} מקומות${days.length ? ` · ${days.length} ימים` : ""}</span>`;
-  $("#mapLabel").textContent = sel ? sel.name : sh.day != null ? `יום ${sh.day + 1}: ${days[sh.day]?.title || ""}` : (days.length ? "כל הימים, לפי סדר המסלול" : "כל המקומות");
+  $("#mapLabel").textContent = sel ? sel.name : sh.day != null ? `${dayLabel(sh.day + 1)}: ${days[sh.day]?.title || ""}` : (days.length ? "כל הימים, לפי סדר המסלול" : "כל המקומות");
   $("#showAll").hidden = !sel && sh.day == null;
   $("#openG").href = sel ? openOne({ ...sel, mapsUrl: sel.lat != null ? `https://www.google.com/maps/search/?api=1&query=${sel.lat},${sel.lng}` : "" }, "") : openRoute(mapSet.map(p => ({ ...p, query: where(p) })), "");
-  const stop = (p, n) => `<li><button class="sstop${sh.sel === p.id ? " on" : ""}" data-sstop="${p.id}"><span class="dot cat-${p.cat}">${catIcon(p.cat)}</span><span class="stop"><b>${n ? n + ". " : ""}${esc(p.name)}</b>${p.address ? `<span class="sub">${esc(p.address)}</span>` : ""}</span>${p.video ? `<a class="vlink" href="${esc(p.video)}" target="_blank" rel="noopener" aria-label="הסרטון המקורי">🎬</a>` : ""}</button></li>`;
+  const stop = (p, n) => `<li><button class="sstop${sh.sel === p.id ? " on" : ""}" data-sstop="${p.id}"><span class="dot cat-${p.cat}">${catIcon(p.cat)}</span><span class="stop"><b>${n ? n + ". " : ""}${esc(p.name)}</b>${p.address ? `<span class="sub">${esc(p.address)}</span>` : ""}</span>${p.video ? `<a class="vlink" href="${safeUrl(p.video)}" target="_blank" rel="noopener" aria-label="הסרטון המקורי">🎬</a>` : ""}</button></li>`;
   $("#homeSearch").innerHTML = `<div class="viewbar"><span class="sico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>
-      <span><b>צפייה בלבד</b><span class="sub">טיול ששותף איתך. אפשר לראות את המפה והמסלול, בלי לשנות.</span></span></div>
-    <div class="row"><button class="small primary-link" id="sharedSave" type="button">שמירת עותק לטיולים שלי</button><button class="small ghost" id="sharedClose" type="button">ל-FeedTrip שלי</button></div>`;
+      <span><b>טיול ששותף איתך</b><span class="sub">ככה החבר שיתף את הטיול: מפה, מקומות ומסלול לפי ימים. אפשר לשמור עותק אצלך.</span></span></div>
+    <div class="row"><button class="small primary-link" id="sharedSave" type="button">שמור עותק אצלי</button><button class="small ghost" id="sharedClose" type="button">ל-FeedTrip שלי</button></div>`;
   $("#panel").innerHTML = `
     ${located < sh.places.length ? `<p class="sub tiny">ל־${sh.places.length - located} מקומות אין מיקום מדויק, והמפה מחפשת אותם לפי השם.</p>` : ""}
-    ${days.map((d, i) => `<div class="day"><div class="dayhead"><span class="daynum"><small>יום</small>${i + 1}</span><span class="daytitle"><b>${esc(d.title || "יום " + (i + 1))}</b><span class="sub">${d.stops.length} עצירות</span></span>
+    ${days.map((d, i) => `<div class="day"><div class="dayhead"><span class="daynum"><small>יום</small>${i + 1}</span><span class="daytitle"><b>${esc(d.title || dayLabel(i + 1))}</b><span class="sub">${d.stops.length} עצירות</span></span>
       <button class="small" data-sday="${i}" aria-pressed="${sh.day === i}">במפה</button><a class="btn small primary-link" target="_blank" rel="noopener" href="${openRoute(d.stops.map(p => ({ ...p, query: where(p) })), "")}">ניווט</a></div>
       <ol class="stops">${d.stops.map((p, k) => stop(p, k + 1)).join("")}</ol></div>`).join("")}
     ${rest.length ? `<div class="day rest"><h3>${days.length ? "עוד מקומות בטיול" : "המקומות בטיול"}</h3><ol class="stops">${rest.map(p => stop(p, 0)).join("")}</ol></div>` : ""}`;
@@ -2017,13 +2533,160 @@ function exportSheetHTML(ctx){
     <pre class="jsonpeek" dir="ltr">${esc(JSON.stringify({ ...obj, places: obj.places.slice(0, 2) }, null, 2).replace(/\n\s*\]\n\}$/, obj.places.length > 2 ? `,\n    … עוד ${obj.places.length - 2}\n  ]\n}` : "\n  ]\n}"))}</pre>
     <div class="row"><button class="primary-link" type="button" id="exportDownload">הורדת קובץ JSON</button><button class="small" type="button" id="exportCopy">העתקה</button><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
+/* Local QR encoder (byte mode, ECC level M, versions 1-25, fixed mask 0).
+   Written for FeedTrip so the share link never goes to an outside QR service. */
+const QR_ECC_M = [10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28];
+const QR_BLK_M = [1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21];
+const QR_ALIGN = [[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110]];
+function qrRawModules(ver){
+  let r = (16 * ver + 128) * ver + 64;
+  if (ver >= 2){
+    const numAlign = Math.floor(ver / 7) + 2;
+    r -= (25 * numAlign - 10) * numAlign - 55;
+    if (ver >= 7) r -= 36;
+  }
+  return r;
+}
+const qrDataCw = ver => Math.floor(qrRawModules(ver) / 8) - QR_ECC_M[ver-1] * QR_BLK_M[ver-1];
+function qrGfMul(x, y){
+  let z = 0;
+  for (let i = 7; i >= 0; i--){
+    z = (z << 1) ^ ((z >>> 7) * 0x11D);
+    if (((y >>> i) & 1) !== 0) z ^= x;
+  }
+  return z;
+}
+function qrRsDivisor(deg){
+  const res = new Array(deg).fill(0); res[deg - 1] = 1;
+  let root = 1;
+  for (let i = 0; i < deg; i++){
+    for (let j = 0; j < res.length; j++){
+      res[j] = qrGfMul(res[j], root);
+      if (j + 1 < res.length) res[j] ^= res[j + 1];
+    }
+    root = qrGfMul(root, 0x02);
+  }
+  return res;
+}
+function qrRsRemainder(data, div){
+  const res = new Array(div.length).fill(0);
+  for (const b of data){
+    const factor = b ^ res.shift(); res.push(0);
+    div.forEach((coef, i) => res[i] ^= qrGfMul(coef, factor));
+  }
+  return res;
+}
+/* Returns a square boolean matrix (true = dark), or null if the text is too long. */
+function qrMatrix(text){
+  const bytes = [...new TextEncoder().encode(text)];
+  let ver = 0, dataCw = 0;
+  for (let v = 1; v <= 25; v++){
+    const capBits = qrDataCw(v) * 8, lenBits = v <= 9 ? 8 : 16;
+    if (4 + lenBits + bytes.length * 8 <= capBits){ ver = v; dataCw = qrDataCw(v); break; }
+  }
+  if (!ver) return null;
+  const bits = [];
+  const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+  push(0x4, 4); push(bytes.length, ver <= 9 ? 8 : 16);
+  bytes.forEach(b => push(b, 8));
+  push(0, Math.min(4, dataCw * 8 - bits.length));
+  while (bits.length % 8) bits.push(0);
+  for (let pad = 0xEC; bits.length < dataCw * 8; pad ^= 0xEC ^ 0x11) push(pad, 8);
+  const data = [];
+  for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((a, b) => a * 2 + b, 0));
+  // split into blocks, add ECC, interleave
+  const eccLen = QR_ECC_M[ver-1], numBlk = QR_BLK_M[ver-1];
+  const shortLen = Math.floor(dataCw / numBlk), longBlk = dataCw % numBlk;
+  const div = qrRsDivisor(eccLen), blocks = [];
+  for (let i = 0, k = 0; i < numBlk; i++){
+    const len = shortLen + (i >= numBlk - longBlk ? 1 : 0);
+    const blk = data.slice(k, k + len); k += len;
+    blocks.push({ data: blk, ecc: qrRsRemainder(blk, div) });
+  }
+  const all = [];
+  for (let i = 0; i <= shortLen; i++) blocks.forEach(b => { if (i < b.data.length) all.push(b.data[i]); });
+  for (let i = 0; i < eccLen; i++) blocks.forEach(b => all.push(b.ecc[i]));
+  // draw function patterns
+  const size = ver * 4 + 17;
+  const mod = Array.from({ length: size }, () => new Array(size).fill(null));
+  const set = (x, y, v) => { if (0 <= x && x < size && 0 <= y && y < size) mod[y][x] = v; };
+  for (let i = 0; i < size; i++){ set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const finder = (x, y) => {
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++){
+      const d = Math.max(Math.abs(dx), Math.abs(dy));
+      set(x + dx, y + dy, d !== 2 && d !== 4);
+    }
+  };
+  finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+  const align = QR_ALIGN[ver - 1];
+  for (const a of align) for (const b of align){
+    if ((a === align[0] && b === align[0]) || (a === align[0] && b === align[align.length-1]) || (a === align[align.length-1] && b === align[0])) continue;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++)
+      set(b + dx, a + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+  }
+  // reserve format bits (drawn for real below) and version info
+  const drawFormat = mask => {
+    const data5 = mask; // ECC M format bits = 00
+    let rem = data5;
+    for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+    const b = ((data5 << 10) | rem) ^ 0x5412;
+    const bit = i => ((b >>> i) & 1) !== 0;
+    for (let i = 0; i <= 5; i++) set(8, i, bit(i));
+    set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+    for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+    for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i));
+    for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i));
+    set(8, size - 8, true);
+  };
+  drawFormat(0);
+  if (ver >= 7){
+    let rem = ver;
+    for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+    const b = (ver << 12) | rem;
+    for (let i = 0; i < 18; i++){
+      const v = ((b >>> i) & 1) !== 0;
+      set(size - 11 + i % 3, Math.floor(i / 3), v);
+      set(Math.floor(i / 3), size - 11 + i % 3, v);
+    }
+  }
+  // place data bits in zigzag, mask 0: flip where (row + col) is even
+  let i = 0;
+  const totalBits = all.length * 8;
+  for (let right = size - 1; right >= 1; right -= 2){
+    if (right === 6) right = 5;
+    for (let vert = 0; vert < size; vert++){
+      for (let j = 0; j < 2; j++){
+        const x = right - j;
+        const upward = ((right + 1) & 2) === 0;
+        const y = upward ? size - 1 - vert : vert;
+        if (mod[y][x] === null){
+          let v = i < totalBits ? ((all[i >>> 3] >>> (7 - (i & 7))) & 1) !== 0 : false;
+          if ((x + y) % 2 === 0) v = !v;
+          mod[y][x] = v; i++;
+        }
+      }
+    }
+  }
+  return mod;
+}
+function qrSVG(text, label){
+  const m = qrMatrix(text);
+  if (!m) return "";
+  const n = m.length, quiet = 2, dim = n + quiet * 2;
+  let d = "";
+  m.forEach((row, y) => row.forEach((v, x) => { if (v) d += `M${x + quiet} ${y + quiet}h1v1h-1z`; }));
+  return `<svg class="qrsvg" viewBox="0 0 ${dim} ${dim}" role="img" aria-label="${label || "QR"}"><rect width="${dim}" height="${dim}" fill="#fff"/><path d="${d}" fill="#142A46"/></svg>`;
+}
+
 function shareSheetHTML(){
   const s = state.shareLink;
-  if (!s) return `<h3 id="toolT">קישור לצפייה</h3><p class="sub">מכין את הקישור…</p>`;
-  return `<h3 id="toolT">קישור לצפייה: "${esc(s.name)}"</h3>
-    <p class="sub" style="margin:0">מי שיפתח את הקישור יראה את המפה והמסלול, בלי אפשרות לשנות. הטיול שמור בתוך הקישור עצמו, ולכן שינויים שתעשו אחר כך לא יופיעו בו. כדי לעדכן, שלחו קישור חדש.</p>
+  if (!s) return `<h3 id="toolT">שתף טיול לחבר</h3><p class="sub">מכין את הקישור…</p>`;
+  return `<h3 id="toolT">שתף טיול לחבר</h3>
+    <p class="sub" style="margin:0">החבר פותח ב-FeedTrip ורואה בדיוק את אותו טיול — מפה, מקומות וסדר ימים. בלי חשבון ובלי צילומי מסך. הטיול שמור בתוך הקישור עצמו, ולכן שינויים אחר כך לא יופיעו בו; כדי לעדכן שלחו קישור חדש.</p>
+    <div class="sharepreview"><span class="sub">ככה החבר רואה את זה</span><br><b>${esc(s.name)}</b><br><span class="sub">טיול ששותף איתך · מפה ומסלול לפי ימים · אפשר לשמור עותק</span></div>
+    ${qrSVG(s.url, "קוד QR לקישור הטיול") ? `<div class="qrwrap">${qrSVG(s.url, "קוד QR לקישור הטיול")}<span class="sub">החבר סורק במצלמה ופותח את הטיול</span></div>` : `<p class="sub tiny">הטיול גדול מכדי להיכנס לקוד QR אחד — שולחים את הקישור עצמו.</p>`}
     <input class="linkout" id="shareOut" dir="ltr" readonly value="${esc(s.url)}" aria-label="הקישור">
-    <div class="row"><button class="primary-link" type="button" id="shareCopy">העתקת הקישור</button><a class="btn small wa" target="_blank" rel="noopener" href="${waLink(`הטיול שלי ב-FeedTrip: ${s.name}\n${s.url}`)}">וואטסאפ</a>${navigator.share ? `<button class="small" type="button" id="shareNative">שיתוף…</button>` : ""}<button class="small ghost" id="sheetClose" type="button">סגירה</button></div>
+    <div class="row"><button class="primary-link" type="button" id="shareCopy">העתקת הקישור</button><a class="btn small wa" target="_blank" rel="noopener" href="${waLink(`הטיול שלי ב-FeedTrip: ${s.name}\n${s.url}`)}">וואטסאפ</a>${navigator.share ? `<button class="small" type="button" id="shareNative">שיתוף…</button>` : ""}<a class="btn small" target="_blank" rel="noopener" href="${esc(s.url)}">פתח כתצוגת החבר</a><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>
     ${s.url.length > 6000 ? `<p class="sub tiny">הקישור ארוך (${s.url.length.toLocaleString()} תווים) כי יש בטיול הרבה מקומות. וואטסאפ ומייל מעבירים אותו כמו שהוא.</p>` : ""}`;
 }
 function importSheetHTML(){
@@ -2053,9 +2716,11 @@ const FORMAT_HELP = `FeedTrip trip JSON (version 1). One object:
 }
 Each (day, order) pair must be unique. JSON only: no comments in the real file.`;
 function tripToolsHTML(ctx){
-  return `<div class="triptools" role="group" aria-label="ייצוא ושיתוף"><button class="small" type="button" data-tripexport="${ctx}">⬇︎ ייצוא JSON</button><button class="small" type="button" data-tripshare="${ctx}">🔗 קישור לצפייה</button></div>`;
+  return `<div class="triptools" role="group" aria-label="שיתוף וייצוא"><button class="sharemain" type="button" data-tripshare="${ctx}">שתף טיול לחבר</button><button class="small" type="button" data-tripexport="${ctx}">⬇︎ ייצוא JSON</button></div>`;
 }
 function renderHomeChat(){ const el = $("#homeChat"); if (el) el.innerHTML = ""; }
+let renderTimer = null;
+function scheduleRender(){ clearTimeout(renderTimer); renderTimer = setTimeout(render, 150); }
 function render(){
   if (state.shared) return renderShared();
   document.body.classList.remove("viewonly");
@@ -2098,13 +2763,14 @@ function render(){
   $("#title").textContent = folder ? folder.name : cleanTitle(r.title);
   $("#meta").innerHTML = folder
     ? `<button class="small" id="backFolders" type="button">› כל התיקיות</button><span>${flagOf(folder.name)} ${places.length} מקומות${(() => { const n = new Set(places.map(p => p.video).filter(Boolean)).size; return n > 1 ? ` מ־${n} סרטונים` : ""; })()}</span><button class="small ghost" id="delFolderAsk" type="button">מחק תיקייה</button>`
-    : `${r.city ? `<span class="chip place-chip">${flagOf(CITY_COUNTRY[r.city] || COUNTRY_HE[r.country] || r.city)} ${esc(HE_CITY[r.city] || r.city)}</span>` : ""}${r.source?.author ? `<span class="author">${esc(cleanTitle(r.source.author).slice(0, 40))}</span>` : ""}${r.source?.url ? `<a class="chip src-chip" href="${esc(r.source.url)}" target="_blank" rel="noopener">${r.source.platform === "instagram" ? "לפוסט" : "לסרטון"} ↗</a>` : ""}${r.ocrFailed && !r.ocrDone ? `<button class="small" data-ocr type="button">📷 נסה שוב לקרוא את הטקסט שעל המסך</button>` : ""}${r.summary?`<p class="vsum">${pinny("wink", "vsum-pal")}<span><b>מה נאמר בסרטון</b>${esc(r.summary)}</span></p>`:""}`;
+    : `${r.city ? `<span class="chip place-chip">${flagOf(CITY_COUNTRY[r.city] || COUNTRY_HE[r.country] || r.city)} ${esc(HE_CITY[r.city] || r.city)}</span>` : ""}${r.source?.author ? `<span class="author">${esc(cleanTitle(r.source.author).slice(0, 40))}</span>` : ""}${r.source?.url ? `<a class="chip src-chip" href="${safeUrl(r.source.url)}" target="_blank" rel="noopener">${r.source.platform === "instagram" ? "לפוסט" : "לסרטון"} ↗</a>` : ""}${r.ocrFailed && !r.ocrDone ? `<button class="small" data-ocr type="button">📷 נסה שוב לקרוא את הטקסט שעל המסך</button>` : ""}${r.summary?`<p class="vsum">${pinny("wink", "vsum-pal")}<span><b>מה נאמר בסרטון</b>${esc(r.summary)}</span></p>`:""}`;
 
   const sel = state.sel != null ? places[state.sel] : null;
   const mapPlaces = state.catFilter ? shown.map(([p]) => p) : places;
   const src = sel ? embedOne(sel, sel.city || city) : embedAll(mapPlaces, city, mode);
   if ($("#gmap").dataset.src !== src) { $("#gmap").src = src; $("#gmap").dataset.src = src; }
-  $("#mapLabel").textContent = sel ? `${state.sel+1}. ${sel.name}` : (mode === "simple" ? "סמל המפה שעל תמונת המקום מראה אותו כאן" : (places.length > 1 ? "כל המקומות, לפי סדר המסלול" : ""));
+  $("#mapLabel").textContent = sel ? `${state.sel+1}. ${sel.name}` : (mode === "simple" ? "סמל המפה שעל תמונת המקום מראה אותו כאן" : (places.length > 1 ? "כל המקומות, לפי סדר המסלול" : ""))
+    + (!sel && mapPlaces.length > 10 ? ` · המפה והניווט מציגים 10 מתוך ${mapPlaces.length} מקומות` : "");
   $("#showAll").hidden = !sel;
   $("#openG").href = sel ? openOne(sel, sel.city || city) : openRoute(places, city);
 
@@ -2112,17 +2778,17 @@ function render(){
   if (folder) {
     const ft = state.folderTab || "list";
     html = `<div id="delFolderConfirm" class="setup" hidden style="margin-bottom:12px"><p style="margin:0 0 8px"><b>למחוק את התיקייה "${esc(folder.name)}" עם כל ${places.length} המקומות שבה?</b></p><div class="row"><button class="small danger" id="delFolderYes" type="button">מחק תיקייה</button><button class="small" id="delFolderNo" type="button">ביטול</button></div></div>` + (places.length
-      ? tripToolsHTML("f:" + folder.id) + `<div class="seg ftabs" role="tablist"><button data-ftab="list" aria-pressed="${ft === "list"}">המקומות <span class="n">${places.length}</span></button><button data-ftab="route" aria-pressed="${ft === "route"}">מסלול</button></div>`
+      ? tripToolsHTML("f:" + folder.id) + `<div class="seg ftabs" role="tablist" aria-label="תצוגת התיקייה"><button role="tab" id="ftab-list" aria-controls="panel" aria-selected="${ft === "list"}" tabindex="${ft === "list" ? 0 : -1}" data-ftab="list">המקומות <span class="n">${places.length}</span></button><button role="tab" id="ftab-route" aria-controls="panel" aria-selected="${ft === "route"}" tabindex="${ft === "route" ? 0 : -1}" data-ftab="route">מסלול</button></div>`
         + (ft === "route" ? routeHTML("f:" + folder.id, places, folder.itinerary || null, city, folder.name)
-          : `${catbar}${shareRow(shareText("list", folder.name, shown.map(([p]) => p), city))}<ul class="list">${shown.map(([p,i])=>placeHTML(p,i,p.city,true)).join("")}</ul>`)
+          : `${nearbyBarHTML()}${catbar}${shareRow(shareText("list", folder.name, shown.map(([p]) => p), city))}<ul class="list">${sortNearby(shown).map(([p,i])=>placeHTML(p,i,p.city,true)).join("")}</ul>`)
       : chatPlan("f:" + folder.id) ? tripToolsHTML("f:" + folder.id) + routeHTML("f:" + folder.id, places, null, chatPlan("f:" + folder.id).city || city, folder.name)
       : emptyHTML("sleepy", "התיקייה ריקה", "אפשר להוסיף לה מקומות מכל סרטון בפיד."));
   } else if (state.tab === "list") {
     const savedN = places.filter(p => folderOf(withCity(p))).length;
     html = `<div class="savebar"><div><b>${savedN === places.length ? "הכל שמור בתיקיות ✓" : `${places.length - savedN} מקומות מחכים לתיקייה`}</b><div class="sub">הם נשארים גם כאן בפיד</div></div>
       <button class="primary-link save-all" id="addAll">+ שמור הכל לתיקייה</button></div>
-      ${catbar}${shareRow(shareText("list", cleanTitle(r.title), shown.map(([p]) => p), city))}
-      <ul class="list">${shown.map(([p,i])=>placeHTML(p,i,city,false)).join("")}</ul>`;
+      ${nearbyBarHTML()}${catbar}${shareRow(shareText("list", cleanTitle(r.title), shown.map(([p]) => p), city))}
+      <ul class="list">${sortNearby(shown).map(([p,i])=>placeHTML(p,i,city,false)).join("")}</ul>`;
   } else {
     html = tripToolsHTML("v") + routeHTML("v", places, r.itinerary, city, cleanTitle(r.title));
   }
@@ -2131,14 +2797,23 @@ function render(){
 function renderTabs(r){
   const routeDays = r ? (state.days.v != null ? Math.min(r.places.length, state.days.v) : (r.itinerary?.length || currentDays("v", r.places, r.itinerary).days.length)) : 0;
   const tabs = [["list","רשימה",r?.places.length||0],["route","מסלול",routeDays],["folders","התיקיות שלי",state.folders.length]].filter(([k]) => r || k === "folders");
-  $("#tabs").innerHTML = tabs.map(([k,l,c]) => `<button role="tab" aria-selected="${state.tab===k}" data-tab="${k}">${l} <span class="count">${c}</span></button>`).join("");
+  $("#tabs").innerHTML = tabs.map(([k,l,c]) => `<button role="tab" id="tab-${k}" aria-controls="panel" aria-selected="${state.tab===k}" tabindex="${state.tab===k ? 0 : -1}" data-tab="${k}">${l} <span class="count">${c}</span></button>`).join("");
+  $("#panel").setAttribute("aria-labelledby", "tab-" + state.tab);
 }
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-tripexport],[data-tripshare],[data-importopen],#exportDownload,#exportCopy,#shareCopy,#shareNative,#importGo,#importFormat,#sharedSave,#sharedClose,[data-sstop],[data-sday],#toolSearch,#toolChat,#collectOpen,#collectDone,#collectStop,[data-topic],#homeChatOpen,#homeChatClose,#homeChatGo,[data-chatedit],[data-chatsave],[data-chatcancel],[data-chatdel],[data-chatcopy],[data-routesrc],[data-chattrip],[data-ftab],[data-routefocus],[data-routemode],[data-showmap],[data-mymaps],[data-catf],[data-ocr],[data-tab],[data-save],[data-remove],[data-del],[data-folder],[data-pick],[data-days],[data-share],.place,#addAll,[data-video],[data-delvideo],#showAll,#backFolders,#delFolderAsk,#delFolderYes,#delFolderNo,#sheetClose,#sheet");
+  const t = e.target.closest("[data-qok],#queueCancel,#queueSave,[data-nearby],[data-tripexport],[data-tripshare],[data-importopen],#exportDownload,#exportCopy,#shareCopy,#shareNative,#importGo,#importFormat,#sharedSave,#sharedClose,[data-sstop],[data-sday],#toolSearch,#toolChat,#collectOpen,#collectDone,#collectStop,[data-topic],#homeChatOpen,#homeChatClose,#homeChatGo,[data-chatedit],[data-chatsave],[data-chatcancel],[data-chatdel],[data-chatcopy],[data-routesrc],[data-chattrip],[data-ftab],[data-routefocus],[data-routemode],[data-showmap],[data-mymaps],[data-catf],[data-ocr],[data-tab],[data-save],[data-remove],[data-del],[data-folder],[data-pick],[data-days],[data-share],.place,#addAll,[data-video],[data-delvideo],#showAll,#backFolders,#delFolderAsk,#delFolderYes,#delFolderNo,#sheetClose,#sheet");
   if (!t) return;
   if (t.id === "sheet") { if (e.target === t) { state.pick = null; state.chatPick = null; renderSheet(); } return; }
   if (t.id === "sheetClose") { state.pick = null; state.chatPick = null; state.tool = null; renderSheet(); return; }
+  if (t.matches("[data-qok]")) { const [qi, pi] = t.dataset.qok.split("|").map(Number); const item = state.queue?.[qi]; if (item) { item.ok[pi] = !item.ok[pi]; renderSheet(); } return; }
+  if (t.id === "queueCancel") { queueRun++; scanCtl?.abort(); (state.queue || []).forEach(x => { if (x.status === "busy" || x.status === "waiting") { x.status = "err"; x.msg = "התור נעצר."; } }); document.body.classList.remove("busy"); $("#bar").hidden = true; $("#scanCancel").hidden = true; renderSheet(); return; }
+  if (t.id === "queueSave") {
+    const places = (state.queue || []).flatMap(x => x.j ? x.j.places.filter((_, pi) => x.ok[pi]).map(p => ({ ...p, city: p.city || x.j.city || "", video: p.video || x.j.source?.url || "" })) : []);
+    if (!places.length) return;
+    state.tool = null; state.queue = null; openPicker(places); return;
+  }
+  if (t.matches("[data-nearby]")) { toggleNearby(); return; }
   if (t.matches("[data-tripexport]")) { state.tool = "export"; state.toolCtx = t.dataset.tripexport; renderSheet(); return; }
   if (t.id === "exportDownload" || t.id === "exportCopy") {
     const o = state.exportObj; if (!o) return;
@@ -2203,13 +2878,13 @@ document.addEventListener("click", e => {
   if (t.id === "showAll") { state.sel = null; render(); return; }
   if (t.id === "addAll") { openPicker(state.res.places); return; }
   if (t.matches("[data-save]")) { openPicker([state.res.places[+t.dataset.save]]); return; }
-  if (t.matches("[data-del]")) { const p = state.res.places[+t.dataset.del]; removeFromFeed(x => x === p); setStatus(`"${p.name}" נמחק מהפיד.`); render(); return; }
+  if (t.matches("[data-del]")) { const p = state.res.places[+t.dataset.del]; const snap = snapshot(); removeFromFeed(x => x === p); render(); showUndo(`"${p.name}" נמחק מהפיד.`, snap); return; }
   if (t.matches("[data-video]")) { state.res = state.feed.find(v => v.key === t.dataset.video) || null; state.tab = "list"; state.sel = null; state.catFilter = null; state.folder = null; delete state.days.v; render(); locateCurrent(); return; }
-  if (t.matches("[data-delvideo]")) { const v = state.feed.find(x => x.key === t.dataset.delvideo); if (v) { removeVideo(v); setStatus(`הסרטון "${cleanTitle(v.title)}" נמחק מהפיד.`); } render(); return; }
+  if (t.matches("[data-delvideo]")) { const v = state.feed.find(x => x.key === t.dataset.delvideo); const snap = snapshot(); if (v) removeVideo(v); render(); if (v) showUndo(`הסרטון "${cleanTitle(v.title)}" נמחק מהפיד.`, snap); return; }
   if (t.id === "delFolderAsk") { $("#delFolderConfirm").hidden = false; return; }
   if (t.id === "delFolderNo") { $("#delFolderConfirm").hidden = true; return; }
-  if (t.id === "delFolderYes") { const f = state.folders.find(x => x.id === state.folder); state.folders = state.folders.filter(x => x !== f); saveFolders(); state.folder = null; state.sel = null; setStatus(`התיקייה "${f.name}" נמחקה.`); render(); return; }
-  if (t.matches("[data-remove]")) { const f = state.folders.find(x => x.id === state.folder); f.places.splice(+t.dataset.remove, 1); saveFolders(); state.sel = null; render(); return; }
+  if (t.id === "delFolderYes") { const f = state.folders.find(x => x.id === state.folder); const snap = snapshot(); state.folders = state.folders.filter(x => x !== f); saveFolders(); state.folder = null; state.sel = null; render(); showUndo(`התיקייה "${f.name}" נמחקה.`, snap); return; }
+  if (t.matches("[data-remove]")) { const f = state.folders.find(x => x.id === state.folder); const snap = snapshot(); const [gone] = f.places.splice(+t.dataset.remove, 1); saveFolders(); state.sel = null; render(); showUndo(`"${gone?.name || "המקום"}" הוסר מהתיקייה.`, snap); return; }
   if (t.matches("[data-ocr]")) { if (state.res) { delete state.res.ocrFailed; ocrVideo(state.res); } return; }
   if (t.matches("[data-mymaps]")) { exportMyMaps(); return; }
   if (t.matches("[data-share]")) { navigator.share({ text: decodeURIComponent(t.dataset.share) }).catch(() => {}); return; }
@@ -2235,6 +2910,50 @@ document.addEventListener("click", e => {
   if (t.matches(".place") && !e.target.closest("[data-stop]")) {
     const list = (state.tab === "folders" ? state.folders.find(f => f.id === state.folder)?.places : state.res?.places) || [];
     const p = list[+t.dataset.i]; state.open = state.open === p ? null : p; render(); return;
+  }
+});
+
+/* ---- sheets: focus trap, Escape to close, focus back to the opener ---- */
+let sheetOpener = null, sheetWasOpen = false;
+function closeSheet(){ state.pick = null; state.chatPick = null; state.tool = null; renderSheet(); }
+new MutationObserver(() => {
+  const el = $("#sheet"), open = !el.hidden && el.innerHTML.trim() !== "";
+  if (open && !sheetWasOpen) {
+    sheetOpener = document.activeElement;
+    const first = el.querySelector("input,textarea,button:not(#sheetClose),a[href]") || el.querySelector("button");
+    setTimeout(() => first?.focus(), 30);
+  } else if (!open && sheetWasOpen) { sheetOpener?.focus?.(); sheetOpener = null; }
+  sheetWasOpen = open;
+}).observe($("#sheet"), { childList: true, attributes: true, attributeFilter: ["hidden"] });
+document.addEventListener("keydown", e => {
+  const el = $("#sheet");
+  if (!el.hidden && el.innerHTML.trim()) {
+    if (e.key === "Escape") { e.preventDefault(); closeSheet(); return; }
+    if (e.key === "Tab") {
+      const f = [...el.querySelectorAll("button,input,textarea,select,a[href],[tabindex]:not([tabindex='-1'])")].filter(x => !x.disabled && x.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      return;
+    }
+  }
+  // arrow-key navigation between tabs (RTL: ArrowLeft moves forward)
+  const tab = e.target.closest?.('[role="tab"]');
+  if (tab && ["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) {
+    const tabs = [...tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]')];
+    let i = tabs.indexOf(tab);
+    if (e.key === "Home") i = 0; else if (e.key === "End") i = tabs.length - 1;
+    else i = (i + (e.key === "ArrowLeft" ? 1 : -1) + tabs.length) % tabs.length;
+    e.preventDefault(); tabs[i].focus(); tabs[i].click(); return;
+  }
+  // Enter/Space on a focused place card toggles it open
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList?.contains("place")) {
+    e.preventDefault();
+    const list = (state.tab === "folders" ? state.folders.find(f => f.id === state.folder)?.places : state.res?.places) || [];
+    const p = list[+e.target.dataset.i]; state.open = state.open === p ? null : p;
+    const idx = e.target.dataset.i; render();
+    document.querySelector(`.place[data-i="${idx}"]`)?.focus();
   }
 });
 
@@ -2279,6 +2998,384 @@ const shared = qs.get("url") || qs.get("text") || qs.get("title");
 fixCities();
 if (/^#trip=/.test(location.hash)) openSharedFromHash(); else { render(); locateCurrent(); }
 if (extractUrl(shared) || (shared && looksLikeChatRoute(shared))) { history.replaceState(null, "", location.pathname); scan(shared); }
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+/* ---- v1.40 i18n: Hebrew RTL / English LTR, choice saved on device ---- */
+const FT_LANG_KEY = "ftm_lang";
+let ftLang = "he";
+try { ftLang = localStorage.getItem(FT_LANG_KEY) === "en" ? "en" : "he"; } catch {}
+const FT_EN = [
+["מהסרטון לטיול","From video to trip"],["רואים סרטון.","Watch a video."],["יוצא טיול.","Get a trip."],
+["מעבירים סרטון טיול או אוכל ל-FeedTrip, ומקבלים תכנון טיול עם מקומות על מפה — שומרים בתיקייה ומשתפים לחבר.","Send a travel or food video to FeedTrip and get a trip plan with places on a map — save it in a folder and share it with a friend."],
+["רואים סרטון בטיקטוק או באינסטגרם ולוחצים","Watch a video on TikTok or Instagram and tap"],["שיתוף","Share"],
+["מעבירים ל-","Send it to "],["— נוצר תכנון טיול על מפה","— a trip plan is created on a map"],
+["שומרים בתיקייה לפעם הבאה ומשתפים את הטיול לחבר","Save it in a folder for next time and share the trip with a friend"],
+["או הדביקו קישור","Or paste a link"],["הדביקו כאן קישור לסרטון, או מסלול מצ'ט","Paste a video link, or a route from a chat"],
+["קישור לסרטון או מסלול מצ'ט","Video link or route from a chat"],["הוספה","Add"],["הדבק מהלוח","Paste from clipboard"],
+["ייבוא טיול מ-JSON","Import trip from JSON"],["ביטול הסריקה","Cancel scan"],["קוד גישה אישי","Personal access code"],["שמור","Save"],
+["רגע, אני קורא את הסרטון…","One moment, reading the video…"],["כל המקומות","All places"],["הצג הכל","Show all"],
+["פתח באפליקציית מפות","Open in Maps app"],["מפת גוגל","Google map"],["איפוס האפליקציה","Reset app"],
+["למחוק מהמכשיר הזה את כל התיקיות, הסרטונים והמקומות?","Delete all folders, videos and places from this device?"],
+["אי אפשר לבטל את זה.","This cannot be undone."],["מחק הכל","Delete everything"],["ביטול","Cancel"],
+["ביטול המחיקה","Undo delete"],["חיפוש המלצות בטיקטוק ובאינסטגרם","Search recommendations on TikTok and Instagram"],
+["מסלול מצ'ט","Route from chat"],["הוספת קישור לסרטון","Add a video link"],["הפיד שלי","My feed"],["חיפוש המלצות","Search recommendations"],
+["שתף טיול לחבר","Share trip with a friend"],["שיתוף וייצוא","Share and export"],["ייצוא JSON","Export JSON"],
+["מכין את הקישור…","Preparing the link…"],
+["החבר פותח ב-FeedTrip ורואה בדיוק את אותו טיול — מפה, מקומות וסדר ימים. בלי חשבון ובלי צילומי מסך. הטיול שמור בתוך הקישור עצמו, ולכן שינויים אחר כך לא יופיעו בו; כדי לעדכן שלחו קישור חדש.","Your friend opens it in FeedTrip and sees the exact same trip — map, places and day order. No account, no screenshots. The trip lives inside the link itself, so later changes will not appear in it; send a new link to update."],
+["ככה החבר רואה את זה","How your friend sees it"],["טיול ששותף איתך · מפה ומסלול לפי ימים · אפשר לשמור עותק","A trip shared with you · map and day-by-day route · save your own copy"],
+["העתקת הקישור","Copy link"],["הקישור","The link"],["וואטסאפ","WhatsApp"],["שיתוף…","Share…"],["פתח כתצוגת החבר","Open friend view"],
+["סגירה","Close"],["הועתק ✓","Copied ✓"],["סמנו והעתיקו","Select and copy"],
+["טיול ששותף איתך","A trip shared with you"],["ככה החבר שיתף את הטיול: מפה, מקומות ומסלול לפי ימים. אפשר לשמור עותק אצלך.","Your friend shared this trip: map, places and a day-by-day route. You can save your own copy."],
+["שמור עותק אצלי","Save a copy"],["ל-FeedTrip שלי","To my FeedTrip"],["צפייה בלבד","View only"],
+["שתף בוואטסאפ","Share on WhatsApp"],["ייצוא ל-Google My Maps","Export to Google My Maps"],
+["הטיול שלי ב-FeedTrip:","My FeedTrip trip:"],
+["מקומות","places"],["מקום","place"],["ימים","days"],["יום","Day"],["עצירות","stops"],["ניווט","Navigate"],["במפה","On map"],
+["עוד מקומות בטיול","More places in this trip"],["המקומות בטיול","Places in this trip"],["הסרטון המקורי","Original video"],
+["כל הימים, לפי סדר המסלול","All days, in route order"],["ל־",""],["מקומות אין מיקום מדויק, והמפה מחפשת אותם לפי השם.","places have no exact location; the map searches them by name."],
+["התיקיות שלי","My folders"],["המקומות","Places"],["+ שמור הכל לתיקייה","+ Save all to folder"],["שמור הכל לתיקייה","Save all to folder"],["רשימה","List"],["מסלול","Route"],["תיקיות","Folders"],["מפה","Map"],["טיולים","Trips"],["הסרטונים שלך","Your videos"],["הסרטונים","Videos"],["שלך","yours"],["סרטונים","videos"],["סרטון","video"],
+["שמירה בתיקייה","Save to folder"],["שמור בתיקייה","Save to folder"],["תיקייה חדשה","New folder"],["מחק תיקייה","Delete folder"],
+["חזרה לתיקיות","Back to folders"],["הכול","All"],["אחרונים","Recent"],["בתכנון","Planning"],
+["אוכל","Food"],["קפה","Coffee"],["מוזיאון","Museum"],["שווקים וקניות","Markets & shopping"],["לינה","Stay"],["טבע","Nature"],["חוף","Beach"],
+["מומלץ","Recommended"],["פתיחה ב-","Opens "],["סגור עכשיו","Closed now"],["פתוח עכשיו","Open now"],["בוקר","morning"],["צהריים","midday"],["ערב","evening"],
+["הוסף למסלול","Add to route"],["הסר מהמסלול","Remove from route"],["נשמר","Saved"],["מחק","Delete"],["ערוך","Edit"],["העתקה","Copy"],
+["ייצוא טיול","Export trip"],["לא מצאתי את הטיול.","Trip not found."],["ימים במסלול","days in the route"],
+["עוד אין מיקום, והם ייצאו עם","have no location yet and will export with"],["וריקים","empty"],
+["קובץ JSON שאפשר לתת לעוזר חיצוני, ולייבא בחזרה אחר כך.","A JSON file you can give to an external assistant and import back later."],
+["הורדת קובץ JSON","Download JSON file"],["ייבוא טיול","Import trip"],
+["הדביקו JSON בפורמט של FeedTrip (כמו בקובץ הייצוא), או בחרו קובץ. הוא ייכנס כטיול חדש, והטיולים הקיימים לא ישתנו.","Paste FeedTrip-format JSON (like the export file), or choose a file. It becomes a new trip; existing trips stay unchanged."],
+["ייבוא","Import"],["בחירת קובץ","Choose file"],["העתקת תיאור הפורמט","Copy format description"],
+["אין חיבור לשרת","No connection to the server"],["נסו שוב בעוד רגע","Try again in a moment"],
+["אפשר לנסות שוב בכפתור","You can retry with the button"],["נסה שוב","Try again"],["שוב","again"],
+["ק״מ","km"],["דק׳","min"],["ש׳","h"],["מ׳","m"],["כדאי בתחבורה","better by transit"],["מהמלון","from the hotel"],["ברגל","on foot"],
+["איטליה","Italy"],["רומא","Rome"],["יפן","Japan"],["יוון","Greece"],["צרפת","France"],["ספרד","Spain"],["פורטוגל","Portugal"],
+["אנגליה","England"],["הולנד","Netherlands"],["גרמניה","Germany"],["אוסטריה","Austria"],["תאילנד","Thailand"],["קפריסין","Cyprus"],
+["ישראל","Israel"],["מסעדה","Restaurant"],["גלידרייה","Gelateria"],["אתר היסטורי","Historic site"],["תמונה","Photo"],
+["צילום מהסביבה","Photo from the area"],["ויקישיתוף","Wikimedia Commons"],["תמונה: גוגל","Photo: Google"],["תמונה: ויקיפדיה","Photo: Wikipedia"],
+["הקישור ארוך","The link is long"],["תווים) כי יש בטיול הרבה מקומות. וואטסאפ ומייל מעבירים אותו כמו שהוא.","characters) because the trip has many places. WhatsApp and email pass it as-is."],
+["עוד","more"],["מתוך","of"],["עם","with"],["או","or"],["יש","there are"],
+/* v1.41 edge screens: search, chat, scan errors, export/import, empty/error states */
+["אוספים המלצות:","Collecting recommendations:"],
+["אוספים:","Collecting:"],
+["מחפשים המלצות?","Looking for recommendations?"],
+["כתבו יעד ונושא, כמו בחיפוש של טיקטוק. אמצא את הסרטונים הכי נצפים בטיקטוק ובאינסטגרם, אסרוק אותם ואבנה מהם טיול ומסלול.","Type a destination and topic, like a TikTok search. I will find the most-watched TikTok and Instagram videos, scan them and build a trip and route."],
+["למשל: rome street food","e.g. rome street food"],
+["יאללה","Go"],
+["באנגלית יוצאים יותר סרטונים של מקומיים ותיירים.","English usually finds more videos from locals and travellers."],
+["אוכל רחוב","Street food"],
+["אתרים","Things to do"],
+["בתי קפה","Cafes"],
+["פנינים נסתרות","Hidden gems"],
+["חיי לילה","Nightlife"],
+["שתפו לכאן 2–5 סרטונים","Share 2–5 videos here"],
+["הפסקת האיסוף","Stop collecting"],
+["לבנות כבר עכשיו","Build now"],
+["בניית המסלול","Build the route"],
+["סיום בלי מסלול","Finish without a route"],
+["ביטול החיפוש","Cancel search"],
+["כל סרטון שתשתפו ל-FeedTrip ייכנס לטיול","Every video you share to FeedTrip will join the trip"],
+["בטיול","in the trip"],
+["מחפש בטיקטוק ובאינסטגרם:","Searching TikTok and Instagram:"],
+["עד דקה","up to a minute"],
+["החיפוש האוטומטי עוד לא מחובר: חסר מפתח Apify בשרת. ברגע שיתווסף, החיפוש יעבוד מכאן.","Automatic search is not connected yet: the server is missing an Apify key. Once added, search will work from here."],
+["אין חיבור לשרת. נסו שוב בעוד רגע.","No connection to the server. Try again in a moment."],
+["לא מצאתי סרטונים לחיפוש הזה. נסו מילים אחרות, או באנגלית.","No videos found for that search. Try other words, or English."],
+["סורק סרטון","Scanning video"],
+["הנה המסלול.","Here is the route."],
+["סרקתי את הסרטונים, אבל לא מצאתי בהם שמות של מקומות. נסו חיפוש אחר.","I scanned the videos but found no place names in them. Try another search."],
+["הסרטון נוסף לטיול","Video added to trip"],
+["שתפו עוד סרטון אחד לפחות.","Share at least one more video."],
+["אפשר לשתף עוד, או לבנות מסלול.","Share more, or build the route."],
+["חסר שלב הגדרה:","Setup step missing:"],
+["טיקטוק מסתיר את הכיתוב משרתים בענן. צריך להוסיף מפתח Apify לשרת, ואז הקישור לבד יספיק.","TikTok hides captions from cloud servers. An Apify key needs to be added to the server, then the link alone will be enough."],
+["השלימו בבקשה את היעד ומספר הימים.","Please fill in the destination and number of days."],
+["הבקשה כוללת את המקומות מ","The request includes the places from"],
+["את התשובה מהצ'ט הדביקו כאן, ואשאל לאיזה טיול לצרף אותה.","Paste the chat's reply here and I will ask which trip to attach it to."],
+["פתיחה ב-ChatGPT","Open in ChatGPT"],
+["פתיחה ב-Claude","Open in Claude"],
+["העתקת הבקשה","Copy the request"],
+["הדביקו כאן את המסלול מהצ'ט. למשל:","Paste the route from the chat here. For example:"],
+["העיר העתיקה","Old Town"],
+["כרטיס מראש","book ahead"],
+["המשך","Continue"],
+["לאיזה טיול להוסיף את המסלול מהצ'ט?","Which trip should the chat route join?"],
+["המקומות מהסרטונים ישולבו בו.","Places from the videos will be merged into it."],
+["הסרטון הפתוח","The open video"],
+["או טיול חדש","Or a new trip"],
+["טיול חדש: לאן?","New trip: where to?"],
+["למשל: רומא","e.g. Rome"],
+["צור טיול","Create trip"],
+["לא מצאתי בטקסט ימים ועצירות. כל עצירה צריכה להיות בשורה נפרדת, ואפשר לפתוח כל יום ב\"יום 1:\".","No days and stops found in the text. Each stop needs its own line, and each day can start with \"Day 1:\"."],
+["מאתר אותם על המפה ומשלב את המקומות מהסרטונים.","Locating them on the map and merging the places from the videos."],
+["נפתח טיול חדש","New trip opened"],
+["מהצ'ט. סרטונים שתשמרו לתיקייה הזו ישתלבו במסלול.","from the chat. Videos you save to this folder will merge into the route."],
+["הבקשה הועתקה. הדביקו אותה בצ'ט, ואת התשובה הדביקו כאן.","Request copied. Paste it into the chat, then paste the reply here."],
+["לא הצלחתי להעתיק. אפשר ללחוץ על \"פתיחה ב-ChatGPT\".","Copy failed. You can tap \"Open in ChatGPT\"."],
+["המסלול מהצ'ט הוסר. המסלול מהסרטונים נשאר.","Chat route removed. The video route stays."],
+["יש לכם מסלול מצ'ט?","Got a route from a chat?"],
+["שלחו לצ'ט את הבקשה, עם המקומות מהסרטונים.","Send the request to the chat, with the places from the videos."],
+["העתיקו את התשובה והדביקו כאן","Copy the reply and paste it here"],
+["עריכת הטקסט","Edit text"],
+["הסרת המסלול מהצ'ט","Remove chat route"],
+["מצ'ט + סרטונים","Chat + videos"],
+["מהצ'ט","from the chat"],
+["הימים, הסדר והשעות מהצ'ט. מקום מהסרטון שנמצא עד 2 ק״מ מעצירה במסלול נכנס אחריה באותו יום.","Days, order and times are from the chat. A video place within 2 km of a route stop joins that day after it."],
+["לא נמצאים ליד אף יום במסלול מהצ'ט. אפשר לבקש מהצ'ט לשלב אותם.","Not near any day in the chat route. Ask the chat to merge them in."],
+["עוד מהסרטונים","More from the videos"],
+["מאתר על המפה עוד","Locating on the map"],
+["ועוד","and"],
+["שובצו בהם","were merged in"],
+["לא מצאתי קישור. הדבק קישור שמתחיל ב־https://","No link found. Paste a link starting with https://"],
+["רגע, אני קורא את הסרטון ומחפש את המקומות…","One moment, reading the video and looking for places…"],
+["הזן את קוד הגישה האישי שלך כדי לסרוק.","Enter your personal access code to scan."],
+["השרת לא הצליח לעבד את הסרטון.","The server could not process the video."],
+["בכיתוב אין שמות של מקומות, אז אני צופה בסרטון ומקשיב לו… (עד דקה)","No place names in the caption, so I am watching and listening to the video… (up to a minute)"],
+["בכיתוב אין שמות של מקומות, אז אני קורא את הטקסט שמופיע בסרטון עצמו…","No place names in the caption, so I am reading the text shown in the video itself…"],
+["בכיתוב אין שמות של מקומות, ולא הצלחתי לקרוא טקסט מהתמונות של הסרטון — אולי הוא קטן או מטושטש מדי.","No place names in the caption, and I could not read text from the video frames — it may be too small or blurry."],
+["בכיתוב אין שמות של מקומות, ולא הצלחתי להוריד את הסרטון כדי לקרוא את הטקסט שבו. נסה שוב בעוד דקה.","No place names in the caption, and I could not download the video to read its text. Try again in a minute."],
+["בכיתוב אין שמות של מקומות, ולא הצלחתי לקרוא טקסט מהתמונות של הסרטון. אפשר לנסות שוב בכפתור.","No place names in the caption, and I could not read text from the video frames. You can retry with the button."],
+["מאינסטגרם אפשר לקרוא כרגע רק את התמונה הראשונה של הפוסט.","From Instagram, only the post's first image can be read for now."],
+["לא מצאתי שמות של מקומות בכיתוב ובתמונה הראשונה של הפוסט. מאינסטגרם אפשר לקרוא כרגע רק את התמונה הראשונה.","No place names in the caption or the post's first image. From Instagram, only the first image can be read for now."],
+["אפשר לשמור אותם בתיקייה, או למחוק את מה שפחות מעניין.","Save them to a folder, or delete what interests you less."],
+["הסריקה לקחה יותר מדי זמן ועצרתי אותה. נסו שוב בעוד רגע.","The scan took too long and I stopped it. Try again in a moment."],
+["הסריקה בוטלה.","Scan cancelled."],
+["אין חיבור לשרת. בדוק את האינטרנט ונסה שוב.","No connection to the server. Check your internet and try again."],
+["הדבק את הקישור בשדה (לחיצה ארוכה ← הדבק).","Paste the link in the field (long-press ← Paste)."],
+["טוען את קורא הטקסט (בפעם הראשונה זה לוקח קצת יותר)…","Loading the text reader (first time takes a bit longer)…"],
+["קורא את הטקסט שעל המסך…","Reading the on-screen text…"],
+["מוריד את הסרטון כדי לקרוא את הטקסט שעל המסך…","Downloading the video to read the on-screen text…"],
+["צופה בסרטון ומקשיב לו, כדי למצוא גם מקומות שנאמרו או הופיעו על המסך… (עד דקה)","Watching and listening to the video, to also find places spoken or shown on screen… (up to a minute)"],
+["קורא הטקסט לא נטען מהאינטרנט. בדוק חיבור ונסה שוב בכפתור.","The text reader did not load from the internet. Check your connection and retry with the button."],
+["קריאת הטקסט לקחה יותר מדי זמן ועצרתי אותה. אפשר לנסות שוב בכפתור.","Text reading took too long and I stopped it. You can retry with the button."],
+["קריאת הטקסט מהמסך נכשלה. אפשר לנסות שוב בכפתור.","Reading on-screen text failed. You can retry with the button."],
+["לא הצלחתי לקרוא טקסט מהתמונות של הסרטון. אפשר לנסות שוב בכפתור, או שהטקסט קטן/מטושטש מדי.","Could not read text from the video frames. Retry with the button, or the text may be too small/blurry."],
+["קראתי את הטקסט שעל המסך, אבל לא הצלחתי להבין באיזו עיר מדובר.","I read the on-screen text but could not tell which city it is."],
+["קראתי את הכיתוב ואת הטקסט שבסרטון, ולא מצאתי בהם שמות של מקומות.","I read the caption and the video text and found no place names."],
+["בטקסט שעל המסך:","in the on-screen text:"],
+["ולא מצאתי בו מקומות חדשים.","and found no new places in it."],
+["קראתי את הטקסט שעל המסך","I read the on-screen text"],
+["תמונות ומיקומים מ־Google לא זמינים כרגע (שגיאת מפתח בשרת), אז אני משתמש בוויקיפדיה ובוויקישיתוף.","Google photos and locations are unavailable right now (server key error), so I am using Wikipedia and Wikimedia Commons."],
+["האחסון במכשיר מלא, אז השמירה האחרונה לא נשמרה. כדאי למחוק סרטונים ישנים מהפיד או לייצא טיול ל-JSON.","Device storage is full, so the last save did not stick. Delete old videos from the feed or export a trip to JSON."],
+["הקישור לטיול פגום או חלקי. בקשו מהשולח לשלוח אותו שוב, בשלמותו.","The trip link is damaged or partial. Ask the sender to resend it in full."],
+["בודק אילו מהשמות הם מקומות אמיתיים בעיר…","Checking which names are real places in the city…"],
+["מאתר מיקום ואזור ל־","Locating and zoning"],
+["אין עדיין מקומות למסלול","No places for a route yet"],
+["אין מקומות מהסוג הזה ברשימה","No places of this type in the list"],
+["עוד אין תיקיות","No folders yet"],
+["ברשימה של כל סרטון לוחצים \"+ שמור\", ואני אציע תיקייה לפי המדינה.","In each video's list tap \"+ Save\" and I will suggest a folder by country."],
+["התיקייה ריקה","This folder is empty"],
+["אפשר להוסיף לה מקומות מכל סרטון בפיד.","Add places to it from any video in the feed."],
+["איזה מסלול לבנות?","Which route to build?"],
+["לבנות מסלול מכולם, או מסלול מקוצר עם","Build a route from all of them, or a shorter route with"],
+["המקומות הכי שווים?","best places?"],
+["רק הכי שווים","Only the best"],
+["את כולם","All of them"],
+["הכי שווים","Best of"],
+["מקור המסלול","Route source"],
+["סוג המסלול","Route type"],
+["מה במסלול","Route focus"],
+["משולב","Mixed"],
+["קולינרי","Foodie"],
+["רק אתרים","Sights only"],
+["כל יום באזור אחד","Each day in one area"],
+["אין מספיק מיקומים לחלוקה לפי אזורים","Not enough locations to split by area"],
+["פחות ימים","Fewer days"],
+["יותר ימים","More days"],
+["אם יש לכם רק יום אחד, הייתי הולך על","If you only have one day, I would go with"],
+["לא שובצו באף יום במסלול.","Not scheduled on any route day."],
+["לא מצאתי להם מיקום מדויק, ולכן לא שובצו ביום.","No exact location found, so they were not scheduled into a day."],
+["לחצו על סמל המפה שלהם ברשימה כדי לראות אותם.","Tap their map icon in the list to see them."],
+["לא נכנסו למסלול הזה. הם מחכים ברשימה.","did not fit this route. They are waiting in the list."],
+["השעות הן הערכה לפי סוג המקום וזמן ההליכה.","Times are estimates by place type and walking time."],
+["העומס לפי דפוסים כלליים (אתרים מפורסמים מתמלאים מהבוקר המאוחר, מסעדות בשעות הארוחה), לא נתונים בזמן אמת.","Crowds follow general patterns (famous sights fill from late morning, restaurants at meal times), not live data."],
+["פותח את מפות Google עם כל התחנות","opens Google Maps with all the stops"],
+["סינון לפי קטגוריה","Filter by category"],
+["הכל","All"],
+["להמשך קריאה","Read more"],
+["להזמין:","Order:"],
+["נאמר בסרטון","Spoken in the video"],
+["הופיע על המסך","Shown on screen"],
+["ביקורות בגוגל","Google reviews"],
+["הסר","Remove"],
+["עוד תיקייה","Another folder"],
+["הצגת","Show"],
+["במפה","on the map"],
+["סמל המפה שעל תמונת המקום מראה אותו כאן","The map icon on the place photo shows it here"],
+["מרחק","Distance"],
+["מומלץ בתחבורה ציבורית","transit recommended"],
+["בדרך כלל עמוס בשעה הזו","Usually busy at this hour"],
+["שעה שקטה יחסית","Relatively quiet hour"],
+["שעות עומס, כדאי כרטיס מראש","Peak hours, book tickets ahead"],
+["שעת עומס, כדאי להזמין מקום","Peak hour, book a table"],
+["מגיעים לפני העומס","Arrive before the crowds"],
+["יום של מוזיאונים","Museum day"],
+["אוכל ובילוי","Food & nightlife"],
+["בוקר מתוק","Sweet morning"],
+["יום של טעמים","A day of flavours"],
+["יום בטבע","Day in nature"],
+["הקלאסיקות","The classics"],
+["לילה בעיר","Night in the city"],
+["טיול","Trip"],
+["נמחק מהפיד.","deleted from the feed."],
+["הוסר מהתיקייה.","removed from the folder."],
+["המחיקה בוטלה, הכל חזר.","Delete undone, everything is back."],
+["ניקיתי הכל. מתחילים מחדש!","All cleared. Starting fresh!"],
+["לאיזו תיקייה לשמור?","Which folder to save to?"],
+["מתאים לסרטון","Matches the video"],
+["או תיקייה חדשה","Or a new folder"],
+["שם התיקייה","Folder name"],
+["למשל: יפן","e.g. Japan"],
+["צור ושמור","Create & save"],
+["הכל שמור בתיקיות ✓","All saved in folders ✓"],
+["כל התיקיות","All folders"],
+["הם נשארים גם בפיד.","They also stay in the feed."],
+["כבר נמצאים בתיקייה","are already in the folder"],
+["נשמר אצלך כטיול חדש. מכאן אפשר לערוך אותו.","saved as a new trip. You can edit it from here."],
+["הקובץ ירד","File downloaded"],
+["מפה חדשה ← ייבוא ← בוחרים את הקובץ ← \"מיקום\" כמיקום ו\"שם\" ככותרת.","New map ← Import ← choose the file ← \"Location\" as location and \"Name\" as title."],
+["ה-JSON הועתק. אפשר להדביק אותו לעוזר.","JSON copied. You can paste it to an assistant."],
+["לא הצלחתי להעתיק. נסו \"הורדת קובץ JSON\".","Copy failed. Try \"Download JSON file\"."],
+["ייבאתי את","Imported"],
+["ימים במסלול","days in the route"],
+["לא ייבאתי, כי","Not imported, because"],
+["יש בעיה אחת","there is one problem"],
+["בעיות","problems"],
+["לא הודבק כלום. הדביקו את ה-JSON של הטיול.","Nothing pasted. Paste the trip JSON."],
+["זה לא JSON תקין","This is not valid JSON"],
+["הבעיה בערך בשורה","problem around line"],
+["בדקו פסיקים, מירכאות וסוגריים. לרוב חסר פסיק בין שני מקומות, או שיש פסיק מיותר אחרי האחרון.","Check commas, quotes and brackets. Usually a comma is missing between two places, or there is an extra one after the last."],
+["ה-JSON הוא רשימה, וצריך להיות אובייקט אחד עם \"name\" ו-\"places\".","The JSON is a list; it must be one object with \"name\" and \"places\"."],
+["ה-JSON צריך להיות אובייקט עם \"name\" ו-\"places\".","The JSON must be an object with \"name\" and \"places\"."],
+["צריך להיות","must be"],
+["או להשמיט אותו","or omit it"],
+["לא נתמכת. האפליקציה קוראת גרסה 1.","is not supported. The app reads version 1."],
+["חסר שם לטיול: שדה \"name\" עם טקסט.","Missing trip name: a \"name\" field with text."],
+["שם הטיול ארוך מדי (עד 80 תווים).","Trip name too long (up to 80 characters)."],
+["חסרה רשימת מקומות: שדה \"places\" שהוא מערך [ ... ].","Missing places list: a \"places\" field that is an array [ ... ]."],
+["רשימת המקומות ריקה. צריך לפחות מקום אחד.","Places list is empty. At least one place is needed."],
+["אפשר עד 300 בטיול אחד.","Up to 300 per trip."],
+["צריך להיות אובייקט { ... }.","must be an object { ... }."],
+["חסר \"name\".","missing \"name\"."],
+["צריך להיות טקסט או null.","must be text or null."],
+["צריך את שניהם, או ששניהם null.","both are needed, or both null."],
+["צריך להיות מספר בין","must be a number between"],
+["בלי מירכאות","without quotes"],
+["המיקום 0,0 הוא באמצע האוקיינוס. אם אין מיקום, כתבו null.","Location 0,0 is in the middle of the ocean. If there is no location, write null."],
+["צריך להיות קישור שמתחיל ב-https://, או null.","must be a link starting with https://, or null."],
+["צריך להיות מספר שלם 1 ומעלה, או null.","must be a whole number 1 or higher, or null."],
+["צריך לכתוב גם את הסדר באותו יום.","also write the order within that day."],
+["לכל עצירה צריך מספר \"order\" אחר באותו יום.","each stop needs a different \"order\" number that day."],
+["גם","also"],
+["נמצא ביום","is on day"],
+["במקום","at place"],
+["צריך להיות מערך של { \"day\": 1, \"title\": \"...\" }, או להשמיט אותו.","must be an array of { \"day\": 1, \"title\": \"...\" }, or omit it."],
+["הקובץ גדול מדי (יותר מ-2MB). קובץ טיול רגיל שוקל כמה קילובייטים.","File too large (over 2MB). A normal trip file is a few kilobytes."],
+["ירד, עם","downloaded, with"],
+["שם","Name"],
+["מיקום","Location"],
+["קטגוריה","Category"],
+["מה נאמר","What was said"],
+["עיר","City"],
+["ניווט ביום הזה:","Navigate this day:"],
+["עוד מקומות (בלי מיקום מאומת)","More places (no verified location)"],
+["המפה והניווט מציגים 10 מתוך","Map and navigation show 10 of"],
+["תמונה אחת","one photo"],
+["תמונות","photos"],
+["נשלח מ־FeedTrip: מהפיד ישר לטיול","Sent from FeedTrip: from feed to trip"],
+["סרטוני טיול ואוכל הופכים למפה ולמסלול לפי ימים. חינם ובלי הרשמה.","Travel and food videos become a map and a day-by-day route. Free, no sign-up."],
+["שומרים סרטוני טיול ואוכל מטיקטוק ומאינסטגרם, ו-FeedTrip הופך אותם למקומות על מפה ולמסלול לפי ימים. חינם ובלי הרשמה.","Save travel and food videos from TikTok and Instagram, and FeedTrip turns them into places on a map and a day-by-day route. Free, no sign-up."],
+["מהפיד לטיול הבא","From feed to your next trip"],
+["תצוגת התיקייה","Folder view"],
+["שכונה","Neighbourhood"],
+["היום הכי שווה","Best day"],
+["גם בסרטון","Also in video"],
+["מהסרטון, קרוב","From video, nearby"],
+["פחות מק״מ","under 1 km"],
+["מחק את","Delete"],
+["מהפיד","from the feed"],
+["לסרטון","To the video"],
+["לפוסט","To the post"],
+["כל המקומות, לפי סדר המסלול","All places, in route order"],
+["הם נשארים גם כאן בפיד","They also stay here in the feed"],
+["מחכים לתיקייה","waiting for a folder"],
+["קפה ומתוקים","Coffee & sweets"],
+["בר ולילה","Bar & nightlife"],
+["אתר","Site"],
+["מוזיאון","Museum"],
+["טבע ונוף","Nature & views"],
+["למחוק את התיקייה","Delete the folder"],
+["עם כל","with all"],
+["המקומות שבה?","places in it?"],
+["בנו מסלול ב-ChatGPT או Claude עם המקומות מהסרטונים, והדביקו כאן","Build a route in ChatGPT or Claude with the places from the videos, and paste it here"],
+["כ־","about "],
+["\"ניווט\" פותח את מפות Google עם כל התחנות של היום, לפי הסדר.","\"Navigate\" opens Google Maps with all of the day's stops, in order."],
+["ייצוא","Export"],
+["נסה שוב לקרוא את הטקסט שעל המסך","Retry reading the on-screen text"],
+["מה נאמר בסרטון","What was said in the video"],
+["יותר מ-11","more than 11"],
+["למשל:","e.g."],
+["הדביקו כאן את המסלול מהצ'ט. למשל:\nיום 1: העיר העתיקה\n09:00 - Colosseum\n13:00 - Roscioli - צהריים","Paste the route from the chat here. For example:\nDay 1: Old Town\n09:00 - Colosseum\n13:00 - Roscioli - lunch"],
+["הדביקו כאן את המסלול מהצ'ט. למשל:\nיום 1: העיר העתיקה\n09:00 - Colosseum - כרטיס מראש\n13:00 - Roscioli - צהריים","Paste the route from the chat here. For example:\nDay 1: Old Town\n09:00 - Colosseum - book ahead\n13:00 - Roscioli - lunch"],
+["מה קרוב ופתוח עכשיו","Near & open now"],["מסדר לפי מרחק מהמיקום שלך ומסמן מה פתוח עכשיו","Sorts by distance from you and marks what is open now"],
+["מסודר מהקרוב לרחוק. שעות פתיחה מוצגות רק כשידועות.","Sorted nearest first. Opening hours are shown only when known."],
+["בלי מיקום אי אפשר למדוד מרחק — מסודר לפי פתוח עכשיו קודם.","Without location there is no distance — sorted by open now first."],
+["מחפש את המיקום שלך…","Finding your location…"],["שעות פתיחה לא ידועות","Opening hours unknown"],
+["כמה קישורים ברצף","Several links in a row"],["סריקת כל הקישורים","Scan all links"],
+["אחד בכל שורה, עד 10. בסוף מאשרים מקומות במסך אחד.","One per line, up to 10. Approve places on one screen at the end."],
+["לא מצאתי קישורים. הדביקו קישור אחד בכל שורה.","No links found. Paste one link per line."],
+["תור סריקה ואישור מהיר","Scan queue & quick approve"],
+["כל קישור נסרק בתורו. בסוף מסמנים אילו מקומות לשמור בתיקייה — מה שלא אושר נשאר בפיד.","Each link is scanned in turn. Then mark which places to save to a folder — unapproved ones stay in the feed."],
+["ממתין בתור","Waiting in queue"],["סורק…","Scanning…"],["✓ לשמור","✓ Save"],["לא לשמור","Skip"],
+["עצירת התור","Stop the queue"],["התור נעצר.","The queue was stopped."],["מקומות מאושרים לתיקייה","approved places to a folder"],["שמירת","Save"],
+["החבר סורק במצלמה ופותח את הטיול","Your friend scans with the camera and opens the trip"],
+["הטיול גדול מכדי להיכנס לקוד QR אחד — שולחים את הקישור עצמו.","This trip is too big for one QR code — send the link itself."],
+["קוד QR לקישור הטיול","QR code for the trip link"],["נמצאו","Found"],
+];
+const FT_SKIP = "script,style,textarea,input,#title,.fname,.vt,.daytitle b,.sharepreview b,.place h3,.place .local,.place .why,.stop b,.fbtn b,.saved";
+function ftTranslateText(t){
+  let out = t;
+  for (const [he,en] of [...FT_EN].sort((a,b)=>b[0].length-a[0].length)) if (out.includes(he)) out = out.split(he).join(en);
+  return out;
+}
+function ftApplyLang(){
+  if (!document.documentElement || !document.body) return;
+  const en = ftLang === "en";
+  document.documentElement.lang = en ? "en" : "he";
+  document.documentElement.dir = en ? "ltr" : "rtl";
+  const btn = document.getElementById("langBtn");
+  if (btn) btn.textContent = en ? "עברית" : "EN";
+  if (!en) return;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const n of nodes){
+    if (!/[א-ת]/.test(n.nodeValue)) continue;
+    if (n.parentElement && n.parentElement.closest(FT_SKIP)) continue;
+    const tr = ftTranslateText(n.nodeValue);
+    if (tr !== n.nodeValue) n.nodeValue = tr;
+  }
+  document.querySelectorAll("[placeholder],[aria-label],[title]").forEach(el=>{
+    if (el.closest("#title,.fname,.vt,.daytitle b,.sharepreview b,.place h3,.stop b,.fbtn b")) return;
+    for (const a of ["placeholder","aria-label","title"]){
+      const v = el.getAttribute(a);
+      if (v && /[א-ת]/.test(v)) el.setAttribute(a, ftTranslateText(v));
+    }
+  });
+}
+let ftObsTimer = null;
+if (typeof MutationObserver !== "undefined" && document.documentElement)
+  new MutationObserver(()=>{ if (ftLang !== "en") return; clearTimeout(ftObsTimer); ftObsTimer = setTimeout(ftApplyLang, 30); })
+    .observe(document.documentElement, { childList:true, subtree:true, characterData:true });
+document.addEventListener("DOMContentLoaded", ()=>{
+  const btn = document.getElementById("langBtn");
+  if (btn) btn.addEventListener("click", ()=>{
+    ftLang = ftLang === "en" ? "he" : "en";
+    try { localStorage.setItem(FT_LANG_KEY, ftLang); } catch {}
+    location.reload();
+  });
+  ftApplyLang();
+});
+ftApplyLang();
 </script>
 </body>
+
 </html>

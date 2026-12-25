@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><clipPath id="c"><rect width="512" height="512" rx="116"/></clipPath></defs><g clip-path="url(#c)"><rect width="512" height="512" fill="#F1ECFF"/><circle cx="256" cy="480" r="235" fill="#E6DEFB"/><ellipse cx="256" cy="430" rx="70" ry="16" fill="#D6CCF2"/></g><g transform="translate(116 52) scale(4.375)"><path d="M32 4C18 4 7 15 7 29c0 19 25 45 25 45s25-26 25-45C57 15 46 4 32 4z" fill="#FF8FA3"/><ellipse cx="18.5" cy="35" rx="4.5" ry="2.6" fill="#FFC9D4"/><ellipse cx="45.5" cy="35" rx="4.5" ry="2.6" fill="#FFC9D4"/><circle cx="24" cy="28" r="3.4" fill="#3B3654"/><circle cx="40" cy="28" r="3.4" fill="#3B3654"/><circle cx="25.3" cy="26.8" r="1.1" fill="#fff"/><circle cx="41.3" cy="26.8" r="1.1" fill="#fff"/><path d="M26.5 36.5q5.5 4.6 11 0" stroke="#3B3654" stroke-width="2.6" fill="none" stroke-linecap="round"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- FeedTrip app icon, purpose any.
+       Square SVG icon (text file) so it can ship via GitHub text-only push;
+       Chrome rasterizes it for install/WebAPK. Symbol traced from Rafi's
+       source image; coral #F8645C on white, matching icon-512.png. -->
+  <rect width="512" height="512" fill="#FFFFFF"/>
+  <g transform="translate(79.1 38.5) scale(2.9)">
+    <path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/>
+    <path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/>
+    <path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/>
+    <path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
+  </g>
+</svg>
