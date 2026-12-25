@@ -870,6 +870,19 @@ button.primary,.save-all,.sharemain{min-height:48px;padding:12px 20px;font-size:
 .morerow .ic{width:44px;height:44px;border-radius:var(--r-sm);font-size:var(--t-lg)}
 .sheet{border-radius:var(--r-lg) var(--r-lg) 0 0}
 .morever,.appfoot{padding:16px 8px 4px}
+/* v1.75 route-type selector: generic button is inline-flex row + nowrap, which
+   laid icon/title/description side by side, overlapping and clipping text.
+   Cards are a centered column; every line wraps inside the card. */
+.rtgrid{align-items:stretch}
+.rtype{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  width:100%;min-width:0;box-sizing:border-box;white-space:normal;gap:0;
+  padding:14px 8px 12px;text-align:center}
+.rtype .ric{flex:none;width:28px;height:28px}
+.rtype .ric svg{display:block;width:28px;height:28px}
+.rtype .rt,.rtype .rd{display:block;width:100%;min-width:0;text-align:center;
+  white-space:normal;overflow-wrap:break-word;word-break:normal}
+.rtype .rt{line-height:1.25}
+.rtype .rd{font-size:12px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -883,7 +896,7 @@ button.primary,.save-all,.sharemain{min-height:48px;padding:12px 20px;font-size:
   </div>
   <div class="sword">Feed<span>Trip</span></div>
   <div class="stag">מהסרטון לטיול</div>
-  <div class="sver">FeedTrip v1.73</div>
+  <div class="sver">FeedTrip v1.75</div>
 </div>
 <main class="app">
   <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg><h1 dir="ltr">Feed<span class="trip">Trip</span></h1></div></header>
@@ -1028,10 +1041,13 @@ async function scanCore(url, onSay){
   // its old short list forever — the 7-restaurant reel kept returning its cached 3. Re-run the
   // caption merge on the stored caption, or rescan fresh when no caption was stored.
   const cached = (state.feed || []).find(v => v.places?.length && (v.source?.url || "").replace(/\?.*$/, "") === url.replace(/\?.*$/, ""));
-  if (cached && cached.scanV >= 2) return { j: cached, cached: true };
+  // v1.74: scanV=2 froze incomplete merges (reel stuck at 3/7 live). Re-merge while the
+  // caption still names more @mentions than places we hold, whatever scanV says.
+  const mentions = (cached?.source?.caption?.match(/@[A-Za-z0-9._]{3,40}/g) || []).length;
+  if (cached && cached.scanV >= 3 && mentions <= cached.places.length) return { j: cached, cached: true };
   if (cached?.source?.caption) {
     await mergeCaptionPlaces(cached).catch(() => 0);
-    cached.scanV = 2; saveFeed();
+    cached.scanV = 3; saveFeed();
     return { j: cached, cached: true };
   }
   scanCtl = new AbortController(); scanTimedOut = false;
@@ -1056,7 +1072,7 @@ async function scanCore(url, onSay){
       await ocrVideo(j, { silent: true, signal: scanCtl.signal });
     }
     if (!j.places.length) return { partial: j.ocrPartial ? j : null, error: j.ocrEmpty ? "בכיתוב אין שמות של מקומות, ולא הצלחתי לקרוא טקסט מהתמונות של הסרטון — אולי הוא קטן או מטושטש מדי." : j.ocrFailed ? "בכיתוב אין שמות של מקומות, ולא הצלחתי להוריד את הסרטון כדי לקרוא את הטקסט שבו. נסה שוב בעוד דקה." : j.ocrPartial ? "לא מצאתי שמות של מקומות בכיתוב ובתמונות הפוסט." : "קראתי את הכיתוב ואת הטקסט שבסרטון, ולא מצאתי בהם שמות של מקומות." };
-    j.key = vidKey(j); j.scanV = 2;
+    j.key = vidKey(j); j.scanV = 3;
     if (j.geocoder === "google") { state.google = true; j.places.forEach(p => { if (p.source === "google" || p.lat || p.img) p.gTried = true; }); } else if (j.geocoder === "device") state.google = false;
     return { j };
   } catch (e) {
@@ -1577,8 +1593,15 @@ async function locateOne(p, city, center, fast = false){
   const want = toks(p.name);
   if ((/[֐-׿]/.test(p.name) && !inIsrael(city)) || !want.length) return "skip";
   if (want.length === 1 && JUNK1.has(want[0])) return "none";
-  const feats = await photon(`${p.name} ${city}`, center, 8, "", fast ? 2 : 3);
+  let feats = await photon(`${p.name} ${city}`, center, 8, "", fast ? 2 : 3);
   if (feats === null) return "retry";
+  // v1.74: glued handles (@flatironsteak, @themayfairkitchen) return nothing from Photon
+  // as one token. Retry with the token split before a common tail word / leading "the" off.
+  if (!feats.length && want.length === 1) {
+    const split = want[0].replace(/^the(?=[a-z]{4})/, "")
+      .replace(/(kitchen|restaurant|steak|house|market|garden|street|square|museum|palace|tower|bridge|iron|fair|cafe|bar|park)$/, " $1").trim();
+    if (split !== want[0]) feats = await photon(`${split} ${city}`, center, 8, "", fast ? 2 : 3) || [];
+  }
   // v1.53: score every result instead of taking the first loose match. The name must match the
   // place's own name — matching locality/district let any POI in "Bali" verify the junk "fi BALI".
   // A single token passes only as the whole name ("DU PAIN" -> pain) or a long distinctive word
@@ -1608,7 +1631,9 @@ async function locateOne(p, city, center, fast = false){
   }
   if (!best) return "none";
   const hit = best.f, pr = hit.properties;
-  if (pr.name && norm(pr.name).replace(/\s+/g, "").replace(/^the/, "").replace(/s$/, "") === want.join("").replace(/^the/, "").replace(/s$/, "") && pr.name !== p.name) p.name = pr.name;
+  const joinedGot = norm(pr.name || "").replace(/\s+/g, "").replace(/^the/, "").replace(/s$/, "");
+  const joinedWant = want.join("").replace(/^the/, "").replace(/s$/, "");
+  if (pr.name && pr.name !== p.name && (joinedGot === joinedWant || joinedWant.startsWith(joinedGot) || joinedGot.startsWith(joinedWant))) p.name = pr.name;
   p.lng = hit.geometry.coordinates[0]; p.lat = hit.geometry.coordinates[1];
   p.area = pr.locality || pr.district || pr.suburb || "";
   p.osm = `${pr.osm_key || ""}=${pr.osm_value || ""}`;
@@ -2145,10 +2170,10 @@ function fixCities(){
 // Positive answers keep 180 days, negatives 14 (OSM grows; a place missing today may exist soon).
 // v1.66: one-time purge of negative entries — names rejected before the mentions fix
 // (or by a flaky lookup) were blocked for 14 days and would keep the reel at 3.
-if (store.get("ftm_verify_v", 0) < 2) {
+if (store.get("ftm_verify_v", 0) < 3) {
   const all = store.get("ftm_verify", {});
   for (const k of Object.keys(all)) if (!all[k].ok) delete all[k];
-  store.set("ftm_verify", all); store.set("ftm_verify_v", 2);
+  store.set("ftm_verify", all); store.set("ftm_verify_v", 3);
 }
 const verifyCache = {
   get(name, city) {
@@ -2196,15 +2221,17 @@ async function mergeCaptionPlaces(j){
   const joined = n => norm(n).replace(/\s+/g, "");
   const have = new Set(j.places.map(p => joined(p.name)));
   const cands = captionCandidates(j.source.caption, j.source.author).filter(n => !have.has(joined(n)));
-  if (!cands.length) return 0;
-  const found = await verifyCandidates(cands, city, j.places);
+  const diag = { captionLen: j.source.caption.length, mentions: (j.source.caption.match(/@[A-Za-z0-9._]{3,40}/g) || []), have: j.places.map(p => p.name), cands };
+  if (!cands.length) { console.info("[FeedTrip caption]", diag, "no new candidates"); return 0; }
+  const found = await verifyCandidates(cands, city, j.places, diag);
+  console.info("[FeedTrip caption]", diag, "found:", found.map(p => p.name));
   found.forEach(p => j.places.push({ ...p, id: "c" + (j.places.length + 1), from: "caption" }));
   // A Hebrew description with no location abroad ("רשת בשר...") is not a place; the verified
   // mention for it just joined. Drop unverified Hebrew-only names outside Israel.
   if (found.length && !inIsrael(city)) j.places = j.places.filter(p => p.lat || !/[֐-׿]/.test(p.name));
   return found.length;
 }
-async function verifyCandidates(names, city, existing){
+async function verifyCandidates(names, city, existing, diag){
   const center = await cityCenter(city);
   if (!center) return [];
   const have = existing.map(p => toks(p.name));
@@ -2216,7 +2243,10 @@ async function verifyCandidates(names, city, existing){
     const t = toks(n);
     return t.length && !t.every(w => cityToks.has(w)) && !(t.length === 1 && JUNK1.has(t[0])) && !have.some(h => dup(t, h));
   });
-  queue = queue.filter(n => { const t = toks(n); return !queue.some(m => m !== n && toks(m).length > t.length && t.every(w => toks(m).some(x => tokMatch(w, x)))); });
+  // v1.74: only drop the shorter form next to a longer MULTI-token name. Next to a glued
+  // handle ("flatiron" beside "flatironsteak") the short form is the one Photon can find.
+  queue = queue.filter(n => { const t = toks(n); return !queue.some(m => m !== n && toks(m).length > Math.max(t.length, 1) && t.every(w => toks(m).some(x => tokMatch(w, x)))); });
+  if (diag) diag.queue = [...queue];
   const found = [];
   const worker = async () => {
     while (queue.length) {
@@ -2224,14 +2254,14 @@ async function verifyCandidates(names, city, existing){
       const cached = verifyCache.get(p.name, city);
       if (cached) {
         if (cached.ok) { Object.assign(p, { lat: cached.lat, lng: cached.lng, area: cached.area, osm: cached.osm, address: cached.address, conf: cached.conf }); }
-        else continue;
+        else { if (diag) (diag.rejected ||= []).push(p.name + " (negative-cache)"); continue; }
       } else {
         let r = /[֐-׿]/.test(p.name) && !inIsrael(city) ? "none" : await locateOne(p, city, center, true).catch(() => "none");
         // Wikipedia fallback only for names that look like proper places — it cost two fetches
         // per junk candidate and its loose title match verified names OSM had rightly rejected.
         if (r !== "ok" && (toks(p.name).length >= 2 || /^[A-ZÀ-Þ]/.test(p.name))) r = await findPhoto(p, city).catch(() => "none");
         verifyCache.set(p.name, city, r === "ok" && p.lat ? p : null);
-        if (r !== "ok") continue;
+        if (r !== "ok") { if (diag) (diag.rejected ||= []).push(p.name); continue; }
       }
       if (p.lat && !found.some(f => dup(toks(f.name), toks(p.name)))) found.push(p);
     }
