@@ -718,7 +718,7 @@ body.viewonly #mainNav{display:none!important}
 .vid{flex:none;width:100%}
 .vbtn{width:100%;gap:0;text-align:start;background:var(--surface);border:1px solid var(--line);
   border-radius:16px;overflow:hidden;padding-bottom:14px}
-.vframe{width:100%;height:132px;border-radius:0;background:var(--navy)}
+.vframe{position:relative;width:100%;height:132px;border-radius:0;background:var(--navy);display:grid;place-items:center}.vfallback{font-size:44px;opacity:.9}.vframe .vthumb{position:absolute;inset:0}
 .vthumb{width:100%;height:100%;object-fit:cover;display:block}
 .vbtn .vt{padding:12px 16px 2px;font-size:17px;font-weight:800;color:var(--ink)}
 .vbtn .sub{padding:0 16px;font-size:13px;color:var(--teal);font-weight:700}
@@ -771,7 +771,7 @@ body.viewonly #mainNav{display:none!important}
 </div>
 <main class="app">
   <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg><h1 dir="ltr">Feed<span class="trip">Trip</span></h1></div>
-    <div class="hdr"><button class="langbtn" id="langBtn" type="button" aria-label="Language / שפה">EN</button><span class="count" id="ver">v1.47</span><button class="addbtn" id="addBtn" type="button" aria-expanded="false" aria-controls="addBox" aria-label="הוספת קישור לסרטון"><span aria-hidden="true">+</span></button></div></header>
+    <div class="hdr"><button class="langbtn" id="langBtn" type="button" aria-label="Language / שפה">EN</button><span class="count" id="ver">v1.48</span><button class="addbtn" id="addBtn" type="button" aria-expanded="false" aria-controls="addBox" aria-label="הוספת קישור לסרטון"><span aria-hidden="true">+</span></button></div></header>
 
 
   <div class="addbox" id="addBox" hidden>
@@ -846,7 +846,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 let quotaWarned = false;
 const store = { get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},
   set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }
-    catch{ if (!quotaWarned) { quotaWarned = true; setStatus("האחסון במכשיר מלא, אז השמירה האחרונה לא נשמרה. כדאי למחוק סרטונים ישנים מהפיד או לייצא טיול ל-JSON.", true); } return false; } } };
+    catch{ if (!quotaWarned) { quotaWarned = true; setStatus("האחסון במכשיר מלא, אז השמירה האחרונה לא נשמרה. כדאי למחוק סרטונים ישנים מהפיד.", true); } return false; } } };
 // Only http(s) links from server/imported data may reach href/src (blocks javascript: and friends).
 const safeUrlRaw = u => { if (!u || !String(u).trim()) return ""; try { const x = new URL(String(u).trim(), location.href); return (x.protocol === "https:" || x.protocol === "http:") ? x.href : ""; } catch { return ""; } };
 const safeUrl = u => esc(safeUrlRaw(u));
@@ -914,7 +914,7 @@ async function scanCore(url, onSay){
       say(j.places.length ? "קורא גם את הטקסט שעל תמונות הפוסט…" : "בכיתוב אין שמות של מקומות, אז אני קורא את הטקסט שמופיע בסרטון עצמו…");
       await ocrVideo(j, { silent: true, signal: scanCtl.signal });
     }
-    if (!j.places.length) return { partial: j.ocrPartial ? j : null, error: j.ocrEmpty ? "בכיתוב אין שמות של מקומות, ולא הצלחתי לקרוא טקסט מהתמונות של הסרטון — אולי הוא קטן או מטושטש מדי." : j.ocrFailed ? "בכיתוב אין שמות של מקומות, ולא הצלחתי להוריד את הסרטון כדי לקרוא את הטקסט שבו. נסה שוב בעוד דקה." : j.ocrPartial ? "לא מצאתי שמות של מקומות בכיתוב ובתמונה הראשונה של הפוסט. מאינסטגרם אפשר לקרוא כרגע רק את התמונה הראשונה." : "קראתי את הכיתוב ואת הטקסט שבסרטון, ולא מצאתי בהם שמות של מקומות." };
+    if (!j.places.length) return { partial: j.ocrPartial ? j : null, error: j.ocrEmpty ? "בכיתוב אין שמות של מקומות, ולא הצלחתי לקרוא טקסט מהתמונות של הסרטון — אולי הוא קטן או מטושטש מדי." : j.ocrFailed ? "בכיתוב אין שמות של מקומות, ולא הצלחתי להוריד את הסרטון כדי לקרוא את הטקסט שבו. נסה שוב בעוד דקה." : j.ocrPartial ? "לא מצאתי שמות של מקומות בכיתוב ובתמונות הפוסט." : "קראתי את הכיתוב ואת הטקסט שבסרטון, ולא מצאתי בהם שמות של מקומות." };
     j.key = vidKey(j);
     if (j.geocoder === "google") { state.google = true; j.places.forEach(p => { if (p.source === "google" || p.lat || p.img) p.gTried = true; }); } else if (j.geocoder === "device") state.google = false;
     return { j };
@@ -1551,11 +1551,11 @@ async function findPhoto(p, city){
   if (!p.lat && pg.coordinates?.[0]) { p.lat = pg.coordinates[0].lat; p.lng = pg.coordinates[0].lon; }
   return "ok";
 }
-// Second chance for a real photo: free photos on Wikimedia Commons taken right where the place is (within ~150 m).
+// Second chance: Wikimedia Commons photos naming the place (within 1 km), or surroundings within 250 m.
 // A photo whose title names the place is the place itself; otherwise it is labelled as a photo of the surroundings.
 const NOT_PHOTO = /\b(map|plan|logo|diagram|coat of arms|flag|svg|scheme|schema|karte|mappa|seal|icon|sign)\b/i;
 async function commonsNear(p){
-  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoord=${p.lat}|${p.lng}&ggsradius=150&ggslimit=20&ggsnamespace=6&prop=imageinfo|coordinates&iiprop=url|mime|extmetadata&iiurlwidth=480&iiextmetadatafilter=Artist`;
+  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoord=${p.lat}|${p.lng}&ggsradius=1000&ggslimit=30&ggsnamespace=6&prop=imageinfo|coordinates&iiprop=url|mime|extmetadata&iiurlwidth=480&iiextmetadatafilter=Artist`;
   let pages;
   try { const r = await fetch(u, { signal: AbortSignal.timeout(7000) }); if (!r.ok) return "retry"; pages = Object.values((await r.json()).query?.pages || {}); } catch { return "retry"; }
   const want = toks(p.name);
@@ -1568,15 +1568,17 @@ async function commonsNear(p){
     const named = want.length > 0 && sameName(want, new Set(toks(title)));
     return { ii, title, km, named };
   }).filter(Boolean).sort((a, b) => (b.named - a.named) || (a.km - b.km));
-  const best = cands.find(x => !(p.imgBad || []).includes(x.ii.thumburl));
+  const best = cands.find(x => (x.named || x.km <= 0.25) && !(p.imgBad || []).includes(x.ii.thumburl));
   if (!best) return "none";
   p.img = best.ii.thumburl; p.imgSrc = best.ii.descriptionurl; p.imgFrom = "commons"; p.imgNear = !best.named;
   const by = (best.ii.extmetadata?.Artist?.value || "").replace(/<[^>]+>/g, "").trim();
   p.imgBy = by.length > 28 ? by.slice(0, 26) + "…" : by;
   return "ok";
 }
+const photoRetried = new Set();
 async function nearPhotos(places, onDone){
-  const todo = places.filter(p => !p.img && p.lat && !p.nearTried);
+  const todo = places.filter(p => !p.img && p.lat && (!p.nearTried || !photoRetried.has("n:" + key(p))));
+  todo.forEach(p => { if (p.nearTried) photoRetried.add("n:" + key(p)); });
   if (!todo.length) return;
   const queue = [...todo];
   const worker = async () => { while (queue.length) { const p = queue.shift(); const r = await commonsNear(p).catch(() => "retry"); if (r !== "retry") p.nearTried = true; if (r === "ok") onDone(); } };
@@ -1584,7 +1586,8 @@ async function nearPhotos(places, onDone){
   onDone();
 }
 async function photoPlaces(places, city, onDone){
-  const todo = places.filter(p => !p.img && !p.imgTried);
+  const todo = places.filter(p => !p.img && (!p.imgTried || !photoRetried.has("w:" + key({ name: p.name, city: p.city || city || "" }))));
+  todo.forEach(p => { if (p.imgTried) photoRetried.add("w:" + key({ name: p.name, city: p.city || city || "" })); });
   if (!todo.length || photographingNow.has(places)) return;
   photographingNow.add(places);
   try {
@@ -2033,7 +2036,7 @@ async function ocrVideo(v, { silent = false, signal } = {}){
       saveFeed(); render(); locateCurrent();
       const pics = images.length > 1 ? `${images.length} תמונות` : "תמונה אחת";
       setStatus((found.length ? `מצאתי עוד ${found.length} מקומות בטקסט שעל המסך: ${found.map(p => p.name).join(", ")}.` : `קראתי את הטקסט שעל המסך (${pics}), ולא מצאתי בו מקומות חדשים.`)
-        + (partial ? " מאינסטגרם אפשר לקרוא כרגע רק את התמונה הראשונה של הפוסט." : ""));
+        + (partial ? "" : ""));
     }
     return found.length;
   } catch (e) {
@@ -2161,7 +2164,7 @@ function folderTiles(f){
 function placeHTML(p, i, city, inFolder){
   const f = inFolder ? null : folderOf(withCity(p));
   const c = catOf(p);
-  const creditTxt = p.imgFrom === "commons" ? `${p.imgNear ? "צילום מהסביבה" : "תמונה"} · ויקישיתוף${p.imgBy ? " · " + esc(p.imgBy) : ""}` : p.imgBy ? "תמונה: גוגל · " + esc(p.imgBy) : "תמונה: ויקיפדיה";
+  const creditTxt = p.imgFrom === "commons" ? `${p.imgNear ? "צילום מהסביבה" : "תמונה"} · ויקישיתוף${p.imgBy ? " · " + esc(p.imgBy) : ""}` : (p.imgFrom === "wiki" || p.wiki) ? "תמונה: ויקיפדיה" : "תמונה: גוגל" + (p.imgBy ? " · " + esc(p.imgBy) : "");
   const credit = p.img ? (safeUrl(p.imgSrc) ? `<a class="credit" href="${safeUrl(p.imgSrc)}" target="_blank" rel="noopener" data-stop>${creditTxt}</a>` : `<span class="credit">${creditTxt}</span>`) : "";
   const line = [nearBadge(p), `<span class="cat-inline cat-${c}">${catIcon(c)}${CATS[c].label}</span>`, inFolder && p.city ? esc(HE_CITY[p.city] || p.city) : "", areaOf(p) ? esc(areaOf(p)) : (p.neighborhood ? esc(p.neighborhood) : ""), p.price ? esc(p.price) : ""].filter(Boolean).join(" · ");
   const open = state.open === p;
@@ -2256,7 +2259,7 @@ function renderFeedBar(){
   el.innerHTML = `<div class="feedhead"><b>הסרטונים שלך</b><span class="sub">${state.feed.length} ${state.feed.length === 1 ? "סרטון" : "סרטונים"}</span></div>
     <ul class="vids">${state.feed.map(v => {
       const on = v === state.res && state.tab !== "folders";
-      return `<li class="vid ${on ? "on" : ""}"><button class="vbtn" data-video="${esc(v.key)}" aria-current="${on}"><span class="vframe">${v.source?.thumbnail ? `<img class="vthumb" src="${safeUrl(v.source.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span><span class="vt">${esc(cleanTitle(v.title))}</span><span class="sub">${v.places.length} מקומות${v.city ? " · " + esc(HE_CITY[v.city] || v.city) : ""}</span></button><button class="vdel" data-delvideo="${esc(v.key)}" aria-label="מחק את הסרטון מהפיד">✕</button></li>`;
+      return `<li class="vid ${on ? "on" : ""}"><button class="vbtn" data-video="${esc(v.key)}" aria-current="${on}"><span class="vframe"><span class="vfallback" aria-hidden="true">📍</span>${v.source?.thumbnail ? `<img class="vthumb" src="${safeUrl(v.source.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span><span class="vt">${esc(cleanTitle(v.title))}</span><span class="sub">${v.places.length} מקומות${v.city ? " · " + esc(HE_CITY[v.city] || v.city) : ""}</span></button><button class="vdel" data-delvideo="${esc(v.key)}" aria-label="מחק את הסרטון מהפיד">✕</button></li>`;
     }).join("")}</ul>`;
 }
 
@@ -2641,7 +2644,7 @@ function moreSheetHTML(){
     + row("lang", "א", "שפה", "עברית / English")
     + row("dark", "◐", "מצב כהה", "לפי הגדרת הטלפון")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever">FeedTrip v1.47</p>
+    + `<p class="morever">FeedTrip v1.48</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
@@ -3074,7 +3077,7 @@ const FT_EN = [
 ["ולא מצאתי בו מקומות חדשים.","and found no new places in it."],
 ["קראתי את הטקסט שעל המסך","I read the on-screen text"],
 ["תמונות ומיקומים מ־Google לא זמינים כרגע (שגיאת מפתח בשרת), אז אני משתמש בוויקיפדיה ובוויקישיתוף.","Google photos and locations are unavailable right now (server key error), so I am using Wikipedia and Wikimedia Commons."],
-["האחסון במכשיר מלא, אז השמירה האחרונה לא נשמרה. כדאי למחוק סרטונים ישנים מהפיד או לייצא טיול ל-JSON.","Device storage is full, so the last save did not stick. Delete old videos from the feed or export a trip to JSON."],
+["האחסון במכשיר מלא, אז השמירה האחרונה לא נשמרה. כדאי למחוק סרטונים ישנים מהפיד או לייצא טיול ל-JSON.","Device storage is full, so the last save did not stick. Delete old videos from the feed."],
 ["הקישור לטיול פגום או חלקי. בקשו מהשולח לשלוח אותו שוב, בשלמותו.","The trip link is damaged or partial. Ask the sender to resend it in full."],
 ["בודק אילו מהשמות הם מקומות אמיתיים בעיר…","Checking which names are real places in the city…"],
 ["מאתר מיקום ואזור ל־","Locating and zoning"],
@@ -3246,6 +3249,7 @@ const FT_EN = [
 ["כל קישור נסרק בתורו. בסוף מסמנים אילו מקומות לשמור בתיקייה — מה שלא אושר נשאר בפיד.","Each link is scanned in turn. Then mark which places to save to a folder — unapproved ones stay in the feed."],
 ["ממתין בתור","Waiting in queue"],["סורק…","Scanning…"],["✓ לשמור","✓ Save"],["לא לשמור","Skip"],
 ["עצירת התור","Stop the queue"],["התור נעצר.","The queue was stopped."],["מקומות מאושרים לתיקייה","approved places to a folder"],["שמירת","Save"],
+["לא מצאתי שמות של מקומות בכיתוב ובתמונות הפוסט.","No place names in the caption or the post images."],
 ["החבר סורק במצלמה ופותח את הטיול","Your friend scans with the camera and opens the trip"],
 ["הטיול גדול מכדי להיכנס לקוד QR אחד — שולחים את הקישור עצמו.","This trip is too big for one QR code — send the link itself."],
 ["קוד QR לקישור הטיול","QR code for the trip link"],["נמצאו","Found"],["הדביקו קישור לסרטון","Paste a video link"],["בית","Home"],["טיולים","Trips"],["עוד","More"],
