@@ -910,6 +910,9 @@ const extractUrls = s => [...new Set((String(s || "").match(/https?:\/\/[^\s"'<>
 /* One scan, no UI decisions: returns {j} on success or {error, needsPin, setup} — scan() and the queue share it. */
 async function scanCore(url, onSay){
   const say = onSay || setStatus;
+  // v1.52 speed: same link already scanned (places found) returns instantly — no Apify, no OCR.
+  const cached = (state.feed || []).find(v => v.places?.length && (v.source?.url || "").replace(/\?.*$/, "") === url.replace(/\?.*$/, ""));
+  if (cached) return { j: cached, cached: true };
   scanCtl = new AbortController(); scanTimedOut = false;
   const scanTimer = setTimeout(() => { scanTimedOut = true; scanCtl?.abort(); }, 90000);
   try {
@@ -1658,7 +1661,7 @@ function locateCurrent(){
 /* ---- read the text on screen: video frames, TikTok photo posts and screenshots ----
    Text recognition (Tesseract) runs on the phone, free. Only names that turn out to be real places
    near the city (OpenStreetMap or Wikipedia) are added, so OCR noise never becomes a "place". */
-let tessP = null, workerP = null, ocrNow = false;
+let tessP = null, workerP = null, worker2P = null, ocrNow = false;
 function loadTess(){
   return tessP ||= new Promise((res, rej) => {
     const sc = document.createElement("script");
@@ -1671,7 +1674,16 @@ function loadTess(){
 // next scan build a fresh one. Explicit CDN paths keep the worker/core/lang data on the hosts the
 // CSP already allows (script-src/connect-src: cdn.jsdelivr.net).
 const ocrTimeout = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(what)), ms))]);
-async function ocrWorker(){
+async function ocrWorker(second = false){
+  if (second) {
+    if (worker2P) return worker2P;
+    const T2 = await loadTess();
+    worker2P = ocrTimeout(T2.createWorker(["heb", "eng"], 1, {
+      workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/dist/worker.min.js",
+      corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.1.0",
+    }), 90000, "ocr-worker-timeout").catch(e => { worker2P = null; throw e; });
+    return worker2P;
+  }
   if (workerP) return workerP;
   const T = await loadTess();
   // langPath stays unset on purpose: the library default already points at the per-language
@@ -1684,7 +1696,7 @@ async function ocrWorker(){
 }
 async function ocrRecognize(w, img){
   try { return await ocrTimeout(w.recognize(img), 60000, "ocr-timeout"); }
-  catch (e) { if (e.message === "ocr-timeout") { workerP = null; try { w.terminate(); } catch {} } throw e; }
+  catch (e) { if (e.message === "ocr-timeout") { workerP = null; worker2P = null; try { w.terminate(); } catch {} } throw e; }
 }
 // Frames for reading: the video is scanned quickly at low resolution, and a frame is kept each time the bright
 // text on screen changes (a new caption appears), instead of at fixed times that can miss a caption.
@@ -1709,18 +1721,20 @@ async function videoFrames(blob){
       sx.drawImage(vid, 0, 0, sw, sh);
       const d = sx.getImageData(0, 0, sw, sh).data, mask = new Uint8Array(sw * sh);
       for (let k = 0; k < mask.length; k++) { const r = d[k*4], g = d[k*4+1], b = d[k*4+2], mn = Math.min(r, g, b), mx = Math.max(r, g, b); mask[k] = ((mn > 175 && mx - mn < 60) || (mx > 180 && mx - mn > 80)) ? 1 : 0; }
-      let diff = 0; if (prev) for (let k = 0; k < mask.length; k++) diff += mask[k] !== prev[k];
-      if (!prev || diff / mask.length > 0.004 || t - lastT > 3) { times.push(t); lastT = t; }
-      prev = mask;
+      let diff = 0, bright = 0; for (let k = 0; k < mask.length; k++) { bright += mask[k]; if (prev) diff += mask[k] !== prev[k]; }
+      // v1.52: skip frames with almost no caption pixels, and near-duplicates of the last kept frame.
+      const hasText = bright / mask.length > 0.0015;
+      if (hasText && (!prev || diff / mask.length > 0.006) && t - lastT >= 0.9) { times.push(t); lastT = t; }
+      if (hasText) prev = mask;
     }
-    // at most 24 frames, spread over the video
-    const pick = times.length <= 24 ? times : Array.from({ length: 24 }, (_, i) => times[Math.round(i * (times.length - 1) / 23)]);
+    // at most 14 frames, spread over the video (was 24: OCR time is linear in frames)
+    const pick = times.length <= 14 ? times : Array.from({ length: 14 }, (_, i) => times[Math.round(i * (times.length - 1) / 13)]);
     // 2) the kept frames at reading resolution
-    const W = Math.min(1080, Math.max(720, vw)), H = Math.round(vh * W / vw);
+    const W = Math.min(864, Math.max(640, vw)), H = Math.round(vh * W / vw);
     const c = document.createElement("canvas"); c.width = W; c.height = H;
     const ctx = c.getContext("2d");
     const frames = [];
-    for (const t of pick) { await seek(t); ctx.drawImage(vid, 0, 0, W, H); frames.push(c.toDataURL("image/jpeg", 0.9)); }
+    for (const t of pick) { await seek(t); ctx.drawImage(vid, 0, 0, W, H); frames.push(c.toDataURL("image/jpeg", 0.82)); }
     return frames;
   } finally { URL.revokeObjectURL(url); }
 }
@@ -1733,7 +1747,7 @@ async function ocrVariants(src){
   // Remote photo-post pictures: ask for CORS first so the canvas stays readable; fall back to a plain
   // load (the canvas may then be tainted and getImageData throws — the caller handles that).
   const img = /^https?:/.test(src) ? await load(true).catch(() => load(false)) : await load(false);
-  const scale = Math.min(2, Math.max(1, 1080 / (img.naturalWidth || 1080)));
+  const scale = Math.min(1.5, Math.max(1, 900 / (img.naturalWidth || 900)));
   const W = Math.round(img.naturalWidth * scale), H = Math.round(img.naturalHeight * scale);
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d", { willReadFrequently: true });
@@ -1760,11 +1774,11 @@ async function ocrVariants(src){
   const pad = 24, pc = document.createElement("canvas"); pc.width = W + pad * 2; pc.height = H + pad * 2;
   const px2 = pc.getContext("2d");
   const out = [];
-  for (const px of [iso, grey]) {
+  [iso, grey].forEach((px, i) => {
     x.putImageData(new ImageData(px, W, H), 0, 0);
     px2.fillStyle = "#fff"; px2.fillRect(0, 0, pc.width, pc.height); px2.drawImage(c, pad, pad);
-    out.push(pc.toDataURL("image/png"));
-  }
+    out.push(i ? pc.toDataURL("image/jpeg", 0.85) : pc.toDataURL("image/png"));
+  });
   return out;
 }
 // Lines the reader is fairly sure about; low-confidence words (texture read as letters) are dropped.
@@ -1776,24 +1790,25 @@ function goodLines(data){
     .filter((t, i) => t && (lines[i].confidence ?? 70) >= 30);
 }
 async function ocrImages(images, onProgress, signal){
-  const w = await ocrWorker();
-  const mode = async m => { try { await w.setParameters({ tessedit_pageseg_mode: m, preserve_interword_spaces: "1" }); } catch {} };
+  // v1.52 speed: two Tesseract workers in parallel on capable devices (frames are independent),
+  // tighter second-pass threshold, 120s deadline, and early stop once enough place candidates
+  // were read — later frames of a list video mostly repeat names already seen.
+  const parallel = images.length > 5 && (navigator.hardwareConcurrency || 4) >= 4;
+  const workers = [await ocrWorker()];
+  if (parallel) { try { workers.push(await ocrWorker(true)); } catch { /* one worker still works */ } }
   const lines = new Set();
   const add = arr => {
     arr.forEach(l => lines.add(l));
-    // a name split over two caption lines ("bamboo house" / "in Sidemen") is tried joined as well
     for (let i = 0; i + 1 < arr.length; i++) if (arr[i].split(" ").length <= 3 && arr[i+1].split(" ").length <= 3) lines.add(arr[i] + " " + arr[i+1]);
   };
   const letters = arr => arr.join("").replace(/[^\p{L}]/gu, "").length;
-  const deadline = Date.now() + 240000;   // a long video must not spin forever on a phone
-  for (let i = 0; i < images.length; i++) {
-    throwIfAborted(signal);
-    if (Date.now() > deadline) break;
-    onProgress?.(i, images.length);
+  const deadline = Date.now() + 120000;
+  let next = 0, doneCount = 0, stop = false;
+  const runOne = async (w, i) => {
+    const mode = async m => { try { await w.setParameters({ tessedit_pageseg_mode: m, preserve_interword_spaces: "1" }); } catch {} };
     let variants;
     try { variants = await ocrVariants(images[i]); }
     catch {
-      // Tainted canvas (remote picture without CORS): fetch the bytes and retry from a data URL.
       variants = [images[i]];
       try {
         const blob = await (await fetch(images[i])).blob();
@@ -1801,24 +1816,31 @@ async function ocrImages(images, onProgress, signal){
         variants = await ocrVariants(dataUrl);
       } catch {}
     }
-    // The isolated version (automatic layout) finds white/coloured captions and stickers. The grey
-    // version (one block) catches dark-on-light text — try it whenever the first pass found little,
-    // not only when it found nothing: a frame can hold both a white title and a dark name plate.
     throwIfAborted(signal);
     await mode("3");
     const first = goodLines((await ocrRecognize(w, variants[0])).data);
     add(first);
     let found = letters(first);
-    if (variants[1] && (found < 40 || first.length < 2)) {
+    if (variants[1] && (found < 25 || first.length < 2)) {
       throwIfAborted(signal);
       await mode("6");
       const second = goodLines((await ocrRecognize(w, variants[1])).data);
       add(second); found += letters(second);
     }
-    // Last resort for text both clean-ups destroy (gradients, busy stickers): the original frame,
-    // sparse-text layout.
     if (found < 6 && variants[1]) { throwIfAborted(signal); await mode("11"); add(goodLines((await ocrRecognize(w, images[i])).data)); }
-  }
+  };
+  const lane = async w => {
+    while (!stop && next < images.length) {
+      throwIfAborted(signal);
+      if (Date.now() > deadline) break;
+      const i = next++;
+      onProgress?.(doneCount, images.length);
+      await runOne(w, i);
+      doneCount++;
+      if (doneCount >= 6 && ocrCandidates([...lines]).length >= 15) stop = true;
+    }
+  };
+  await Promise.all(workers.map(lane));
   return [...lines];
 }
 // Everyday words that show up on screen but are never a place name by themselves.
@@ -1884,11 +1906,11 @@ async function verifyCandidates(names, city, existing){
     while (queue.length) {
       const p = { name: queue.shift(), from: "screen", category: "מקום", city };
       let r = /[֐-׿]/.test(p.name) && !inIsrael(city) ? "none" : await locateOne(p, city, center).catch(() => "none");
-      if (r !== "ok" || !p.img) { const ph = await findPhoto(p, city).catch(() => "none"); if (r !== "ok") r = ph; }
+      if (r !== "ok") r = await findPhoto(p, city).catch(() => "none"); // located places get photos later, off the scan path
       if (r === "ok" && p.lat && !found.some(f => dup(toks(f.name), toks(p.name)))) found.push(p);
     }
   };
-  await Promise.all([worker(), worker()]);
+  await Promise.all([worker(), worker(), worker(), worker()]);
   return found;
 }
 async function readAndVerify(images, city, existing, say, extraText, signal){
@@ -1905,6 +1927,7 @@ async function ocrVideo(v, { silent = false, signal } = {}){
   const note = $("#geoNote"), say = t => { note.hidden = false; note.textContent = t; };
   try {
     say("מוריד את הסרטון כדי לקרוא את הטקסט שעל המסך…");
+    ocrWorker().catch(() => {}); // v1.52: load Tesseract in parallel with the media download
     const r = await fetch(API, { method:"POST", headers:{ "Content-Type":"application/json", Authorization:`Bearer ${ANON}`, apikey: ANON }, body: JSON.stringify({ media: v.source.url, pin: store.get("ftm_pin", "") }), signal: anySignal(signal, 120000) });
     let images, partial = false;
     if ((r.headers.get("content-type") || "").includes("video")) { const blob = await r.blob(); say("מצלם תמונות מתוך הסרטון…"); images = await videoFrames(blob); }
@@ -2514,7 +2537,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever">FeedTrip v1.51</p>
+    + `<p class="morever">FeedTrip v1.52</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
