@@ -550,7 +550,7 @@ button.primary,.primary-link{background:var(--coral);color:#fff;border:0;border-
 .snum{background:var(--coral);color:#fff;font-weight:800}
 .fcard{border:1px solid var(--line);border-radius:16px;box-shadow:none;background:var(--surface);animation:none;text-align:start}
 .tiles{height:120px}
-.tile{border-radius:10px;background:var(--soft)}
+.tile{border-radius:10px;background:linear-gradient(135deg,var(--soft),#DCE9F2)}
 .fname{font-size:18px}
 [dir="ltr"] .fcard{text-align:left}
 /* sheets + misc */
@@ -661,7 +661,7 @@ body.viewonly #mainNav{display:none!important}
 .vid{flex:none;width:100%}
 .vbtn{width:100%;gap:0;text-align:start;background:var(--surface);border:1px solid var(--line);
   border-radius:16px;overflow:hidden;padding-bottom:14px}
-.vframe{position:relative;width:100%;height:132px;border-radius:0;background:var(--navy);display:grid;place-items:center}.vfallback{font-size:44px;opacity:.9}.vframe .vthumb{position:absolute;inset:0}
+.vframe{position:relative;width:100%;height:132px;border-radius:0;background:linear-gradient(135deg,var(--navy),#1D4A5E 55%,var(--teal));display:grid;place-items:center;overflow:hidden}.vfallback{font-size:44px;opacity:.95;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}.vframe .vcity{position:absolute;inset-inline-start:14px;bottom:10px;color:#fff;font-weight:800;font-size:15px;text-shadow:0 1px 6px rgba(0,0,0,.5)}.vframe .vthumb{position:absolute;inset:0}
 .vthumb{width:100%;height:100%;object-fit:cover;display:block}
 .vbtn .vt{padding:12px 16px 2px;font-size:17px;font-weight:800;color:var(--ink)}
 .vbtn .sub{padding:0 16px;font-size:13px;color:var(--teal);font-weight:700}
@@ -1378,7 +1378,12 @@ const IL_TOWNS = { "Tel Aviv":"תל אביב", "Jerusalem":"ירושלים", "Ei
 const IL_REGIONS = { "Sea of Galilee":"כנרת", "Upper Galilee":"הגליל העליון", "Golan Heights":"רמת הגולן", "Dead Sea":"ים המלח" };
 const inIsrael = city => !!(IL_TOWNS[city] || IL_REGIONS[city] || city === "Israel");
 const geoRadius = city => IL_REGIONS[city] ? 60 : (HE_CITY[city] || IL_TOWNS[city]) ? 30 : 120;
-async function cityCenter(city){
+const cityCenterNow = new Map();
+function cityCenter(city){
+  if (!cityCenterNow.has(city)) cityCenterNow.set(city, cityCenterInner(city).finally(() => cityCenterNow.delete(city)));
+  return cityCenterNow.get(city);
+}
+async function cityCenterInner(city){
   const cache = store.get("ftm_cities", {});
   if (cache[city]) return cache[city];
   let c = (await photon(city, null, 1))?.[0]?.geometry?.coordinates;
@@ -1436,11 +1441,14 @@ async function locatePlaces(places, city, onDone){
   try {
     const center = await cityCenter(city);
     if (center) {
+      // v1.56: 21 places on 2 lanes with retries looked stuck for minutes. 6 lanes and a
+      // hard 25s deadline: finish with what we have, the rest retry on next open.
       const queue = [...todo];
       let changed = 0;
-      const worker = async () => { while (queue.length) { const p = queue.shift(); const r = await locateOne(p, city, center).catch(() => "retry"); if (r !== "retry") p.geoTried = true; if (r === "ok") { changed++; onDone(); } } };
-      await Promise.all([worker(), worker()]);
-      setStatus(changed ? `מצאתי מיקום ואזור ל־${changed} מקומות.` : $("#status").textContent);
+      const deadline = Date.now() + 25000;
+      const worker = async () => { while (queue.length && Date.now() < deadline) { const p = queue.shift(); const r = await locateOne(p, city, center, true).catch(() => "retry"); if (r !== "retry") p.geoTried = true; if (r === "ok") { changed++; onDone(); } } };
+      await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+      if (changed) setStatus(`מצאתי מיקום ואזור ל־${changed} מקומות.`);
     }
   } finally { locatingNow.delete(places); onDone(); if (note) note.hidden = true; }
 }
@@ -1517,8 +1525,9 @@ async function nearPhotos(places, onDone){
   todo.forEach(p => { if (p.nearTried) photoRetried.add("n:" + key(p)); });
   if (!todo.length) return;
   const queue = [...todo];
-  const worker = async () => { while (queue.length) { const p = queue.shift(); const r = await commonsNear(p).catch(() => "retry"); if (r !== "retry") p.nearTried = true; if (r === "ok") onDone(); } };
-  await Promise.all([worker(), worker()]);
+  const deadline = Date.now() + 25000;
+  const worker = async () => { while (queue.length && Date.now() < deadline) { const p = queue.shift(); const r = await commonsNear(p).catch(() => "retry"); if (r !== "retry") p.nearTried = true; if (r === "ok") onDone(); } };
+  await Promise.all([worker(), worker(), worker(), worker()]);
   onDone();
 }
 async function photoPlaces(places, city, onDone){
@@ -1528,8 +1537,9 @@ async function photoPlaces(places, city, onDone){
   photographingNow.add(places);
   try {
     const queue = [...todo];
-    const worker = async () => { while (queue.length) { const p = queue.shift(); const r = await findPhoto(p, p.city || city).catch(() => "retry"); if (r !== "retry") p.imgTried = true; if (r === "ok") onDone(); } };
-    await Promise.all([worker(), worker()]);
+    const deadline = Date.now() + 30000;
+    const worker = async () => { while (queue.length && Date.now() < deadline) { const p = queue.shift(); const r = await findPhoto(p, p.city || city).catch(() => "retry"); if (r !== "retry") p.imgTried = true; if (r === "ok") onDone(); } };
+    await Promise.all([worker(), worker(), worker(), worker()]);
   } finally { photographingNow.delete(places); onDone(); }
 }
 
@@ -1605,11 +1615,12 @@ async function googleEnrich(places, city){
   try {
     const r = await fetch(API, { method:"POST", headers:{ "Content-Type":"application/json", Authorization:`Bearer ${ANON}`, apikey: ANON },
       body: JSON.stringify({ enrich: todo.map((p, i) => ({ id: String(i), name: p.name, query: p.query })), city: city || "", pin: store.get("ftm_pin", "") }),
-      signal: AbortSignal.timeout(40000) });
+      signal: AbortSignal.timeout(20000) });
     if (!r.ok) return;
     const j = await r.json();
     if (!j.google) { state.google = false; return; }
-    if (j.error) {   // key refused by Google: say so once, and try again next time
+    if (j.error) {   // key refused: say so once, don't retry this session, fallback photos run anyway
+      state.google = false;
       state.googleError = j.error;
       if (!state.googleErrorShown) { state.googleErrorShown = true; setStatus("תמונות ומיקומים מ־Google לא זמינים כרגע (שגיאת מפתח בשרת), אז אני משתמש בוויקיפדיה ובוויקישיתוף.", true); }
       return;
@@ -1679,18 +1690,19 @@ function locateCurrent(){
     if (f) {
       const byCity = {}; f.places.forEach(p => (byCity[p.city || ""] ||= []).push(p));
       const done = () => { saveFolders(); scheduleRender(); };
-      Promise.all(Object.entries(byCity).map(([c, ps]) => googleEnrich(ps, c))).then(() => {
-        done();
-        const photos = photoPlaces(f.places, "", done);
-        Promise.all([photos, ...Object.entries(byCity).map(([c, ps]) => locatePlaces(ps, c, done))]).then(() => nearPhotos(f.places, done));
-      });
+      Object.entries(byCity).forEach(([c, ps]) => googleEnrich(ps, c).then(done));
+      const photos = photoPlaces(f.places, "", done);
+      Promise.all([photos, ...Object.entries(byCity).map(([c, ps]) => locatePlaces(ps, c, done))]).then(() => nearPhotos(f.places, done));
     }
   } else if (state.res) {
     const v = state.res;
     const done = () => { copyToFolders(v); saveFeed(); saveFolders(); scheduleRender(); };
     // Watch the video (if Gemini is set), then Google (if its key is set); the free lookups fill only what is left.
-    deepScan(v).then(async () => { done(); if (!v.deepTried) await ocrVideo(v); return googleEnrich(v.places, v.city); }).then(() => {
+    deepScan(v).then(async () => { done(); if (!v.deepTried) await ocrVideo(v); }).then(() => {
       done();
+      // v1.56: Google runs alongside, never in front — a bad/slow key must not delay
+      // locations or the Wikipedia/Commons photo fallback.
+      googleEnrich(v.places, v.city).then(done);
       Promise.all([locatePlaces(v.places, v.city, done), photoPlaces(v.places, v.city, done)]).then(() => nearPhotos(v.places, done));
     });
   }
@@ -2253,7 +2265,11 @@ function renderFeedBar(){
   el.innerHTML = `<div class="feedhead"><b>הטיולים שלך</b><span class="sub">${state.feed.length} ${state.feed.length === 1 ? "טיול" : "טיולים"}</span></div>
     <ul class="vids">${state.feed.map(v => {
       const on = v === state.res && state.tab !== "folders";
-      return `<li class="vid ${on ? "on" : ""}"><button class="vbtn" data-video="${esc(v.key)}" aria-current="${on}"><span class="vframe"><span class="vfallback" aria-hidden="true">📍</span>${v.source?.thumbnail ? `<img class="vthumb" src="${safeUrl(v.source.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span><span class="vt">${esc(cleanTitle(v.title))}</span><span class="sub">${v.places.length} מקומות${v.city ? " · " + esc(HE_CITY[v.city] || v.city) : ""}</span></button><button class="vdel" data-delvideo="${esc(v.key)}" aria-label="מחק את הטיול">✕</button></li>`;
+      // v1.57: trip cover falls back thumbnail -> first place photo -> designed placeholder
+      const cover = v.source?.thumbnail || v.places.find(x => x.img)?.img || "";
+      const altCover = v.places.find(x => x.img && x.img !== cover)?.img || "";
+      if (!cover && v.places.length) photoPlaces(v.places.slice(0, 6), v.city, () => { saveFeed(); scheduleRender(); });
+      return `<li class="vid ${on ? "on" : ""}"><button class="vbtn" data-video="${esc(v.key)}" aria-current="${on}"><span class="vframe"><span class="vfallback" aria-hidden="true">📍</span>${v.city ? `<span class="vcity">${esc(HE_CITY[v.city] || v.city)}</span>` : ""}${cover ? `<img class="vthumb" src="${safeUrl(cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" ${altCover ? `data-alt="${safeUrl(altCover)}" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else this.remove()"` : `onerror="this.remove()"`}>` : ""}</span><span class="vt">${esc(cleanTitle(v.title))}</span><span class="sub">${v.places.length} מקומות${v.city ? " · " + esc(HE_CITY[v.city] || v.city) : ""}</span></button><button class="vdel" data-delvideo="${esc(v.key)}" aria-label="מחק את הטיול">✕</button></li>`;
     }).join("")}</ul>`;
 }
 
@@ -2615,7 +2631,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever">FeedTrip v1.55</p>
+    + `<p class="morever">FeedTrip v1.57</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
