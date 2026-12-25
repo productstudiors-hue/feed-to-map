@@ -599,7 +599,7 @@ html[dir="ltr"] #nf{direction:ltr!important;text-align:left!important}
    Light in light mode, navy in dark mode (Rafi asked for both). */
 #splash{position:fixed;inset:0;z-index:100;pointer-events:none;background:#F7FAFC;display:flex;flex-direction:column;
   align-items:center;justify-content:flex-start;padding-top:11dvh;cursor:pointer;
-  animation:splashOut .35s ease 2.05s both}
+  animation:splashOut .35s ease 2.95s both}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
 #splash.gone{animation:none;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s}
 #splash .smap{position:absolute;inset:0;width:100%;height:100%}
@@ -608,30 +608,31 @@ html[dir="ltr"] #nf{direction:ltr!important;text-align:left!important}
 #splash .sstage{position:relative;width:250px;height:300px;z-index:2}
 #splash .sroute{position:absolute;inset:0;width:100%;height:100%}
 #splash .sroute path{stroke:#12A8A2;stroke-width:3;fill:none;stroke-linecap:round;
-  animation:splashRoute 2.1s linear both;stroke-dasharray:460;stroke-dashoffset:460}
+  animation:splashRoute 3s linear both;stroke-dasharray:460;stroke-dashoffset:460}
 @keyframes splashRoute{0%{stroke-dashoffset:460}78%,100%{stroke-dashoffset:0}}
-#splash .splane{position:absolute;width:46px;height:46px;left:0;top:238px;animation:splashPlane 2.1s ease-in-out both}
+#splash .splane{position:absolute;width:46px;height:46px;left:0;top:238px;animation:splashPlane 3s ease-in-out both}
 @keyframes splashPlane{0%{transform:translate(0,0) rotate(0);opacity:0}12%{opacity:1}
   50%{transform:translate(88px,-96px) rotate(-18deg)}80%{transform:translate(158px,-178px) rotate(-10deg) scale(.72);opacity:1}
   100%{transform:translate(178px,-196px) scale(.35);opacity:0}}
 #splash .spin{position:absolute;width:78px;height:96px;right:34px;top:18px;transform-origin:50% 100%;
-  animation:splashPin 2.1s ease both}
+  animation:splashPin 3s ease both}
 @keyframes splashPin{0%,70%{transform:scale(.6);opacity:0}86%{transform:scale(1.08,.94);opacity:1}100%{transform:scale(1);opacity:1}}
 #splash .sring{position:absolute;right:22px;top:8px;width:104px;height:104px;border:2px solid #12A8A2;
-  border-radius:50%;opacity:0;animation:splashRing 2.1s ease-out both}
+  border-radius:50%;opacity:0;animation:splashRing 3s ease-out both}
 @keyframes splashRing{0%,74%{transform:scale(.4);opacity:0}84%{opacity:.55}100%{transform:scale(1.45);opacity:0}}
 #splash .sword{font-size:40px;font-weight:800;letter-spacing:-.5px;direction:ltr;color:#142A46;
-  margin-top:14px;position:relative;z-index:2;animation:splashRise 2.1s ease both}
+  margin-top:14px;position:relative;z-index:2;animation:splashRise 3s ease both}
 #splash .sword span{color:#12A8A2}
-#splash .stag{font-size:14px;color:#5B6B7F;margin-top:8px;position:relative;z-index:2;animation:splashRise 2.1s ease both}
+#splash .stag{font-size:14px;color:#5B6B7F;margin-top:8px;position:relative;z-index:2;animation:splashRise 3s ease both}
+#splash .sver{font-size:12.5px;color:#8AA0B4;margin-top:10px;position:relative;z-index:2;direction:ltr;animation:splashRise 3s ease both}
 @keyframes splashRise{0%,50%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-color-scheme:dark){
   #splash{background:#0D1B2E}
   #splash .smap path{stroke:#1D3656}#splash .smap path.thin{stroke:#17304E}
-  #splash .sword{color:#fff}#splash .stag{color:#A9BACB}}
+  #splash .sword{color:#fff}#splash .stag{color:#A9BACB}#splash .sver{color:#7E96AC}}
 @media (prefers-reduced-motion:reduce){
   #splash{animation:splashOut .3s ease .5s both}
-  #splash .sroute path,#splash .spin,#splash .sword,#splash .stag{animation:none}
+  #splash .sroute path,#splash .spin,#splash .sword,#splash .stag,#splash .sver{animation:none}
   #splash .splane,#splash .sring{display:none}}
 
 /* v1.46 (POC approved by Rafi): clean header, fixed bottom nav, focused home,
@@ -705,8 +706,8 @@ body.viewonly #mainNav{display:none!important}
 .appfoot{padding:18px 8px 4px}
 /* v1.50: Rafi's flow decisions + live-QA fixes */
 /* splash: full only first time, short on return */
-#splash.short{animation:splashOut .3s ease .85s both}
-#splash.short .sroute path,#splash.short .splane,#splash.short .spin,#splash.short .sring,#splash.short .sword,#splash.short .stag{animation-duration:.95s}
+#splash.short{animation:splashOut .3s ease 1.35s both}
+#splash.short .sroute path,#splash.short .splane,#splash.short .spin,#splash.short .sring,#splash.short .sword,#splash.short .stag,#splash.short .sver{animation-duration:1.5s}
 #scanText{min-height:0}
 /* RTL: trailing ! / punctuation stays at the end of English/Hebrew titles */
 #title,.vt,.fname,.sharepreview b,.status,#geoNote,.sheet p,.sheet h3,.place h3,.stop b{unicode-bidi:plaintext}
@@ -882,6 +883,7 @@ button.primary,.save-all,.sharemain{min-height:48px;padding:12px 20px;font-size:
   </div>
   <div class="sword">Feed<span>Trip</span></div>
   <div class="stag">מהסרטון לטיול</div>
+  <div class="sver">FeedTrip v1.73</div>
 </div>
 <main class="app">
   <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg><h1 dir="ltr">Feed<span class="trip">Trip</span></h1></div></header>
@@ -919,7 +921,7 @@ button.primary,.save-all,.sharemain{min-height:48px;padding:12px 20px;font-size:
         <b dir="ltr">FeedTrip</b></div>
     </div>
     <p class="paste">יש לך קישור? <button id="helloAdd" type="button">הדבק אותו כאן</button></p>
-    <p class="appfoot" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.72</p>
+    <p class="appfoot" dir="ltr">© 2026 Product Studio RS · All rights reserved</p>
   </section>
 
   <section class="scancard" id="scanCard" aria-live="polite">
@@ -2883,7 +2885,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.72</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
@@ -3127,7 +3129,7 @@ $("#helloAdd").onclick = () => setAddBox(true);
 /* shared from another app, or opened with ?url= */
 const qs = new URLSearchParams(location.search);
 const shared = qs.get("url") || qs.get("text") || qs.get("title");
-/* v1.55 splash (Rafi): full ~2.4s first time, ~1.15s on return, non-blocking,
+/* v1.55 splash (Rafi): full ~3.3s first time, ~1.65s on return, non-blocking,
    never on shared/deep links. */
 const splashEl = document.querySelector("#splash");
 if (splashEl) {
@@ -3137,7 +3139,7 @@ if (splashEl) {
   else {
     if (splashSeen) splashEl.classList.add("short");
     splashEl.addEventListener("pointerdown", () => { splashEl.classList.add("gone"); setTimeout(() => splashEl.remove(), 350); });
-    setTimeout(() => splashEl.remove(), splashSeen ? 1250 : 2500);
+    setTimeout(() => splashEl.remove(), splashSeen ? 1750 : 3400);
   }
 }
 
