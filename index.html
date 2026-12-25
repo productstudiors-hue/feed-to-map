@@ -697,6 +697,7 @@ body.viewonly #mainNav{display:none!important}
 .morerow p{color:var(--muted);font-size:13px;margin:1px 0 0}
 .morerow .chev{margin-inline-start:auto;color:var(--muted);font-size:18px}
 .morerow.danger b{color:var(--coral)}
+.legalbody{font-size:14px;line-height:1.65;color:var(--ink)}.legalbody h4{margin:14px 0 4px;font-size:15px}.legalbody p{margin:0 0 8px;color:var(--muted)}.legalbody a{color:var(--teal,#12A8A2)}
 .morever{text-align:center;color:var(--muted);font-size:12.5px;padding:14px 0 2px;line-height:1.5}
 /* v1.50: Rafi's flow decisions + live-QA fixes */
 /* splash: full only first time, short on return */
@@ -1034,7 +1035,7 @@ body.view-home .hello{flex:1;min-height:0;align-items:center;text-align:center;j
       <h2 id="title" dir="auto"></h2>
     </div>
     <div class="map"><iframe id="gmap" title="מפת גוגל" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
-    <div class="mapbar"><span id="mapLabel">כל המקומות</span>
+    <div class="mapbar"><span id="mapLabel">כל המקומות</span><span class="sub tiny" dir="ltr">© OpenStreetMap contributors</span>
       <span class="row"><button class="small" id="showAll" type="button" hidden>הצג הכל</button><a class="btn small" id="openG" target="_blank" rel="noopener">פתח באפליקציית מפות</a></span></div>
   </section>
 
@@ -1207,10 +1208,22 @@ function acceptScan(j){
   saveFeed();
   state.res = j; state.sel = null; state.tab = "list"; state.folder = null; state.view = "trip"; delete state.days.v;
 }
+/* v1.103 (legal audit): client-side scan throttle. Real enforcement must be server-side. */
+function scanRateOk(n=1){
+  try{
+    const now=Date.now(), win=10*60*1000, max=12;
+    const times=(JSON.parse(localStorage.getItem("ftm_scan_times")||"[]")).filter(t=>now-t<win);
+    if(times.length+n>max) return false;
+    for(let i=0;i<n;i++) times.push(now);
+    localStorage.setItem("ftm_scan_times",JSON.stringify(times));
+    return true;
+  }catch{ return true; }
+}
 async function scan(raw){
   const urls = extractUrls(raw);
   if (urls.length > 1) return scanQueue(urls);
   const url = urls[0] || "";
+  if (url && !scanRateOk(1)) { setStatus("יותר מדי סריקות בזמן קצר. חכו כמה דקות ונסו שוב.", true); return; }
   if (!url) { setStatus("לא מצאתי קישור. הדבק קישור שמתחיל ב־https://", true); return; }
   $("#url").value = url;
   $("#go").disabled = true; $("#bar").hidden = false; $("#scanCancel").hidden = false; document.body.classList.add("busy"); $("#setup").innerHTML = "";
@@ -1234,6 +1247,7 @@ async function scan(raw){
 /* ---- scan queue: several links in a row, one quick-approve screen at the end ---- */
 let queueRun = 0;
 async function scanQueue(urls){
+  if (!scanRateOk(urls.length)) { setStatus("יותר מדי סריקות בזמן קצר. חכו כמה דקות ונסו שוב.", true); return; }
   const run = ++queueRun;
   state.queue = urls.map(url => ({ url, status: "waiting", msg: "", j: null, ok: null }));
   state.tool = "queue"; setAddBox(false); renderSheet();
@@ -1376,9 +1390,9 @@ function removeVideo(v){
   state.res = state.feed[0] || null; state.sel = null; delete state.days.v;
 }
 function renderSheet(){
-  if (state.tool === "share" || state.tool === "queue" || state.tool === "more") {
+  if (state.tool === "share" || state.tool === "queue" || state.tool === "more" || state.tool === "legal") {
     const el = $("#sheet"); el.hidden = false;
-    el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="toolT"><span class="grab" aria-hidden="true"></span>${state.tool === "share" ? shareSheetHTML() : state.tool === "queue" ? queueSheetHTML() : moreSheetHTML()}</div>`;
+    el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="toolT"><span class="grab" aria-hidden="true"></span>${state.tool === "share" ? shareSheetHTML() : state.tool === "queue" ? queueSheetHTML() : state.tool === "legal" ? legalSheetHTML(state.legal) : moreSheetHTML()}</div>`;
     return;
   }
   const el = $("#sheet");
@@ -1687,7 +1701,7 @@ function routeHTML(ctx, places, itinerary, city, title){
     ${plan.rest.length ? `<div class="day rest"><h3>עוד מקומות</h3><p class="sub" style="margin:0">${plan.restWhy === "unscheduled" ? "לא שובצו באף יום במסלול." : "לא מצאתי להם מיקום מדויק, ולכן לא שובצו ביום."} לחצו על סמל המפה שלהם ברשימה כדי לראות אותם.</p>
       <ol class="stops">${plan.rest.map(p => `<li>${stopThumb(p)}<span class="stop"><b>${esc(p.name)}</b>${stopDesc(p)}</span><span class="snum">${places.indexOf(p) + 1}</span></li>`).join("")}</ol></div>` : ""}
     ${plan.left > 0 ? `<p class="sub">עוד ${plan.left} מקומות לא נכנסו למסלול הזה. הם מחכים ברשימה — או בחרו מסלול מלא.</p>` : ""}
-    <p class="sub">השעות הן הערכה לפי סוג המקום וזמן ההליכה. העומס לפי דפוסים כלליים (אתרים מפורסמים מתמלאים מהבוקר המאוחר, מסעדות בשעות הארוחה), לא נתונים בזמן אמת. "ניווט" פותח את מפות Google עם כל התחנות של היום, לפי הסדר.</p>`;
+    <p class="sub">השעות הן הערכה לפי סוג המקום וזמן ההליכה. העומס לפי דפוסים כלליים (אתרים מפורסמים מתמלאים מהבוקר המאוחר, מסעדות בשעות הארוחה), לא נתונים בזמן אמת. "ניווט" פותח את מפות Google עם כל התחנות של היום, לפי הסדר. המידע להמחשה בלבד ואינו מובטח מדויק או עדכני — בדקו שעות פתיחה, כתובת ובטיחות לפני היציאה.</p>`;
 }
 
 
@@ -1866,7 +1880,7 @@ async function findPhoto(p, city){
 // A photo whose title names the place is the place itself; otherwise it is labelled as a photo of the surroundings.
 const NOT_PHOTO = /\b(map|plan|logo|diagram|coat of arms|flag|svg|scheme|schema|karte|mappa|seal|icon|sign)\b/i;
 async function commonsNear(p){
-  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoord=${p.lat}|${p.lng}&ggsradius=1000&ggslimit=30&ggsnamespace=6&prop=imageinfo|coordinates&iiprop=url|mime|extmetadata&iiurlwidth=480&iiextmetadatafilter=Artist`;
+  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoord=${p.lat}|${p.lng}&ggsradius=1000&ggslimit=30&ggsnamespace=6&prop=imageinfo|coordinates&iiprop=url|mime|extmetadata&iiurlwidth=480&iiextmetadatafilter=Artist|LicenseShortName`;
   let pages;
   try { const r = await fetch(u, { signal: AbortSignal.timeout(7000) }); if (!r.ok) return "retry"; pages = Object.values((await r.json()).query?.pages || {}); } catch { return "retry"; }
   const want = toks(p.name);
@@ -1884,6 +1898,7 @@ async function commonsNear(p){
   p.img = best.ii.thumburl; p.imgSrc = best.ii.descriptionurl; p.imgFrom = "commons"; p.imgNear = !best.named;
   const by = (best.ii.extmetadata?.Artist?.value || "").replace(/<[^>]+>/g, "").trim();
   p.imgBy = by.length > 28 ? by.slice(0, 26) + "…" : by;
+  p.imgLicense = (best.ii.extmetadata?.LicenseShortName?.value || "").trim();
   return "ok";
 }
 // v1.79: bakeries/cafes (Layla, Jolene, Miel) have no Wikipedia page and often no
@@ -1891,7 +1906,7 @@ async function commonsNear(p){
 // the place counts, so a random croissant never stands in for the bakery.
 async function commonsSearch(p, city){
   const q = `${p.name} ${city || p.city || ""}`.trim();
-  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(q + " filetype:bitmap")}&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=480&iiextmetadatafilter=Artist`;
+  const u = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${encodeURIComponent(q + " filetype:bitmap")}&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=480&iiextmetadatafilter=Artist|LicenseShortName`;
   let pages;
   try { const r = await fetch(u, { signal: AbortSignal.timeout(7000) }); if (!r.ok) return "retry"; pages = Object.values((await r.json()).query?.pages || {}).sort((a,b)=>(a.index??0)-(b.index??0)); } catch { return "retry"; }
   const want = toks(p.name);
@@ -1903,6 +1918,7 @@ async function commonsSearch(p, city){
     p.img = ii.thumburl; p.imgSrc = ii.descriptionurl; p.imgFrom = "commons"; p.imgNear = false;
     const by = (ii.extmetadata?.Artist?.value || "").replace(/<[^>]+>/g, "").trim();
     p.imgBy = by.length > 28 ? by.slice(0, 26) + "…" : by;
+    p.imgLicense = (ii.extmetadata?.LicenseShortName?.value || "").trim();
     return "ok";
   }
   return "none";
@@ -2623,7 +2639,7 @@ function folderTiles(f){
 function placeHTML(p, i, city, inFolder){
   const f = inFolder ? null : folderOf(withCity(p));
   const c = catOf(p);
-  const creditTxt = p.imgFrom === "commons" ? `${p.imgNear ? "צילום מהסביבה" : "תמונה"} · ויקישיתוף${p.imgBy ? " · " + esc(p.imgBy) : ""}` : (p.imgFrom === "wiki" || p.wiki) ? "תמונה: ויקיפדיה" : "תמונה: גוגל" + (p.imgBy ? " · " + esc(p.imgBy) : "");
+  const creditTxt = p.imgFrom === "commons" ? `${p.imgNear ? "צילום מהסביבה" : "תמונה"} · ויקישיתוף${p.imgBy ? " · " + esc(p.imgBy) : ""}${p.imgLicense ? " · " + esc(p.imgLicense) : ""}` : (p.imgFrom === "wiki" || p.wiki) ? "תמונה: ויקיפדיה" : "תמונה: גוגל" + (p.imgBy ? " · " + esc(p.imgBy) : "");
   const credit = p.img ? (safeUrl(p.imgSrc) ? `<a class="credit" href="${safeUrl(p.imgSrc)}" target="_blank" rel="noopener" data-stop>${creditTxt}</a>` : `<span class="credit">${creditTxt}</span>`) : "";
   const line = [nearBadge(p), `<span class="cat-inline cat-${c}">${catIcon(c)}${catLabel(c)}</span>`, inFolder && p.city ? esc(ftIsEn() ? p.city : (HE_CITY[p.city] || p.city)) : "", areaOf(p) ? esc(areaOf(p)) : (p.neighborhood ? esc(p.neighborhood) : ""), p.price ? esc(p.price) : ""].filter(Boolean).join(" · ");
   const open = state.open === p;
@@ -2685,7 +2701,7 @@ function nearBadge(p){
 }
 function nearbyBarHTML(){
   const note = !state.nearby ? "מסדר לפי מרחק מהמיקום שלך ומסמן מה פתוח עכשיו"
-    : state.myPos ? "מסודר מהקרוב לרחוק. שעות פתיחה מוצגות רק כשידועות."
+    : state.myPos ? "מסודר מהקרוב לרחוק. שעות פתיחה מוצגות רק כשידועות ואינן מובטחות — בדקו לפני היציאה."
     : state.nearbyDenied ? "בלי מיקום אי אפשר למדוד מרחק — מסודר לפי פתוח עכשיו קודם."
     : "מחפש את המיקום שלך…";
   return `<div class="nearbar"><button class="small nearbtn" type="button" data-nearby aria-pressed="${!!state.nearby}">מה קרוב ופתוח עכשיו</button><span class="sub">${note}</span></div>`;
@@ -2837,7 +2853,7 @@ function checkTrip(data){
   const titles = {};
   if (Array.isArray(data.days)) data.days.forEach(d => { if (d && Number.isInteger(d.day) && typeof d.title === "string") titles[d.day] = d.title.trim().slice(0, 60); });
   if (errors.length) return { errors };
-  return { trip: { name, places: out, titles, route } };
+  return { trip: { name, places: out, titles, route, exp: Number.isFinite(data.exp) ? data.exp : null } };
 }
 // A checked trip -> places + route in the app's own shape
 function tripToApp(trip){
@@ -2873,11 +2889,11 @@ function slimTrip(obj){
   const places=obj.places.map(p=>[p.name, p.type==="food"?1:0,
     p.lat!=null?Math.round(p.lat*1e5)/1e5:0, p.lng!=null?Math.round(p.lng*1e5)/1e5:0,
     p.day||0, p.order||0, vi(p.video), p.lat!=null?"":(p.address||"")]);
-  return [obj.name, (obj.days||[]).map(d=>[d.day,d.title]), vids, places, obj.route ? [{best:0,food:1,full:2}[obj.route.kind] ?? 0, obj.route.days || 0] : null];
+  return [obj.name, (obj.days||[]).map(d=>[d.day,d.title]), vids, places, obj.route ? [{best:0,food:1,full:2}[obj.route.kind] ?? 0, obj.route.days || 0] : null, Math.floor(Date.now()/86400000)+30];
 }
 function unslimTrip(a){
-  const [name,days,vids,places,route]=a;
-  return { name, route: Array.isArray(route) ? { kind: ["best","food","full"][route[0]] || "best", days: route[1] || 0 } : null, days:(days||[]).map(([day,title])=>({day,title})),
+  const [name,days,vids,places,route,exp]=a;
+  return { name, exp: exp||null, route: Array.isArray(route) ? { kind: ["best","food","full"][route[0]] || "best", days: route[1] || 0 } : null, days:(days||[]).map(([day,title])=>({day,title})),
     places:places.map(([n,t,lat,lng,day,order,v,addr])=>({name:n,type:t?"food":"site",
       address:addr||"", lat:lat||null, lng:lng||null, video:v?vids[v-1]||"":"", day:day||null, order:order||null})) };
 }
@@ -2904,7 +2920,7 @@ async function shareApi(body){
 async function shareLinkFor(ctx){
   const obj = tripJSON(ctx); if (!obj) return "";
   const code = await packTrip(obj);
-  try { const { id } = await shareApi({ shareSave: code });
+  try { const { id } = await shareApi({ shareSave: code, expiresAt: new Date(Date.now()+30*86400000).toISOString() });
     if (id) return `${shareBase()}#t=${id}`; } catch {}
   return `${shareBase()}#trip=${code}`;   // offline / server down: long link still works
 }
@@ -2916,6 +2932,7 @@ async function openSharedFromHash(){
     const code = m ? m[1] : (await shareApi({ shareGet: short[1] })).code;
     if (!code) throw new Error("not found");
     const res = checkTrip(await unpackTrip(code));
+    if (res.trip?.exp && Date.now() > res.trip.exp*86400000) { state.shared=null; history.replaceState(null,"",location.pathname+location.search); setStatus("הקישור לטיול פג תוקף. בקשו מהשולח לשתף שוב.", true); render(); return; }
     if (res.errors) throw new Error(res.errors[0]);
     const app = tripToApp(res.trip);
     state.shared = { ...app, name: res.trip.name, titles: res.trip.titles, route: res.trip.route || null, raw: res.trip, sel: null, day: null };
@@ -3111,7 +3128,7 @@ function shareSheetHTML(){
   const s = state.shareLink;
   if (!s) return `<h3 id="toolT">שתף טיול לחבר</h3><p class="sub">מכין את הקישור…</p>`;
   return `<h3 id="toolT">שתף טיול לחבר</h3>
-    <p class="sub" style="margin:0">החבר פותח ורואה את אותו טיול — מפה, מקומות וימים. בלי חשבון.</p>
+    <p class="sub" style="margin:0">החבר פותח ורואה את אותו טיול — מפה, מקומות וימים. בלי חשבון. כל מי שיש לו את הקישור יכול לראות את הטיול, והקישור תקף 30 יום. אל תשתפו פרטים אישיים בשם הטיול.</p>
     <div class="sharepreview"><span class="sub">ככה החבר רואה את זה</span><br><b>${esc(s.name)}</b><br><span class="sub">טיול ששותף איתך · מפה ומסלול לפי ימים · אפשר לשמור עותק</span></div>
     <div class="shareacts"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(waTripText(s.name, s.city, s.url))}">שליחה בוואטסאפ</a><button class="primary-link" type="button" id="shareCopy">העתקת קישור</button></div>
     ${qrSVG(s.url, "קוד QR לקישור הטיול") ? `<div class="qrwrap">${qrSVG(s.url, "קוד QR לקישור הטיול")}<span class="sub">סריקה מהטלפון של החבר</span></div>` : `<p class="sub tiny">הטיול גדול מכדי להיכנס לקוד QR אחד — שולחים בוואטסאפ או מעתיקים.</p>`}
@@ -3121,19 +3138,61 @@ function tripToolsHTML(ctx){
   return `<div class="triptools" role="group" aria-label="שיתוף טיול"><button class="sharemain" type="button" data-tripshare="${ctx}">שתף טיול לחבר</button></div>`;
 }
 
-/* v1.47 lean: More = language, dark, reset, version. Nothing else. */
+
+/* v1.103 (legal audit): privacy / terms / accessibility / contact, both languages. */
+const LEGAL_MAIL = "productstudiors@gmail.com";
+const LEGAL = {
+ privacy:{he:["מדיניות פרטיות",`<p>עודכן: 25 בדצמבר 2026 · מפעיל: Product Studio RS</p>
+ <h4>מה נשלח לשרת</h4><p>כשסורקים סרטון, הקישור נשלח לשרת שלנו (Supabase, פרנקפורט) כדי לקרוא כיתוב ותמונות ולהפיק מקומות. לצורך כך מועברים נתונים למעבדים: Apify, Anthropic, Google (Gemini/Maps/Places). כיתוב ותמונת כיסוי עשויים להישמר במטמון שרת כדי להאיץ סריקה חוזרת.</p>
+ <h4>טיול משותף</h4><p>קישור שיתוף קצר שומר את הטיול בשרת; כל מי שיש לו את הקישור יכול לראות אותו. קישורים חדשים תקפים 30 יום. אפשר לבקש מחיקה במייל.</p>
+ <h4>מה נשאר במכשיר</h4><p>הטיולים נשמרים מקומית בדפדפן (localStorage). אין חשבונות, אין סיסמאות, אין עוגיות מעקב ואין אנליטיקס. מיקום נקרא רק באישורכם ל"קרוב ופתוח עכשיו" ולא נשלח לשרת שלנו.</p>
+ <h4>זכויות וקשר</h4><p>אפשר לבקש עיון/מחיקה של נתוני שרת במייל <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>. השירות מיועד לבני 16 ומעלה; צעירים יותר רק בהסכמת הורה. נתונים עשויים לעבור מחוץ לישראל אצל המעבדים שלעיל.</p>`],
+ en:["Privacy Policy",`<p>Updated: 25 December 2026 · Operator: Product Studio RS</p>
+ <h4>What is sent to the server</h4><p>When you scan a video, the link is sent to our server (Supabase, Frankfurt) to read its caption and images and extract places. Data is passed to processors: Apify, Anthropic, and Google (Gemini/Maps/Places). Captions and thumbnails may be cached on the server to speed up repeat scans.</p>
+ <h4>Shared trips</h4><p>A short share link stores the trip on the server; anyone with the link can view it. New links are valid for 30 days. You can request deletion by email.</p>
+ <h4>What stays on your device</h4><p>Trips are stored locally in your browser (localStorage). No accounts, no passwords, no tracking cookies, no analytics. Location is read only with your permission for "near &amp; open now" and is not sent to our server.</p>
+ <h4>Your rights &amp; contact</h4><p>Request access/deletion of server data at <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>. The service is for ages 16+; younger users only with parental consent. Data may be transferred outside Israel to the processors above.</p>`]},
+ terms:{he:["תנאי שימוש",`<p>עודכן: 25 בדצמבר 2026 · Product Studio RS</p>
+ <h4>השימוש</h4><p>FeedTrip הופכת קישור סרטון לרשימת מקומות ומסלול, לשימוש אישי. אתם אחראים לקישור שהדבקתם ולזכותכם להשתמש בו, ולא תשתמשו בשירות בניגוד לתנאי הפלטפורמות או החוק.</p>
+ <h4>דיוק ואחריות</h4><p>מקומות, שעות פתיחה, דירוגים, מרחקים ומסלולים הם הערכה בלבד ואינם מובטחים מדויקים, עדכניים או בטוחים. בדקו לפני היציאה. השירות ניתן כפי שהוא (as-is), בלי אחריות לנזק מהסתמכות עליו, ככל שהחוק מתיר.</p>
+ <h4>תוכן וזכויות</h4><p>הסרטונים, הכיתובים והתמונות שייכים ליוצריהם; אנו מציגים קישור למקור. בעל זכויות שמבקש הסרה — כתבו ל־<a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> ונטפל בהקדם. FeedTrip אינה קשורה ל־Meta, ByteDance או Google ואינה נתמכת על ידיהן; שמות ואייקוני הפלטפורמות שייכים לבעליהם.</p>
+ <h4>שיתוף</h4><p>כל מי שיש לו קישור שיתוף יכול לראות את הטיול. קישורים חדשים תקפים 30 יום.</p>`],
+ en:["Terms of Use",`<p>Updated: 25 December 2026 · Product Studio RS</p>
+ <h4>Use</h4><p>FeedTrip turns a video link into places and a route, for personal use. You are responsible for the link you paste and your right to use it, and must not use the service against platform terms or the law.</p>
+ <h4>Accuracy &amp; liability</h4><p>Places, opening hours, ratings, distances and routes are estimates only and are not guaranteed accurate, current or safe. Check before you go. The service is provided as-is, without liability for reliance on it, as far as the law allows.</p>
+ <h4>Content &amp; rights</h4><p>Videos, captions and images belong to their creators; we link to the source. Rights holders requesting removal: write to <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> and we will act promptly. FeedTrip is not affiliated with or endorsed by Meta, ByteDance or Google; platform names and icons belong to their owners.</p>
+ <h4>Sharing</h4><p>Anyone with a share link can view the trip. New links are valid for 30 days.</p>`]},
+ access:{he:["הצהרת נגישות",`<p>אנו שואפים לעמוד בתקן הישראלי 5568 ובהנחיות WCAG 2.1 AA: ניווט מקלדת, מיקוד נראה, הפחתת תנועה, תוויות לקורא מסך ויעדי מגע גדולים.</p><p>נתקלתם בבעיית נגישות? כתבו ל־<a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> ונטפל בהקדם.</p>`],
+ en:["Accessibility Statement",`<p>We aim to meet Israeli Standard 5568 and WCAG 2.1 AA: keyboard navigation, visible focus, reduced motion, screen-reader labels and large touch targets.</p><p>Hit an accessibility problem? Write to <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> and we will address it promptly.</p>`]},
+ contact:{he:["צור קשר ודיווח",`<p>שאלה, טעות במפה, בקשת הסרה של תוכן או מחיקת נתונים — כתבו ל־<a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>.</p><p>בדיווח על הפרת זכויות ציינו את הקישור למקור ואת הקישור ב־FeedTrip.</p>`],
+ en:["Contact &amp; Reports",`<p>Questions, map errors, content-removal or data-deletion requests — write to <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>.</p><p>For rights reports, include the source link and the FeedTrip link.</p>`]}
+};
+function legalSheetHTML(key){
+  const en = typeof ftIsEn === "function" && ftIsEn();
+  const [title, body] = (LEGAL[key] || LEGAL.privacy)[en ? "en" : "he"];
+  return `<h3 id="toolT">${title}</h3><div class="legalbody">${body}</div>
+    <div class="row"><button class="small" type="button" data-legalback>${en ? "Back" : "חזרה"}</button><button class="small ghost" id="sheetClose" type="button">${en ? "Close" : "סגירה"}</button></div>`;
+}
+
+/* v1.47 lean + v1.103 legal rows. */
 function moreSheetHTML(){
   const row = (act, ic, b, sub, danger) => `<button type="button" class="morerow${danger ? " danger" : ""}" data-more="${act}"><span class="ic" aria-hidden="true">${ic}</span><span><b>${b}</b><p>${sub}</p></span><span class="chev" aria-hidden="true">‹</span></button>`;
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
+    + row("privacy", "§", "מדיניות פרטיות", "מה נשלח לשרת ומה נשאר במכשיר")
+    + row("terms", "§", "תנאי שימוש", "אחריות, דיוק וזכויות")
+    + row("access", "♿", "הצהרת נגישות", "תקן 5568 / WCAG")
+    + row("contact", "@", "צור קשר ודיווח", "טעות, הסרה או מחיקה")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.102</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.103<br>Not affiliated with Meta, ByteDance or Google.</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
+  if (e.target.closest("[data-legalback]")) { state.tool = "more"; renderSheet(); return; }
   const m = e.target.closest("[data-more]");
   if (m) {
     const act = m.dataset.more;
+    if (LEGAL[act]) { state.tool = "legal"; state.legal = act; renderSheet(); return; }
     if (act === "lang") { try { localStorage.setItem("ftm_lang", localStorage.getItem("ftm_lang") === "en" ? "he" : "en"); } catch {} location.reload(); }
     else if (act === "reset" && confirm("למחוק מהמכשיר הזה את כל הטיולים והמקומות? אי אפשר לבטל את זה.")) resetApp();
     return;
@@ -3730,6 +3789,16 @@ const FT_EN = [
 ["חסר שם לטיול: שדה","Missing trip name: field"],["עם טקסט.","with text."],["ל-90","to 90"],["בלי","without"],["צריך לכתוב גם את הסדר באותו יום.","also write the order within that day."],
 ["מערך של","an array of"],["טוקיו","Tokyo"],["קיוטו","Kyoto"],["אוסקה","Osaka"],["ליסבון","Lisbon"],["פורטו","Porto"],["פריז","Paris"],["מילאנו","Milan"],["לונדון","London"],["ברלין","Berlin"],["אמסטרדם","Amsterdam"],["ברצלונה","Barcelona"],["מדריד","Madrid"],["אתונה","Athens"],["בנגקוק","Bangkok"],["דובאי","Dubai"],["פראג","Prague"],["בודפשט","Budapest"],["ניו יורק","New York"],["וינה","Vienna"],["סיאול","Seoul"],["איסטנבול","Istanbul"],["נאפולי","Naples"],["פירנצה","Florence"],
 ["כנרת","Sea of Galilee"],["גליל העליון","Upper Galilee"],["גולן","Golan"],["ים המלח","Dead Sea"],["באלי","Bali"],["טוסקנה","Tuscany"],["סנטוריני","Santorini"],["פוקט","Phuket"],["אמלפי","Amalfi"],["סרדיניה","Sardinia"],["סיציליה","Sicily"],["מדיירה","Madeira"],["כרתים","Crete"],["גאורגיה","Georgia"],["טביליסי","Tbilisi"],
+/* v1.103 legal audit */
+["מדיניות פרטיות","Privacy Policy"],["מה נשלח לשרת ומה נשאר במכשיר","What is sent to the server, what stays on device"],
+["תנאי שימוש","Terms of Use"],["אחריות, דיוק וזכויות","Liability, accuracy and rights"],
+["הצהרת נגישות","Accessibility Statement"],["צור קשר ודיווח","Contact & Reports"],["טעות, הסרה או מחיקה","Errors, removal or deletion"],
+["יותר מדי סריקות בזמן קצר. חכו כמה דקות ונסו שוב.","Too many scans in a short time. Wait a few minutes and try again."],
+["הקישור לטיול פג תוקף. בקשו מהשולח לשתף שוב.","This trip link has expired. Ask the sender to share again."],
+["כל מי שיש לו את הקישור יכול לראות את הטיול, והקישור תקף 30 יום. אל תשתפו פרטים אישיים בשם הטיול.","Anyone with the link can view the trip, and the link is valid for 30 days. Do not put personal details in the trip name."],
+["המידע להמחשה בלבד ואינו מובטח מדויק או עדכני — בדקו שעות פתיחה, כתובת ובטיחות לפני היציאה.","Information is indicative only and not guaranteed accurate or current — check opening hours, address and safety before you go."],
+["שעות פתיחה מוצגות רק כשידועות ואינן מובטחות — בדקו לפני היציאה.","Opening hours are shown only when known and are not guaranteed — check before you go."],
+["חזרה","Back"],
 /* v1.99 language audit 2: scan messages, countries/cities, fragments — no mixed screens */
 ["תוצאות","Results"],["בכיתוב אין שמות של מקומות, אז אני צופה בסרטון ומקשיב לו…","No place names in the caption, so I am watching and listening to the video…"],
 ["קורא גם את הטקסט שעל תמונות הפוסט…","Also reading the text on the post images…"],
