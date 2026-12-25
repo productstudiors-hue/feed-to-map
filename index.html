@@ -847,7 +847,7 @@ async function scanCore(url, onSay){
       say("בכיתוב אין שמות של מקומות, אז אני קורא את הטקסט שמופיע בסרטון עצמו…");
       await ocrVideo(j, { silent: true, signal: scanCtl.signal });
     }
-    if (!j.places.length) return { partial: j.ocrPartial ? j : null, error: j.ocrEmpty ? "בכיתוב אין שמות של מקומות, ולא הצלחתי לקרוא טקסט מהתמונות של הסרטון — אולי הוא קטן או מטושטש מדי." : j.ocrFailed ? "בכיתוב אין שמות של מקומות, ולא הצלחתי להוריד את הסרטון כדי לקרוא את הטקסט שבו. נסה שוב בעוד דקה." : j.ocrPartial ? "לא מצאתי שמות של מקומות בכיתוב ובתמונה הראשונה של הפוסט. מאינסטגרם אפשר לקרוא כרגע רק את התמונה הראשונה." + (j.ocrDebug ? ` [אבחון: ${JSON.stringify(j.ocrDebug)}]` : "") : "קראתי את הכיתוב ואת הטקסט שבסרטון, ולא מצאתי בהם שמות של מקומות." };
+    if (!j.places.length) return { partial: j.ocrPartial ? j : null, error: j.ocrEmpty ? "בכיתוב אין שמות של מקומות, ולא הצלחתי לקרוא טקסט מהתמונות של הסרטון — אולי הוא קטן או מטושטש מדי." : j.ocrFailed ? "בכיתוב אין שמות של מקומות, ולא הצלחתי להוריד את הסרטון כדי לקרוא את הטקסט שבו. נסה שוב בעוד דקה." : j.ocrPartial ? "לא מצאתי שמות של מקומות בכיתוב ובתמונה הראשונה של הפוסט. מאינסטגרם אפשר לקרוא כרגע רק את התמונה הראשונה." : "קראתי את הכיתוב ואת הטקסט שבסרטון, ולא מצאתי בהם שמות של מקומות." };
     j.key = vidKey(j);
     if (j.geocoder === "google") { state.google = true; j.places.forEach(p => { if (p.source === "google" || p.lat || p.img) p.gTried = true; }); } else if (j.geocoder === "device") state.google = false;
     { const c = getCollect(); if (c) j.collectFor = c.id; }
