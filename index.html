@@ -11,8 +11,8 @@
 
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=144">
 <meta name="apple-mobile-web-app-title" content="FeedTrip">
-<meta name="description" content="שומרים סרטוני טיול ואוכל מטיקטוק ומאינסטגרם, ו-FeedTrip הופך אותם למקומות על מפה ולמסלול לפי ימים. חינם ובלי הרשמה.">
-<meta property="og:title" content="FeedTrip · מהפיד לטיול הבא"><meta property="og:description" content="סרטוני טיול ואוכל הופכים למפה ולמסלול לפי ימים. חינם ובלי הרשמה.">
+<meta name="description" content="FeedTrip turns travel and food videos into places on a map and a day-by-day route. Free, no sign-up.">
+<meta property="og:title" content="FeedTrip"><meta property="og:description" content="From video to trip — places on a map, day by day.">
 <meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=160"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -765,7 +765,7 @@ body.viewonly #mainNav{display:none!important}
    designed days card. Icons are designed SVG in the logo palette, no emojis (Rafi). */
 .routetypes{margin:16px 0 4px}
 .routetypes .rtlabel{font-size:13px;font-weight:800;color:var(--muted);margin:0 2px 10px}
-.rtgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.rtgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
 .rtype{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:14px 6px 12px;
   text-align:center;cursor:pointer;color:var(--ink);font:inherit;transition:border-color .2s,box-shadow .2s}
 .rtype .ric{display:grid;place-items:center;height:30px}
@@ -839,11 +839,13 @@ button.primary,.save-all,.sharemain{min-height:48px;padding:12px 20px;font-size:
 .place .acts{gap:var(--sp2);margin-top:var(--sp2)}
 .place .acts button{min-height:var(--touch);padding:8px 14px;font-size:var(--t-sm);border-radius:var(--r-sm)}
 .savebar,.triptools{border-radius:var(--r-lg);padding:12px 16px;gap:12px}
+.savedmsg{font-size:var(--t-md);font-weight:800;color:#7fe3dc;white-space:nowrap}
 .vdel{width:var(--touch);height:var(--touch)}
 /* route types + days card */
 .routetypes{margin:16px 0 0}
 .rtgrid{gap:var(--sp2)}
-.rtype{border-radius:var(--r-lg);padding:12px 8px;min-height:88px}
+.rtype{border-radius:var(--r-lg);padding:12px 6px;min-height:88px;min-width:0;overflow:hidden}
+.rtype .rt,.rtype .rd{overflow-wrap:break-word}
 .rtype .ric{height:var(--icon)}
 .rtype .ric svg{width:var(--icon);height:var(--icon)}
 .rtype .rt{font-size:var(--t-md);margin-top:var(--sp2)}
@@ -913,7 +915,7 @@ button.primary,.save-all,.sharemain{min-height:48px;padding:12px 20px;font-size:
         <b dir="ltr">FeedTrip</b></div>
     </div>
     <p class="paste">יש לך קישור? <button id="helloAdd" type="button">הדבק אותו כאן</button></p>
-    <p class="appfoot">FeedTrip v1.64 · © 2026 Product Studio RS · כל הזכויות שמורות</p>
+    <p class="appfoot">FeedTrip v1.67 · © 2026 Product Studio RS · כל הזכויות שמורות</p>
   </section>
 
   <section class="scancard" id="scanCard" aria-live="polite">
@@ -1016,8 +1018,16 @@ const extractUrls = s => [...new Set((String(s || "").match(/https?:\/\/[^\s"'<>
 async function scanCore(url, onSay){
   const say = onSay || setStatus;
   // v1.52 speed: same link already scanned (places found) returns instantly — no Apify, no OCR.
+  // v1.66: but an entry scanned before caption-mentions extraction (scanV<2) must not freeze
+  // its old short list forever — the 7-restaurant reel kept returning its cached 3. Re-run the
+  // caption merge on the stored caption, or rescan fresh when no caption was stored.
   const cached = (state.feed || []).find(v => v.places?.length && (v.source?.url || "").replace(/\?.*$/, "") === url.replace(/\?.*$/, ""));
-  if (cached) return { j: cached, cached: true };
+  if (cached && cached.scanV >= 2) return { j: cached, cached: true };
+  if (cached?.source?.caption) {
+    await mergeCaptionPlaces(cached).catch(() => 0);
+    cached.scanV = 2; saveFeed();
+    return { j: cached, cached: true };
+  }
   scanCtl = new AbortController(); scanTimedOut = false;
   const scanTimer = setTimeout(() => { scanTimedOut = true; scanCtl?.abort(); }, 90000);
   try {
@@ -1040,7 +1050,7 @@ async function scanCore(url, onSay){
       await ocrVideo(j, { silent: true, signal: scanCtl.signal });
     }
     if (!j.places.length) return { partial: j.ocrPartial ? j : null, error: j.ocrEmpty ? "בכיתוב אין שמות של מקומות, ולא הצלחתי לקרוא טקסט מהתמונות של הסרטון — אולי הוא קטן או מטושטש מדי." : j.ocrFailed ? "בכיתוב אין שמות של מקומות, ולא הצלחתי להוריד את הסרטון כדי לקרוא את הטקסט שבו. נסה שוב בעוד דקה." : j.ocrPartial ? "לא מצאתי שמות של מקומות בכיתוב ובתמונות הפוסט." : "קראתי את הכיתוב ואת הטקסט שבסרטון, ולא מצאתי בהם שמות של מקומות." };
-    j.key = vidKey(j);
+    j.key = vidKey(j); j.scanV = 2;
     if (j.geocoder === "google") { state.google = true; j.places.forEach(p => { if (p.source === "google" || p.lat || p.img) p.gTried = true; }); } else if (j.geocoder === "device") state.google = false;
     return { j };
   } catch (e) {
@@ -1447,6 +1457,13 @@ function shareText(kind, title, places, city, plan){
   return lines.join("\n");
 }
 const waLink = text => `https://wa.me/?text=${encodeURIComponent(text)}`;
+// v1.67: no Hebrew caption in share/preview (Rafi) — clean English line only
+function waTripText(name, city, url){
+  const latin = s => /^[A-Za-z][A-Za-z .'-]*$/.test(String(s || "").trim()) ? String(s).trim() : "";
+  const dest = latin(city) || latin(name);
+  const title = dest ? `My trip to ${dest} on FeedTrip` : "My trip on FeedTrip";
+  return `${title}\n${url}`;
+}
 // A CSV that Google My Maps imports as a layer: every place lands on your own Google map,
 // which opens in the Maps app on the trip. Known places go by coordinates, the rest by "name, city".
 
@@ -2103,6 +2120,13 @@ function fixCities(){
 }
 // v1.53: verification cache — the same name in the same city is never checked twice.
 // Positive answers keep 180 days, negatives 14 (OSM grows; a place missing today may exist soon).
+// v1.66: one-time purge of negative entries — names rejected before the mentions fix
+// (or by a flaky lookup) were blocked for 14 days and would keep the reel at 3.
+if (store.get("ftm_verify_v", 0) < 2) {
+  const all = store.get("ftm_verify", {});
+  for (const k of Object.keys(all)) if (!all[k].ok) delete all[k];
+  store.set("ftm_verify", all); store.set("ftm_verify_v", 2);
+}
 const verifyCache = {
   get(name, city) {
     const c = store.get("ftm_verify", {})[norm(city) + "|" + norm(name)];
@@ -2131,7 +2155,13 @@ function captionCandidates(caption, author = ""){
     if (author && k === norm(author).replace(/\s+/g, "")) return;
     if (!out.has(k)) out.set(k, name);
   };
-  for (const m of String(caption || "").matchAll(/@([A-Za-z0-9._]{3,40})/g)) add(m[1]);
+  for (const m of String(caption || "").matchAll(/@([A-Za-z0-9._]{3,40})/g)) {
+    add(m[1]);
+    // Handles often glue the city/branch on (@hakkasanmayfair, @banconelondon, @flatironsteak):
+    // also try the name without that tail so OSM name matching can pass.
+    const bare = m[1].replace(/[._]+/g, "").replace(/(london|mayfair|official|restaurant|steak|uk)$/i, "");
+    if (bare.length >= 4 && bare !== m[1]) add(bare);
+  }
   const text = String(caption || "").replace(/@[A-Za-z0-9._]+/g, " ").replace(/#[^\s#]+/g, " ");
   for (const m of text.matchAll(/[A-ZÀ-Þ][A-Za-zÀ-ÿ0-9'’&.]*(?:[ \t]+[A-Za-zÀ-ÿ0-9'’&.]+){0,3}/g)) add(m[0]);
   return [...out.values()].slice(0, 25);
@@ -2327,17 +2357,9 @@ function tagPlaces(places, title){
   places.forEach(p => { if (!p.catManual) p.cat = catOf({ ...p, cat: "" }, videoCat); });
 }
 
-/* ---- Pinny: the pin character, drawn in a few moods ---- */
+/* ---- logo pin (coral, paper plane, no face — Rafi) ---- */
 function pinny(mood = "happy", cls = ""){
-  const eyes = mood === "sleepy"
-    ? `<path d="M20.5 28.5q3.5 2.6 7 0M36.5 28.5q3.5 2.6 7 0" stroke="var(--face)" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
-    : mood === "wink"
-    ? `<circle cx="24" cy="28" r="3.4" fill="var(--face)"/><circle cx="25.3" cy="26.8" r="1.1" fill="#fff"/><path d="M36.5 28.5q3.5-2.6 7 0" stroke="var(--face)" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
-    : `<g class="eyes"><circle cx="24" cy="28" r="3.4" fill="var(--face)"/><circle cx="40" cy="28" r="3.4" fill="var(--face)"/><circle cx="25.3" cy="26.8" r="1.1" fill="#fff"/><circle cx="41.3" cy="26.8" r="1.1" fill="#fff"/></g>`;
-  const mouth = mood === "sleepy" ? `<ellipse cx="32" cy="38" rx="2.4" ry="1.8" fill="var(--face)"/>`
-    : mood === "oops" ? `<path d="M27 39q5-3.4 10 0" stroke="var(--face)" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
-    : `<path d="M26.5 36.5q5.5 4.6 11 0" stroke="var(--face)" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-  return `<svg class="pal ${cls}" viewBox="0 0 64 80" aria-hidden="true"><path d="M32 4C18 4 7 15 7 29c0 19 25 45 25 45s25-26 25-45C57 15 46 4 32 4z" fill="var(--pin)"/><ellipse cx="18.5" cy="35" rx="4.5" ry="2.6" fill="var(--blush)"/><ellipse cx="45.5" cy="35" rx="4.5" ry="2.6" fill="var(--blush)"/>${eyes}${mouth}</svg>`;
+  return `<svg class="pal ${cls}" viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg>`;
 }
 // A friendly empty screen: Pinny, a short line, and what to do next.
 const emptyHTML = (mood, title, text) => `<div class="empty">${pinny(mood, "empty-pal")}<b>${title}</b>${text ? `<span>${text}</span>` : ""}</div>`;
@@ -2826,8 +2848,7 @@ function shareSheetHTML(){
   return `<h3 id="toolT">שתף טיול לחבר</h3>
     <p class="sub" style="margin:0">החבר פותח ורואה את אותו טיול — מפה, מקומות וימים. בלי חשבון.</p>
     <div class="sharepreview"><span class="sub">ככה החבר רואה את זה</span><br><b>${esc(s.name)}</b><br><span class="sub">טיול ששותף איתך · מפה ומסלול לפי ימים · אפשר לשמור עותק</span></div>
-    <div class="shareacts"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(`הטיול שלי ב-FeedTrip: ${s.name}
-${s.url}`)}">שליחה בוואטסאפ</a><button class="primary-link" type="button" id="shareCopy">העתקת קישור</button></div>
+    <div class="shareacts"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(waTripText(s.name, s.city, s.url))}">שליחה בוואטסאפ</a><button class="primary-link" type="button" id="shareCopy">העתקת קישור</button></div>
     ${qrSVG(s.url, "קוד QR לקישור הטיול") ? `<div class="qrwrap">${qrSVG(s.url, "קוד QR לקישור הטיול")}<span class="sub">סריקה מהטלפון של החבר</span></div>` : `<p class="sub tiny">הטיול גדול מכדי להיכנס לקוד QR אחד — שולחים בוואטסאפ או מעתיקים.</p>`}
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
@@ -2841,7 +2862,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever">FeedTrip v1.64 · © 2026 Product Studio RS · כל הזכויות שמורות</p>
+    + `<p class="morever">FeedTrip v1.67 · © 2026 Product Studio RS · כל הזכויות שמורות</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
@@ -2933,8 +2954,9 @@ function render(){
       : emptyHTML("sleepy", "הטיול ריק", "אפשר להוסיף לו מקומות מטיול אחר."));
   } else if (state.tab === "list") {
     const savedN = places.filter(p => folderOf(withCity(p))).length;
-    html = tripToolsHTML("v") + `<div class="savebar"><div><b>${savedN === places.length ? "הכל שמור בטיולים ✓" : `${places.length - savedN} מקומות מחכים לטיול`}</b><div class="sub">הם נשארים גם כאן</div></div>
-      <button class="primary-link save-all" id="addAll">+ שמור הכל לטיול</button></div>
+    const allSaved = places.length > 0 && savedN === places.length;
+    html = tripToolsHTML("v") + `<div class="savebar"><div><b>${allSaved ? "הכל שמור בטיולים ✓" : `${places.length - savedN} מקומות מחכים לטיול`}</b><div class="sub">הם נשארים גם כאן</div></div>
+      ${allSaved ? `<span class="savedmsg" role="status">✓ נשמר בטיול</span>` : `<button class="primary-link save-all" id="addAll">+ שמור הכל לטיול</button>`}</div>
       ${nearbyBarHTML()}${catbar}
       <ul class="list">${sortNearby(shown).map(([p,i])=>placeHTML(p,i,city,false)).join("")}</ul>`;
   } else {
@@ -2968,7 +2990,7 @@ document.addEventListener("click", e => {
   if (t.matches("[data-nearby]")) { toggleNearby(); return; }
   if (t.matches("[data-tripshare]")) {
     const ctx = t.dataset.tripshare; state.tool = "share"; state.shareLink = null; renderSheet();
-    shareLinkFor(ctx).then(url => { if (state.tool !== "share") return; state.shareLink = { url, name: tripOf(ctx)?.name || "" }; renderSheet(); });
+    shareLinkFor(ctx).then(url => { if (state.tool !== "share") return; const t = tripOf(ctx); state.shareLink = { url, name: t?.name || "", city: t?.city || "" }; renderSheet(); });
     return;
   }
   if (t.id === "shareCopy") { const u = state.shareLink?.url; (navigator.clipboard?.writeText(u) || Promise.reject()).then(() => { t.textContent = "הועתק ✓"; }, () => { t.textContent = "ההעתקה נכשלה"; }); return; }
@@ -3131,7 +3153,7 @@ const FT_EN = [
 ["סגירה","Close"],["הועתק ✓","Copied ✓"],["סמנו והעתיקו","Select and copy"],
 ["טיול ששותף איתך","A trip shared with you"],["ככה החבר שיתף את הטיול: מפה, מקומות ומסלול לפי ימים. אפשר לשמור עותק אצלך.","Your friend shared this trip: map, places and a day-by-day route. You can save your own copy."],
 ["שמור עותק אצלי","Save a copy"],["ל-FeedTrip שלי","To my FeedTrip"],["צפייה בלבד","View only"],
-["הטיול שלי ב-FeedTrip:","My FeedTrip trip:"],
+
 ["איזה מסלול בא לך?","What kind of route?"],["הכי מומלץ","Top picks"],["השווים ביותר, בלי עומס","The best ones, no overload"],["קולינרי","Culinary"],["אוכל וקפה במרכז","Food & coffee first"],["מלא","Full"],["חלוקה לימים","Split into days"],["עצירות ביום, בקצב נעים","stops a day, easy pace"],["כל יום באזור אחד","each day in one area"],["היום הכי שווה","Best day"],
 ["מקומות","places"],["מקום","place"],["ימים","days"],["יום","Day"],["עצירות","stops"],["ניווט","Navigate"],["במפה","On map"],
 ["עוד מקומות בטיול","More places in this trip"],["המקומות בטיול","Places in this trip"],["הסרטון המקורי","Original video"],
@@ -3425,6 +3447,7 @@ const FT_EN = [
 ["יש לך קישור?","Have a link?"],["הדבק אותו כאן","Paste it here"],
 ["פתח אינסטגרם","Open Instagram"],["פתח טיקטוק","Open TikTok"],["פתח פייסבוק","Open Facebook"],
 ["כל הזכויות שמורות","All rights reserved"],
+["✓ נשמר בטיול","✓ Saved to trip"],
 ];
 const FT_SKIP = "script,style,textarea,input,#title,.fname,.vt,.daytitle b,.sharepreview b,.place h3,.place .local,.place .why,.stop b,.fbtn b,.saved";
 function ftTranslateText(t){
