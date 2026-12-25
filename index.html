@@ -697,7 +697,8 @@ body.viewonly #mainNav{display:none!important}
 .morerow p{color:var(--muted);font-size:13px;margin:1px 0 0}
 .morerow .chev{margin-inline-start:auto;color:var(--muted);font-size:18px}
 .morerow.danger b{color:var(--coral)}
-.morever{text-align:center;color:var(--muted);font-size:12.5px;padding:14px 0 2px}
+.morever,.appfoot{text-align:center;color:var(--muted);font-size:12.5px;padding:14px 0 2px;line-height:1.5}
+.appfoot{padding:18px 8px 4px}
 /* v1.50: Rafi's flow decisions + live-QA fixes */
 /* splash: full only first time, short on return */
 #splash.short{animation:splashOut .25s ease .55s both}
@@ -839,6 +840,7 @@ body.viewonly #mainNav{display:none!important}
         <b dir="ltr">FeedTrip</b></div>
     </div>
     <p class="paste">יש לך קישור? <button id="helloAdd" type="button">הדבק אותו כאן</button></p>
+    <p class="appfoot">FeedTrip v1.59 · © 2026 Rafi Shani / Product Studio RS · כל הזכויות שמורות</p>
   </section>
 
   <section class="scancard" id="scanCard" aria-live="polite">
@@ -2688,7 +2690,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever">FeedTrip v1.58</p>
+    + `<p class="morever">FeedTrip v1.59 · © 2026 Rafi Shani / Product Studio RS · כל הזכויות שמורות</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
@@ -3270,6 +3272,7 @@ const FT_EN = [
 ["שתף את הסרטון, המקומות יופיעו על מפה","Share the video and its places will appear on a map"],
 ["יש לך קישור?","Have a link?"],["הדבק אותו כאן","Paste it here"],
 ["פתח אינסטגרם","Open Instagram"],["פתח טיקטוק","Open TikTok"],["פתח פייסבוק","Open Facebook"],
+["כל הזכויות שמורות","All rights reserved"],
 ];
 const FT_SKIP = "script,style,textarea,input,#title,.fname,.vt,.daytitle b,.sharepreview b,.place h3,.place .local,.place .why,.stop b,.fbtn b,.saved";
 function ftTranslateText(t){
