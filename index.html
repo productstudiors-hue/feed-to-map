@@ -683,7 +683,8 @@ body.viewonly #mainNav{display:none!important}
 .fcard .sub{padding:0 16px;color:var(--teal);font-weight:700;font-size:13px}
 /* trip / map */
 .card .map{order:0}
-.map{position:sticky;top:66px;z-index:4;height:min(38dvh,320px)}
+/* v1.81 map proportion (Rafi: map too big) */
+.map{position:sticky;top:66px;z-index:4;height:min(30dvh,240px)}
 .triptools{position:sticky;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:6;
   background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;
   box-shadow:0 10px 28px rgba(20,42,70,.14)}
@@ -865,6 +866,21 @@ button.primary,.save-all,.sharemain{min-height:48px;padding:12px 20px;font-size:
 .dayscard .stepper{padding:3px;gap:2px}
 .dayscard .stepper button{width:36px;height:36px;min-height:36px;font-size:var(--t-md);padding:0}
 .dayscard .stepper .n{min-width:24px;font-size:var(--t-md)}
+/* v1.83: days strip small (Rafi liked C, smaller) */
+.daysstrip{background:var(--navy,#142A46);color:#fff;border-radius:var(--r-sm);padding:10px 12px;margin:12px 0}
+.daysstrip .row{display:flex;align-items:center;gap:10px}
+.daysstrip .mid{flex:1;min-width:0}
+.daysstrip .big{display:block;font-weight:700;font-size:var(--t-md)}
+.daysstrip .small{display:block;font-size:12px;color:#b9c7d6;margin-top:1px}
+.daysstrip .stepper{display:flex;align-items:center;gap:8px;box-shadow:none;background:none;padding:0}
+.daysstrip .stepper button{width:32px;height:32px;min-height:32px;border-radius:50%;border:1px solid #3a5578;background:transparent;color:#fff;font-size:16px;font-weight:700;cursor:pointer;padding:0;line-height:1}
+.daysstrip .stepper button.plus{background:var(--coral);border-color:var(--coral)}
+.daysstrip .stepper button:active{transform:scale(.92)}
+.daysstrip .stepper .n{min-width:20px;text-align:center;font-weight:800;font-size:16px}
+.daysstrip .strip{display:flex;gap:5px;margin-top:9px}
+.daysstrip .seg{flex:1;height:6px;border-radius:99px;background:#12A8A2}
+.daysstrip .lbl{display:flex;gap:5px;margin-top:4px}
+.daysstrip .lbl span{flex:1;text-align:center;font-size:11px;color:#b9c7d6}
 /* bottom nav: icon 24, fab 52, labels 13 */
 #mainNav{padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px))}
 #mainNav button{font-size:var(--t-sm);min-height:52px;gap:2px;padding:0}
@@ -904,6 +920,13 @@ body.view-home .hello{flex:1;display:flex;flex-direction:column;padding-top:8px}
 .homesteps div{background:var(--card,#fff);border:1px solid var(--line,#e3e8ef);border-radius:14px;padding:10px 6px;text-align:center;font-size:13px;font-weight:700}
 .homesteps b{display:block;font-size:18px;margin-bottom:2px}
 .hello .paste{margin-top:12px;padding:0 0 8px;font-size:15px;text-align:center}
+/* v1.84: every route stop gets a photo + short description (Rafi) */
+.day .stops::before{inset-inline-start:27px}
+.day .stops li{align-items:flex-start}
+.day .stops li.leg span{margin-inline-start:68px}
+.sthumb{flex:0 0 56px;width:56px;height:56px;border-radius:14px;overflow:hidden;position:relative;display:grid;place-items:center;background:var(--soft);box-shadow:0 0 0 3px var(--surface);font-size:24px}
+.sthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stop .sdesc{font-size:13px;color:var(--muted);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 </head>
 <body>
@@ -917,7 +940,7 @@ body.view-home .hello{flex:1;display:flex;flex-direction:column;padding-top:8px}
   </div>
   <div class="sword">Feed<span>Trip</span></div>
   <div class="stag">מהסרטון לטיול</div>
-  <div class="sver">FeedTrip v1.80</div>
+  <div class="sver">FeedTrip v1.85</div>
 </div>
 <main class="app">
   <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg><h1 dir="ltr">Feed<span class="trip">Trip</span></h1></div></header>
@@ -1027,7 +1050,18 @@ function embedAll(places, city, mode){
   // "name, city" per stop, so unlocated places still get their own marker.
   if (pts.length === 1) return embedOne(pts[0], city);
   const [first, ...rest] = pts;
-  return `https://maps.google.com/maps?output=embed&hl=he&saddr=${encodeURIComponent(loc(first, city))}&daddr=${rest.map(p => encodeURIComponent(loc(p, city))).join("+to:")}`;
+  let fit = "";
+  // v1.81 (Rafi): smaller map, but every pin inside — fit bounds with padding.
+  if (pts.every(p => isFinite(p.lat) && isFinite(p.lng) && p.lat)) {
+    const lats = pts.map(p => p.lat), lngs = pts.map(p => p.lng);
+    const cLat = (Math.min(...lats) + Math.max(...lats)) / 2, cLng = (Math.min(...lngs) + Math.max(...lngs)) / 2;
+    const latSpan = Math.max((Math.max(...lats) - Math.min(...lats)) * 1.5, 0.004);
+    const lngSpan = Math.max((Math.max(...lngs) - Math.min(...lngs)) * 1.5, 0.004);
+    const zLat = Math.log2(180 / latSpan * (220 / 256)), zLng = Math.log2(360 / lngSpan * (340 / 256));
+    const z = Math.max(3, Math.min(16, Math.floor(Math.min(zLat, zLng))));
+    fit = `&ll=${cLat.toFixed(6)},${cLng.toFixed(6)}&z=${z}`;
+  }
+  return `https://maps.google.com/maps?output=embed&hl=he&saddr=${encodeURIComponent(loc(first, city))}&daddr=${rest.map(p => encodeURIComponent(loc(p, city))).join("+to:")}${fit}`;
 }
 function embedOne(p, city){
   return `https://maps.google.com/maps?output=embed&hl=he&z=16&q=${encodeURIComponent(label(p, city))}${isFinite(p.lat)&&p.lat?`&ll=${p.lat},${p.lng}`:""}`;
@@ -1538,6 +1572,23 @@ const RT_ICONS = {
   full: `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" fill="none" stroke="#142A46" stroke-width="2.6"/><path d="M21.5 10.5l-3.2 7.8-7.8 3.2 3.2-7.8z" fill="#12A8A2"/><circle cx="16" cy="16" r="2.1" fill="#F8645C"/></svg>`,
   cal: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="6.5" width="24" height="21" rx="4" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M4 13h24" stroke="#12A8A2" stroke-width="2.4"/><path d="M10 3.5v6M22 3.5v6" stroke="#F8645C" stroke-width="2.8" stroke-linecap="round"/><circle cx="11" cy="19" r="1.9" fill="#fff"/><circle cx="16.5" cy="19" r="1.9" fill="#F8645C"/><circle cx="22" cy="19" r="1.9" fill="#12A8A2"/></svg>`,
 };
+// v1.84 (Rafi): a stop is not just a name — photo (or category tile) + short description.
+function stopThumb(p){
+  const c = p.cat && CATS[p.cat] ? p.cat : catOf(p);
+  return `<span class="sthumb cat-${c}">${catIcon(c)}${p.img ? `<img src="${safeUrl(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span>`;
+}
+function stopDescText(p){
+  const c = p.cat && CATS[p.cat] ? p.cat : catOf(p);
+  let d = (p.why || "").trim();
+  if (!d && p.dish) d = "להזמין: " + p.dish;
+  if (!d) d = [CATS[c].label, areaOf(p) || p.address || p.neighborhood || ""].filter(Boolean).join(" · ");
+  if (d.length > 90) d = d.slice(0, 87).replace(/\s+\S*$/, "") + "…";
+  return d;
+}
+function stopDesc(p){
+  const d = stopDescText(p);
+  return d ? `<span class="sdesc">${esc(d)}</span>` : "";
+}
 function routeHTML(ctx, places, itinerary, city, title){
   if (!places.length) return emptyHTML("oops", "אין עדיין מקומות למסלול", "");
   const plan = currentDays(ctx, places, itinerary);
@@ -1550,15 +1601,17 @@ function routeHTML(ctx, places, itinerary, city, title){
   return `
     <div class="routetypes"><p class="rtlabel">איזה מסלול בא לך?</p>
       <div class="rtgrid">${types.map(([k, t, d]) => `<button class="rtype ${kind === k ? "on" : ""}" data-routekind="${ctx}|${k}" aria-pressed="${kind === k}"><span class="ric">${RT_ICONS[k]}</span><span class="rt">${t}</span><span class="rd">${d}</span></button>`).join("")}</div></div>
-    <div class="dayscard"><span class="cal">${RT_ICONS.cal}</span>
-      <span class="mid"><span class="big">חלוקה לימים</span><span class="small">כ־${Math.max(1, Math.ceil(poolN / Math.max(1, count)))} עצירות ביום, בקצב נעים${plan.byArea ? " · כל יום באזור אחד" : ""}</span></span>
-      <span class="stepper"><button data-days="${ctx}|-1" aria-label="פחות ימים">−</button><span class="n">${count}</span><button data-days="${ctx}|1" aria-label="יותר ימים">+</button></span></div>
+    <div class="daysstrip">
+      <div class="row"><span class="mid"><span class="big">חלוקה לימים</span><span class="small">כ־${Math.max(1, Math.ceil(poolN / Math.max(1, count)))} עצירות ביום${plan.byArea ? " · כל יום באזור אחד" : ""}</span></span>
+      <span class="stepper"><button data-days="${ctx}|-1" aria-label="פחות ימים">−</button><span class="n">${count}</span><button class="plus" data-days="${ctx}|1" aria-label="יותר ימים">+</button></span></div>
+      <div class="strip">${plan.days.map(() => `<span class="seg"></span>`).join("")}</div>
+      <div class="lbl">${plan.days.map(d => `<span>יום ${esc(d.day)}</span>`).join("")}</div></div>
     ${best ? `<p class="bestnote">${pinny("wink", "best-pal")}<span>אם יש לכם רק יום אחד, הייתי הולך על <b>יום ${best.day}</b>: ${whyBest.map(esc).join(" ו־")}.</span></p>` : ""}
     ${plan.days.map(d => `<div class="day ${d.best ? "best" : ""}"><div class="dayhead"><span class="daynum"><small>יום</small>${esc(d.day)}</span><span class="daytitle">${d.best ? `<span class="besttag">${RT_ICONS.best}היום הכי שווה</span>` : ""}<b>${esc(d.name || dayLabel(d.day))}</b><span class="sub">${[d.title, d.stops.length + " עצירות", d.km != null ? `${d.km < 1 ? "פחות מק״מ" : "כ־" + Math.round(d.km) + " ק״מ"} ${d.transit ? "· מומלץ בתחבורה ציבורית" : "ברגל"}` : ""].filter(Boolean).map(esc).join(" · ")}</span></span>
       <a class="btn small primary-link" target="_blank" rel="noopener" href="${openRoute(d.stops.map(s => s.p), city, d.transit, plan.hotel)}">ניווט</a></div>
-      <ol class="stops">${d.stops.map(s => `${s.leg ? `<li class="leg" aria-label="מרחק"><span>${legText(s.leg)}</span></li>` : ""}<li><span class="dot cat-${catOf(s.p)}">${catIcon(catOf(s.p))}</span><span class="stop"><b>${esc(s.p.name)}</b><span class="sub">${[s.slot, areaOf(s.p) && !(d.title || "").includes(areaOf(s.p)) ? areaOf(s.p) : ""].filter(Boolean).map(esc).join(" · ")}</span>${s.crowd ? `<span class="crowd ${s.crowd.busy ? "busy" : "ok"}">${esc(s.crowd.text)}</span>` : ""}</span><span class="snum">${places.indexOf(s.p) + 1}</span></li>`).join("")}</ol></div>`).join("")}
+      <ol class="stops">${d.stops.map(s => `${s.leg ? `<li class="leg" aria-label="מרחק"><span>${legText(s.leg)}</span></li>` : ""}<li>${stopThumb(s.p)}<span class="stop"><b>${esc(s.p.name)}</b><span class="sub">${[s.slot, areaOf(s.p) && !(d.title || "").includes(areaOf(s.p)) ? areaOf(s.p) : ""].filter(Boolean).map(esc).join(" · ")}</span>${stopDesc(s.p)}${s.crowd ? `<span class="crowd ${s.crowd.busy ? "busy" : "ok"}">${esc(s.crowd.text)}</span>` : ""}</span><span class="snum">${places.indexOf(s.p) + 1}</span></li>`).join("")}</ol></div>`).join("")}
     ${plan.rest.length ? `<div class="day rest"><h3>עוד מקומות</h3><p class="sub" style="margin:0">${plan.restWhy === "unscheduled" ? "לא שובצו באף יום במסלול." : "לא מצאתי להם מיקום מדויק, ולכן לא שובצו ביום."} לחצו על סמל המפה שלהם ברשימה כדי לראות אותם.</p>
-      <ol class="stops">${plan.rest.map(p => `<li><span class="dot cat-${catOf(p)}">${catIcon(catOf(p))}</span><span class="stop"><b>${esc(p.name)}</b></span><span class="snum">${places.indexOf(p) + 1}</span></li>`).join("")}</ol></div>` : ""}
+      <ol class="stops">${plan.rest.map(p => `<li>${stopThumb(p)}<span class="stop"><b>${esc(p.name)}</b>${stopDesc(p)}</span><span class="snum">${places.indexOf(p) + 1}</span></li>`).join("")}</ol></div>` : ""}
     ${plan.left > 0 ? `<p class="sub">עוד ${plan.left} מקומות לא נכנסו למסלול הזה. הם מחכים ברשימה — או בחרו מסלול מלא.</p>` : ""}
     <p class="sub">השעות הן הערכה לפי סוג המקום וזמן ההליכה. העומס לפי דפוסים כלליים (אתרים מפורסמים מתמלאים מהבוקר המאוחר, מסעדות בשעות הארוחה), לא נתונים בזמן אמת. "ניווט" פותח את מפות Google עם כל התחנות של היום, לפי הסדר.</p>`;
 }
@@ -2483,7 +2536,8 @@ function placeHTML(p, i, city, inFolder){
   const credit = p.img ? (safeUrl(p.imgSrc) ? `<a class="credit" href="${safeUrl(p.imgSrc)}" target="_blank" rel="noopener" data-stop>${creditTxt}</a>` : `<span class="credit">${creditTxt}</span>`) : "";
   const line = [nearBadge(p), `<span class="cat-inline cat-${c}">${catIcon(c)}${CATS[c].label}</span>`, inFolder && p.city ? esc(HE_CITY[p.city] || p.city) : "", areaOf(p) ? esc(areaOf(p)) : (p.neighborhood ? esc(p.neighborhood) : ""), p.price ? esc(p.price) : ""].filter(Boolean).join(" · ");
   const open = state.open === p;
-  const whyShort = p.why ? (p.why.length > 110 ? p.why.slice(0,107).replace(/\s+\S*$/,"") + "…" : p.why) : "";
+  // v1.85 (Rafi): list rows too — photo + description on every place, fallback included.
+  const whyShort = p.why ? (p.why.length > 110 ? p.why.slice(0,107).replace(/\s+\S*$/,"") + "…" : p.why) : (p.dish ? "" : stopDescText(p));
   // Open with a photo: one big photo, with the number and the map button in its bottom-left corner.
   const wide = open && p.img;
   return `<li class="place ${state.sel===i?"sel":""} ${open?"open":""} ${wide?"wide":""}" data-i="${i}" tabindex="0" aria-expanded="${open}" aria-label="${esc(p.name)}">
@@ -2787,7 +2841,7 @@ function renderShared(){
   $("#mapLabel").textContent = sel ? sel.name : sh.day != null ? `${dayLabel(sh.day + 1)}: ${days[sh.day]?.title || ""}` : (days.length ? "כל הימים, לפי סדר המסלול" : "כל המקומות");
   $("#showAll").hidden = !sel && sh.day == null;
   $("#openG").href = sel ? openOne({ ...sel, mapsUrl: sel.lat != null ? `https://www.google.com/maps/search/?api=1&query=${sel.lat},${sel.lng}` : "" }, "") : openRoute(mapSet.map(p => ({ ...p, query: where(p) })), "");
-  const stop = (p, n) => `<li><button class="sstop${sh.sel === p.id ? " on" : ""}" data-sstop="${p.id}"><span class="dot cat-${p.cat}">${catIcon(p.cat)}</span><span class="stop"><b>${n ? n + ". " : ""}${esc(p.name)}</b>${p.address ? `<span class="sub">${esc(p.address)}</span>` : ""}</span>${p.video ? `<a class="vlink" href="${safeUrl(p.video)}" target="_blank" rel="noopener" aria-label="הסרטון המקורי">🎬</a>` : ""}</button></li>`;
+  const stop = (p, n) => `<li><button class="sstop${sh.sel === p.id ? " on" : ""}" data-sstop="${p.id}">${stopThumb(p)}<span class="stop"><b>${n ? n + ". " : ""}${esc(p.name)}</b>${p.address ? `<span class="sub">${esc(p.address)}</span>` : ""}${stopDesc(p)}</span>${p.video ? `<a class="vlink" href="${safeUrl(p.video)}" target="_blank" rel="noopener" aria-label="הסרטון המקורי">🎬</a>` : ""}</button></li>`;
   $("#homeSearch").innerHTML = `<div class="viewbar"><span class="sico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>
       <span><b>טיול ששותף איתך</b><span class="sub">ככה החבר שיתף את הטיול: מפה, מקומות ומסלול לפי ימים. אפשר לשמור עותק אצלך.</span></span></div>
     <div class="row"><button class="small primary-link" id="sharedSave" type="button">שמור עותק אצלי</button><button class="small ghost" id="sharedClose" type="button">ל-FeedTrip שלי</button></div>`;
@@ -3568,7 +3622,7 @@ const FT_EN = [
 ["מערך של","an array of"],["טוקיו","Tokyo"],["קיוטו","Kyoto"],["אוסקה","Osaka"],["ליסבון","Lisbon"],["פורטו","Porto"],["פריז","Paris"],["מילאנו","Milan"],["לונדון","London"],["ברלין","Berlin"],["אמסטרדם","Amsterdam"],["ברצלונה","Barcelona"],["מדריד","Madrid"],["אתונה","Athens"],["בנגקוק","Bangkok"],["דובאי","Dubai"],["פראג","Prague"],["בודפשט","Budapest"],["ניו יורק","New York"],["וינה","Vienna"],["סיאול","Seoul"],["איסטנבול","Istanbul"],["נאפולי","Naples"],["פירנצה","Florence"],
 ["כנרת","Sea of Galilee"],["גליל העליון","Upper Galilee"],["גולן","Golan"],["ים המלח","Dead Sea"],["באלי","Bali"],["טוסקנה","Tuscany"],["סנטוריני","Santorini"],["פוקט","Phuket"],["אמלפי","Amalfi"],["סרדיניה","Sardinia"],["סיציליה","Sicily"],["מדיירה","Madeira"],["כרתים","Crete"],["גאורגיה","Georgia"],["טביליסי","Tbilisi"],
 ];
-const FT_SKIP = "script,style,textarea,input,#title,.fname,.vt,.daytitle b,.sharepreview b,.place h3,.place .local,.place .why,.stop b,.fbtn b,.saved";
+const FT_SKIP = "script,style,textarea,input,#title,.fname,.vt,.daytitle b,.sharepreview b,.place h3,.place .local,.place .why,.stop b,.stop .sdesc,.fbtn b,.saved";
 function ftTranslateText(t){
   let out = t;
   for (const [he,en] of [...FT_EN].sort((a,b)=>b[0].length-a[0].length)){
