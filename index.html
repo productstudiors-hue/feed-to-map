@@ -651,8 +651,8 @@ html[dir="ltr"] #searchIn,html[dir="ltr"] #ctName,html[dir="ltr"] #nf,html[dir="
 .queuebox{width:100%;box-sizing:border-box;font:inherit;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);color:var(--ink);direction:ltr;text-align:left}
 
 /* v1.45 splash ג1: paper plane over a minimal map, drops the logo pin.
-   Always white/light, even in dark mode (Rafi: "רק לבן"); the app itself keeps dark mode. */
-#splash{position:fixed;inset:0;z-index:100;background:#FFFFFF;color-scheme:light;display:flex;flex-direction:column;
+   Light in light mode, navy in dark mode (Rafi asked for both). */
+#splash{position:fixed;inset:0;z-index:100;background:#F7FAFC;display:flex;flex-direction:column;
   align-items:center;justify-content:flex-start;padding-top:11dvh;cursor:pointer;
   animation:splashOut .45s ease 1.55s both}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
@@ -680,6 +680,10 @@ html[dir="ltr"] #searchIn,html[dir="ltr"] #ctName,html[dir="ltr"] #nf,html[dir="
 #splash .sword span{color:#12A8A2}
 #splash .stag{font-size:14px;color:#5B6B7F;margin-top:8px;position:relative;z-index:2;animation:splashRise 1.5s ease both}
 @keyframes splashRise{0%,50%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-color-scheme:dark){
+  #splash{background:#0D1B2E}
+  #splash .smap path{stroke:#1D3656}#splash .smap path.thin{stroke:#17304E}
+  #splash .sword{color:#fff}#splash .stag{color:#A9BACB}}
 @media (prefers-reduced-motion:reduce){
   #splash{animation:splashOut .3s ease .5s both}
   #splash .sroute path,#splash .spin,#splash .sword,#splash .stag{animation:none}
