@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="FeedTrip">
 <meta name="description" content="שומרים סרטוני טיול ואוכל מטיקטוק ומאינסטגרם, ו-FeedTrip הופך אותם למקומות על מפה ולמסלול לפי ימים. חינם ובלי הרשמה.">
 <meta property="og:title" content="FeedTrip · מהפיד לטיול הבא"><meta property="og:description" content="סרטוני טיול ואוכל הופכים למפה ולמסלול לפי ימים. חינם ובלי הרשמה.">
-<meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=160"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -790,6 +790,79 @@ body.viewonly #mainNav{display:none!important}
 .dayscard .stepper .n{min-width:30px;text-align:center;font-weight:800;font-size:18px}
 .besttag{display:inline-flex;align-items:center;gap:4px}
 .besttag svg{width:13px;height:13px}
+
+/* v1.61 proportions scale (approved POC team/proportions, Rafi):
+   spacing x4 · text 13/15/17/22/28 · icon 24 · touch >=40 · radius 14/18 */
+:root{--sp1:4px;--sp2:8px;--sp3:12px;--sp4:16px;--sp5:20px;--sp6:24px;
+  --t-sm:13px;--t-md:15px;--t-lg:17px;--t-xl:22px;--t-hero:28px;
+  --icon:24px;--touch:40px;--r-sm:14px;--r-lg:18px}
+body{font-size:var(--t-md)}
+/* typography: one scale everywhere */
+.hello h2{font-size:var(--t-hero);line-height:1.15}
+.hello .homesub,.hello p{font-size:var(--t-md);margin-top:var(--sp1)}
+h3,.sheet h3,#title{font-size:var(--t-xl)}
+.vbtn .vt,.fname,.place h3,.stop b,.dayscard .big,.morerow b{font-size:var(--t-lg)}
+.sub,.meta,.line,.local,.count,.credit,.tag-src,.chip,.morever,.appfoot,
+.vbtn .sub,.fcard .sub,.rtype .rd,.dayscard .small,.brand .count{font-size:var(--t-sm)}
+.status,.vsum,#geoNote,.sheet p{font-size:var(--t-md)}
+/* buttons: one height family, touch >=40, radius 14 */
+button,.btn{min-height:var(--touch);border-radius:var(--r-sm);padding:8px 16px;font-size:var(--t-md);gap:var(--sp2)}
+button.primary,.save-all,.sharemain{min-height:48px;padding:12px 20px;font-size:var(--t-md)}
+.small{min-height:var(--touch);padding:8px 14px;font-size:var(--t-sm)}
+.catbar button,.chip{min-height:var(--touch)}
+.tabs{border-radius:var(--r-sm);padding:var(--sp1);gap:var(--sp1)}
+.tabs button{min-height:var(--touch);border-radius:var(--r-sm);font-size:var(--t-md);padding:8px 12px}
+.shareacts{gap:var(--sp2)}
+.shareacts .btn,.shareacts button{min-height:52px;border-radius:var(--r-sm);font-size:var(--t-lg)}
+.hello .linkish{min-height:52px;padding:14px 20px;font-size:var(--t-lg);border-radius:var(--r-sm)}
+.scan{border-radius:var(--r-lg);padding:var(--sp2);gap:var(--sp2)}
+.scan input{font-size:16px;padding:10px 12px} /* 16px prevents iOS zoom */
+#geoNote,.vsum{border-radius:var(--r-sm);padding:12px 16px}
+/* home stage: 450 -> 288, app icons 78 -> 60, pin 100 -> 72 */
+.hello{padding:16px 0 0}
+.homestage{height:288px;min-height:288px;margin-top:var(--sp1);border-radius:var(--r-lg)}
+.homestage .appic{width:60px;height:60px;border-radius:18px}
+.homestage .appic svg{width:32px;height:32px}
+.homedest .pinbig{width:72px;height:72px}
+.homedest .ring{width:72px;height:72px;margin-left:-36px;top:16px}
+.homedest b{font-size:var(--t-md);margin-top:var(--sp1)}
+.hello .paste{font-size:var(--t-sm);padding:var(--sp1) 0 0}
+.hello .paste button{min-height:var(--touch);padding:8px}
+/* cards + places: radius 18, thumb 84 -> 72, spacing x4 */
+.vids,.folder-grid{gap:var(--sp4)}
+.vbtn,.fcard{border-radius:var(--r-lg);padding-bottom:var(--sp4)}
+.vframe,.fcard .tiles{height:112px}
+.vbtn .vt{padding:12px 16px 0}
+.vbtn .sub,.fcard .fname,.fcard .sub{padding-inline:16px}
+.place{grid-template-columns:72px 1fr;gap:12px;padding:12px 0}
+.thumb{width:72px;height:72px;border-radius:var(--r-sm)}
+.place .acts{gap:var(--sp2);margin-top:var(--sp2)}
+.place .acts button{min-height:var(--touch);padding:8px 14px;font-size:var(--t-sm);border-radius:var(--r-sm)}
+.savebar,.triptools{border-radius:var(--r-lg);padding:12px 16px;gap:12px}
+.vdel{width:var(--touch);height:var(--touch)}
+/* route types + days card */
+.routetypes{margin:16px 0 0}
+.rtgrid{gap:var(--sp2)}
+.rtype{border-radius:var(--r-lg);padding:12px 8px;min-height:88px}
+.rtype .ric{height:var(--icon)}
+.rtype .ric svg{width:var(--icon);height:var(--icon)}
+.rtype .rt{font-size:var(--t-md);margin-top:var(--sp2)}
+.rtype .rd{margin-top:var(--sp1)}
+.dayscard{border-radius:var(--r-lg);padding:14px 16px;gap:12px;margin:16px 0}
+.dayscard .cal{width:44px;height:44px;border-radius:var(--r-sm)}
+.dayscard .cal svg{width:var(--icon);height:var(--icon)}
+.dayscard .stepper{padding:var(--sp1);gap:var(--sp1)}
+.dayscard .stepper button{width:var(--touch);height:var(--touch);font-size:var(--t-lg)}
+/* bottom nav: icon 24, fab 52, labels 13 */
+#mainNav{padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+#mainNav button{font-size:var(--t-sm);min-height:52px;gap:2px;padding:0}
+#mainNav button .g{font-size:var(--icon);line-height:1}
+#mainNav .fab{width:52px;height:52px;border-radius:var(--r-lg);font-size:28px;margin-top:-24px}
+/* more sheet + sheets */
+.morerow{gap:12px;padding:12px 0;min-height:64px}
+.morerow .ic{width:44px;height:44px;border-radius:var(--r-sm);font-size:var(--t-lg)}
+.sheet{border-radius:var(--r-lg) var(--r-lg) 0 0}
+.morever,.appfoot{padding:16px 8px 4px}
 </style>
 </head>
 <body>
@@ -840,7 +913,7 @@ body.viewonly #mainNav{display:none!important}
         <b dir="ltr">FeedTrip</b></div>
     </div>
     <p class="paste">יש לך קישור? <button id="helloAdd" type="button">הדבק אותו כאן</button></p>
-    <p class="appfoot">FeedTrip v1.59 · © 2026 Rafi Shani / Product Studio RS · כל הזכויות שמורות</p>
+    <p class="appfoot">FeedTrip v1.61 · © 2026 Rafi Shani / Product Studio RS · כל הזכויות שמורות</p>
   </section>
 
   <section class="scancard" id="scanCard" aria-live="polite">
@@ -2456,9 +2529,23 @@ function importTrip(text){
 /* -- read-only share link: the whole trip rides in the link itself (after #, so it never reaches a server) -- */
 const b64url = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const unb64url = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); const b = atob(s + "===".slice((s.length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+/* v1.60 compact share: arrays, deduped video, 5-dec coords, address only without coords.
+   WhatsApp shows the whole link, so every char counts. Old z/j links still open. */
+function slimTrip(obj){
+  const vids=[]; const vi=v=>{ if(!v) return 0; let i=vids.indexOf(v); if(i<0){vids.push(v); i=vids.length-1;} return i+1; };
+  const places=obj.places.map(p=>[p.name, p.type==="food"?1:0,
+    p.lat!=null?Math.round(p.lat*1e5)/1e5:0, p.lng!=null?Math.round(p.lng*1e5)/1e5:0,
+    p.day||0, p.order||0, vi(p.video), p.lat!=null?"":(p.address||"")]);
+  return [obj.name, (obj.days||[]).map(d=>[d.day,d.title]), vids, places];
+}
+function unslimTrip(a){
+  const [name,days,vids,places]=a;
+  return { name, days:(days||[]).map(([day,title])=>({day,title})),
+    places:places.map(([n,t,lat,lng,day,order,v,addr])=>({name:n,type:t?"food":"site",
+      address:addr||"", lat:lat||null, lng:lng||null, video:v?vids[v-1]||"":"", day:day||null, order:order||null})) };
+}
 async function packTrip(obj){
-  const { format, version, exportedAt, ...slim } = obj;                 // keep the link short
-  const bytes = new TextEncoder().encode(JSON.stringify(slim));
+  const bytes = new TextEncoder().encode(JSON.stringify(slimTrip(obj)));
   if (typeof CompressionStream === "function") {
     try { const z = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()); return "z" + b64url(z); } catch {}
   }
@@ -2467,18 +2554,31 @@ async function packTrip(obj){
 async function unpackTrip(code){
   const kind = code[0], bytes = unb64url(code.slice(1));
   const raw = kind === "z" ? new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()) : bytes;
-  return JSON.parse(new TextDecoder().decode(raw));
+  const data = JSON.parse(new TextDecoder().decode(raw));
+  return Array.isArray(data) ? unslimTrip(data) : data;
 }
 const shareBase = () => location.origin + location.pathname.replace(/[^/]*$/, "");
+async function shareApi(body){
+  const r = await fetch(API, { method:"POST", headers:{ "Content-Type":"application/json", Authorization:`Bearer ${ANON}`, apikey: ANON },
+    body: JSON.stringify(body), signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
 async function shareLinkFor(ctx){
   const obj = tripJSON(ctx); if (!obj) return "";
-  return `${shareBase()}#trip=${await packTrip(obj)}`;
+  const code = await packTrip(obj);
+  try { const { id } = await shareApi({ shareSave: code });
+    if (id) return `${shareBase()}#t=${id}`; } catch {}
+  return `${shareBase()}#trip=${code}`;   // offline / server down: long link still works
 }
 async function openSharedFromHash(){
+  const short = location.hash.match(/^#t=([A-Za-z0-9]{4,12})$/);
   const m = location.hash.match(/^#trip=([zj][A-Za-z0-9_-]+)$/);
-  if (!m) { if (state.shared) { state.shared = null; document.body.classList.remove("viewonly"); render(); } return; }
+  if (!m && !short) { if (state.shared) { state.shared = null; document.body.classList.remove("viewonly"); render(); } return; }
   try {
-    const res = checkTrip(await unpackTrip(m[1]));
+    const code = m ? m[1] : (await shareApi({ shareGet: short[1] })).code;
+    if (!code) throw new Error("not found");
+    const res = checkTrip(await unpackTrip(code));
     if (res.errors) throw new Error(res.errors[0]);
     const app = tripToApp(res.trip);
     state.shared = { ...app, name: res.trip.name, titles: res.trip.titles, raw: res.trip, sel: null, day: null };
@@ -2690,7 +2790,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever">FeedTrip v1.59 · © 2026 Rafi Shani / Product Studio RS · כל הזכויות שמורות</p>
+    + `<p class="morever">FeedTrip v1.61 · © 2026 Rafi Shani / Product Studio RS · כל הזכויות שמורות</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
