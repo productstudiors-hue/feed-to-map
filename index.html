@@ -916,9 +916,6 @@ body.view-home .hello{flex:1;display:flex;flex-direction:column;padding-top:8px}
 .homedest .pinbig{width:88px;height:88px}
 .homedest .ring{width:88px;height:88px;margin-left:-44px;top:20px}
 .homedest b{font-size:17px}
-.homesteps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.homesteps div{background:var(--card,#fff);border:1px solid var(--line,#e3e8ef);border-radius:14px;padding:10px 6px;text-align:center;font-size:13px;font-weight:700}
-.homesteps b{display:block;font-size:18px;margin-bottom:2px}
 .hello .paste{margin-top:12px;padding:0 0 8px;font-size:15px;text-align:center}
 /* v1.84: every route stop gets a photo + short description (Rafi) */
 .day .stops::before{inset-inline-start:27px}
@@ -927,6 +924,12 @@ body.view-home .hello{flex:1;display:flex;flex-direction:column;padding-top:8px}
 .sthumb{flex:0 0 56px;width:56px;height:56px;border-radius:14px;overflow:hidden;position:relative;display:grid;place-items:center;background:var(--soft);box-shadow:0 0 0 3px var(--surface);font-size:24px}
 .sthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .stop .sdesc{font-size:13px;color:var(--muted);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* v1.88 home one screen (Rafi: remove 1-2-3 cubes, no scroll) */
+body.view-home{height:100dvh;overflow:hidden}
+body.view-home .app{height:100dvh;min-height:0;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));box-sizing:border-box;gap:8px}
+body.view-home .hello{min-height:0}
+body.view-home .homestage{min-height:0}
+body.view-home .hello .paste{margin-top:10px;padding-bottom:0}
 </style>
 </head>
 <body>
@@ -940,7 +943,7 @@ body.view-home .hello{flex:1;display:flex;flex-direction:column;padding-top:8px}
   </div>
   <div class="sword">Feed<span>Trip</span></div>
   <div class="stag">מהסרטון לטיול</div>
-  <div class="sver">FeedTrip v1.86</div>
+  <div class="sver">FeedTrip v1.88</div>
 </div>
 <main class="app">
   <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg><h1 dir="ltr">Feed<span class="trip">Trip</span></h1></div></header>
@@ -977,7 +980,6 @@ body.view-home .hello{flex:1;display:flex;flex-direction:column;padding-top:8px}
         <svg class="pinbig" viewBox="0 0 512 512" aria-hidden="true"><g transform="translate(79.1 38.5) scale(2.9)"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></g></svg>
         <b dir="ltr">FeedTrip</b></div>
     </div>
-    <div class="homesteps"><div><b>1</b>רואים סרטון</div><div><b>2</b>משתפים ל-FeedTrip</div><div><b>3</b>יוצא טיול</div></div>
     <p class="paste">יש לך קישור? <button id="helloAdd" type="button">הדבק אותו כאן</button></p>
   </section>
 
@@ -1457,7 +1459,7 @@ function orderDay(g, hotel, culinary = false){
   let t = morning.length ? 9 * 60 : 9.5 * 60, prev = hotel || null, walked = 0, maxLeg = 0;
   const stops = seq.map(p => {
     let leg = null;
-    if (prev) { const d = km(prev, p) * 1.3; walked += d; maxLeg = Math.max(maxLeg, d); leg = { km: d, min: Math.max(1, Math.round(d / 4.5 * 60)), fromHotel: prev === hotel }; t += leg.min; }
+    if (prev) { const d = km(prev, p) * 1.3; walked += d; maxLeg = Math.max(maxLeg, d); leg = { km: d, min: Math.max(1, Math.round(d <= 2.5 ? d / 4.5 * 60 : d / 30 * 60 + 10)), fromHotel: prev === hotel }; t += leg.min; }
     const c = catOf(p);
     if (c === "food" && !tastings.includes(p)) t = Math.max(t, (lunch.includes(p) ? 12.25 : 19) * 60);
     if (c === "bar") t = Math.max(t, 21 * 60);
@@ -1493,10 +1495,28 @@ function defaultDays(places){
   // about 4–5 stops a day; the +/− buttons change it
   return Math.max(1, Math.round(located.length / 4.5));
 }
+// v1.87 (Rafi): a route starts in the destination city only — a place mis-located back home
+// in Israel joined a London route and made a 106-hour leg. Keep the densest cluster (the
+// destination); far outliers go to "more places", never into a day or a leg.
+const DEST_RADIUS_KM = 120;
+const inIsraelBox = p => p.lat > 29.3 && p.lat < 33.5 && p.lng > 34.1 && p.lng < 36;
+function destinationPlaces(located){
+  if (located.length < 2) return { near: located, far: [] };
+  if (located.length === 2) {
+    const [a, b] = located;
+    if (km(a, b) > DEST_RADIUS_KM && inIsraelBox(a) !== inIsraelBox(b))
+      return inIsraelBox(a) ? { near: [b], far: [a] } : { near: [a], far: [b] };
+    return { near: located, far: [] };
+  }
+  let anchor = located[0], best = -1;
+  for (const p of located) { const n = located.filter(q => km(p, q) <= DEST_RADIUS_KM).length; if (n > best) { best = n; anchor = p; } }
+  const near = located.filter(p => km(anchor, p) <= DEST_RADIUS_KM);
+  return near.length >= 2 ? { near, far: located.filter(p => !near.includes(p)) } : { near: located, far: [] };
+}
 function planDays(places, nDays, culinary = false, myHotel = null){
   const hotel = null, pool = places;
-  const located = pool.filter(p => p.lat && p.lng);
-  const rest = pool.filter(p => !(p.lat && p.lng));
+  const { near: located, far } = destinationPlaces(pool.filter(p => p.lat && p.lng));
+  const rest = [...pool.filter(p => !(p.lat && p.lng)), ...far];
   if (located.length >= 2) {
     const k = Math.max(1, Math.min(nDays, located.length));
     const days = balance(kmeans(located, k)).map(g => { const o = orderDay(g, hotel, culinary); const area = areaTitle(g);
@@ -1505,9 +1525,10 @@ function planDays(places, nDays, culinary = false, myHotel = null){
     if (days.length > 1) days.reduce((a, b) => b.score > a.score ? b : a).best = true;
     return { byArea: true, rest, days, hotel };
   }
-  const per = Math.ceil(pool.length / nDays), days = [];
-  for (let d = 0; d < nDays; d++) { const chunk = pool.slice(d * per, d * per + per); if (chunk.length) days.push({ day: d + 1, title: "", name: dayName(chunk, ""), stops: chunk.map(p => ({ p, slot: "" })) }); }
-  return { byArea: false, rest: [], days, hotel: null };
+  const inPool = pool.filter(p => !far.includes(p));
+  const per = Math.ceil(inPool.length / nDays), days = [];
+  for (let d = 0; d < nDays; d++) { const chunk = inPool.slice(d * per, d * per + per); if (chunk.length) days.push({ day: d + 1, title: "", name: dayName(chunk, ""), stops: chunk.map(p => ({ p, slot: "" })) }); }
+  return { byArea: false, rest: far, days, hotel: null };
 }
 // v1.58 route types: best (default, top-ranked, no overload) / food (culinary) / full (everything)
 const routeKindOf = ctx => state.routeKind?.[ctx] || "best";
@@ -1526,7 +1547,9 @@ function currentDays(ctx, places, itinerary){
   if (itinerary?.length && n == null && !state.routeKind?.[ctx]) {
     const byId = Object.fromEntries(places.map(p => [p.id, p]));
     const inIt = new Set(itinerary.flatMap(d => (d.stops || []).map(s => s.id)));
-    return { byArea: true, rest: places.filter(p => !inIt.has(p.id)), restWhy: "unscheduled", hotel: null, left: 0, days: itinerary.map(d => ({ day: d.day, title: d.title, name: d.title, stops: (d.stops || []).map(s => ({ p: byId[s.id], slot: s.slot })).filter(s => s.p) })).filter(d => d.stops.length) };
+    const { far } = destinationPlaces(places.filter(p => inIt.has(p.id) && p.lat && p.lng));
+    const farIds = new Set(far.map(p => p.id));
+    return { byArea: true, rest: places.filter(p => !inIt.has(p.id) || farIds.has(p.id)), restWhy: "unscheduled", hotel: null, left: 0, days: itinerary.map(d => ({ day: d.day, title: d.title, name: d.title, stops: (d.stops || []).map(s => ({ p: byId[s.id], slot: s.slot })).filter(s => s.p && !farIds.has(s.p.id)) })).filter(d => d.stops.length) };
   }
   const kind = routeKindOf(ctx), pool = routePool(places, kind);
   const plan = planDays(pool, Math.max(1, Math.min(pool.length, n ?? defaultDays(pool))), kind === "food");
@@ -3019,7 +3042,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.86</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.88</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
