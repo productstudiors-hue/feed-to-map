@@ -654,7 +654,7 @@ html[dir="ltr"] #searchIn,html[dir="ltr"] #ctName,html[dir="ltr"] #nf,html[dir="
    Light in light mode, navy in dark mode (Rafi asked for both). */
 #splash{position:fixed;inset:0;z-index:100;background:#F7FAFC;display:flex;flex-direction:column;
   align-items:center;justify-content:flex-start;padding-top:11dvh;cursor:pointer;
-  animation:splashOut .45s ease 1.55s both}
+  animation:splashOut .35s ease 2.65s both}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
 #splash.gone{animation:none;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s}
 #splash .smap{position:absolute;inset:0;width:100%;height:100%}
@@ -663,22 +663,22 @@ html[dir="ltr"] #searchIn,html[dir="ltr"] #ctName,html[dir="ltr"] #nf,html[dir="
 #splash .sstage{position:relative;width:250px;height:300px;z-index:2}
 #splash .sroute{position:absolute;inset:0;width:100%;height:100%}
 #splash .sroute path{stroke:#12A8A2;stroke-width:3;fill:none;stroke-linecap:round;
-  animation:splashRoute 1.5s linear both;stroke-dasharray:460;stroke-dashoffset:460}
+  animation:splashRoute 2.7s linear both;stroke-dasharray:460;stroke-dashoffset:460}
 @keyframes splashRoute{0%{stroke-dashoffset:460}78%,100%{stroke-dashoffset:0}}
-#splash .splane{position:absolute;width:46px;height:46px;left:0;top:238px;animation:splashPlane 1.5s ease-in-out both}
+#splash .splane{position:absolute;width:46px;height:46px;left:0;top:238px;animation:splashPlane 2.7s ease-in-out both}
 @keyframes splashPlane{0%{transform:translate(0,0) rotate(0);opacity:0}12%{opacity:1}
   50%{transform:translate(88px,-96px) rotate(-18deg)}80%{transform:translate(158px,-178px) rotate(-10deg) scale(.72);opacity:1}
   100%{transform:translate(178px,-196px) scale(.35);opacity:0}}
 #splash .spin{position:absolute;width:78px;height:96px;right:34px;top:18px;transform-origin:50% 100%;
-  animation:splashPin 1.5s ease both}
+  animation:splashPin 2.7s ease both}
 @keyframes splashPin{0%,70%{transform:scale(.6);opacity:0}86%{transform:scale(1.08,.94);opacity:1}100%{transform:scale(1);opacity:1}}
 #splash .sring{position:absolute;right:22px;top:8px;width:104px;height:104px;border:2px solid #12A8A2;
-  border-radius:50%;opacity:0;animation:splashRing 1.5s ease-out both}
+  border-radius:50%;opacity:0;animation:splashRing 2.7s ease-out both}
 @keyframes splashRing{0%,74%{transform:scale(.4);opacity:0}84%{opacity:.55}100%{transform:scale(1.45);opacity:0}}
 #splash .sword{font-size:40px;font-weight:800;letter-spacing:-.5px;direction:ltr;color:#142A46;
-  margin-top:14px;position:relative;z-index:2;animation:splashRise 1.5s ease both}
+  margin-top:14px;position:relative;z-index:2;animation:splashRise 2.7s ease both}
 #splash .sword span{color:#12A8A2}
-#splash .stag{font-size:14px;color:#5B6B7F;margin-top:8px;position:relative;z-index:2;animation:splashRise 1.5s ease both}
+#splash .stag{font-size:14px;color:#5B6B7F;margin-top:8px;position:relative;z-index:2;animation:splashRise 2.7s ease both}
 @keyframes splashRise{0%,50%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
 @media (prefers-color-scheme:dark){
   #splash{background:#0D1B2E}
@@ -3074,7 +3074,7 @@ if (splashEl) {
   if (splashSeen || location.hash.startsWith("#trip=") || qs.get("url") || qs.get("text")) splashEl.remove();
   else {
     splashEl.addEventListener("pointerdown", () => { splashEl.classList.add("gone"); setTimeout(() => splashEl.remove(), 350); });
-    setTimeout(() => splashEl.remove(), 2200);
+    setTimeout(() => splashEl.remove(), 3200);
   }
 }
 
