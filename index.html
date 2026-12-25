@@ -939,6 +939,12 @@ body.view-home .hello .paste{margin-top:10px;padding-bottom:0}
 .hello .paste button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(20,42,70,.3),0 4px 10px rgba(20,42,70,.15)}
 .hello .paste button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 @media (prefers-color-scheme:dark){.hello .paste button{border-color:#EDF3F8}}
+/* v1.90 home illustration slightly smaller, one screen (Rafi) */
+.homestage .appic{width:64px;height:64px;border-radius:18px}
+.homestage .appic svg{width:34px;height:34px}
+.homedest .pinbig{width:76px;height:76px}
+.homedest .ring{width:76px;height:76px;margin-left:-38px}
+.hello h2{font-size:32px}
 </style>
 </head>
 <body>
@@ -952,7 +958,7 @@ body.view-home .hello .paste{margin-top:10px;padding-bottom:0}
   </div>
   <div class="sword">Feed<span>Trip</span></div>
   <div class="stag">מהסרטון לטיול</div>
-  <div class="sver">FeedTrip v1.89</div>
+  <div class="sver">FeedTrip v1.90</div>
 </div>
 <main class="app">
   <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg><h1 dir="ltr">Feed<span class="trip">Trip</span></h1></div></header>
@@ -3051,7 +3057,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.89</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.90</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
