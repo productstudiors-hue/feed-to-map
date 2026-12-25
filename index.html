@@ -954,7 +954,7 @@ body.view-home .hello{justify-content:center;padding-top:0}
 .homestage .appic{overflow:hidden;padding:0;background:none}
 .homestage .appic svg{width:100%;height:100%;display:block;fill:none}
 /* v1.95 centered home + brand left (Rafi) */
-.brand{justify-content:flex-end}
+.brand{direction:ltr;justify-content:flex-start}
 .logo{direction:ltr}
 body.view-home .hello{flex:1;min-height:0;align-items:center;text-align:center;justify-content:center}
 .hello h2,.hello .homesub{text-align:center;margin-inline:auto}
@@ -2508,16 +2508,17 @@ async function ocrVideo(v, { silent = false, signal } = {}){
    Decided from (in order): your own choice, the AI's category, the map's place type (OpenStreetMap / Google),
    words in the name, then words in what the video said about it. */
 const CATS = {
-  food:   { label: "אוכל", icon: "🍝" },
-  cafe:   { label: "קפה ומתוקים", icon: "☕" },
-  bar:    { label: "בר ולילה", icon: "🍷" },
-  site:   { label: "אתר", icon: "🏛️" },
-  museum: { label: "מוזיאון", icon: "🖼️" },
-  nature: { label: "טבע ונוף", icon: "🌿" },
-  shop:   { label: "שווקים וקניות", icon: "🛍️" },
-  stay:   { label: "לינה", icon: "🛏️" },
-  other:  { label: "מקום", icon: "📍" },
+  food:   { label: "אוכל", labelEn: "Food", icon: "🍝" },
+  cafe:   { label: "קפה ומתוקים", labelEn: "Coffee & sweets", icon: "☕" },
+  bar:    { label: "בר ולילה", labelEn: "Bar & nightlife", icon: "🍷" },
+  site:   { label: "אתר", labelEn: "Site", icon: "🏛️" },
+  museum: { label: "מוזיאון", labelEn: "Museum", icon: "🖼️" },
+  nature: { label: "טבע ונוף", labelEn: "Nature & views", icon: "🌿" },
+  shop:   { label: "שווקים וקניות", labelEn: "Markets & shopping", icon: "🛍️" },
+  stay:   { label: "לינה", labelEn: "Stay", icon: "🛏️" },
+  other:  { label: "מקום", labelEn: "Place", icon: "📍" },
 };
+const catLabel = c => (typeof ftIsEn === "function" && ftIsEn() && CATS[c].labelEn) ? CATS[c].labelEn : CATS[c].label;
 const CAT_SVG = {
   food:   '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17.5 21V3c-2.2 1.6-3 4.6-3 8h3"/>',
   cafe:   '<path d="M4 10h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11.5h1.3a2.6 2.6 0 0 1 0 5.2H15.6"/><path d="M8 3.5c-.9 1 .9 1.8 0 3M12 3.5c-.9 1 .9 1.8 0 3"/>',
@@ -2611,7 +2612,7 @@ function placeHTML(p, i, city, inFolder){
   const c = catOf(p);
   const creditTxt = p.imgFrom === "commons" ? `${p.imgNear ? "צילום מהסביבה" : "תמונה"} · ויקישיתוף${p.imgBy ? " · " + esc(p.imgBy) : ""}` : (p.imgFrom === "wiki" || p.wiki) ? "תמונה: ויקיפדיה" : "תמונה: גוגל" + (p.imgBy ? " · " + esc(p.imgBy) : "");
   const credit = p.img ? (safeUrl(p.imgSrc) ? `<a class="credit" href="${safeUrl(p.imgSrc)}" target="_blank" rel="noopener" data-stop>${creditTxt}</a>` : `<span class="credit">${creditTxt}</span>`) : "";
-  const line = [nearBadge(p), `<span class="cat-inline cat-${c}">${catIcon(c)}${CATS[c].label}</span>`, inFolder && p.city ? esc(HE_CITY[p.city] || p.city) : "", areaOf(p) ? esc(areaOf(p)) : (p.neighborhood ? esc(p.neighborhood) : ""), p.price ? esc(p.price) : ""].filter(Boolean).join(" · ");
+  const line = [nearBadge(p), `<span class="cat-inline cat-${c}">${catIcon(c)}${catLabel(c)}</span>`, inFolder && p.city ? esc(ftIsEn() ? p.city : (HE_CITY[p.city] || p.city)) : "", areaOf(p) ? esc(areaOf(p)) : (p.neighborhood ? esc(p.neighborhood) : ""), p.price ? esc(p.price) : ""].filter(Boolean).join(" · ");
   const open = state.open === p;
   // v1.85 (Rafi): list rows too — photo + description on every place, fallback included.
   const whyShort = p.why ? (p.why.length > 110 ? p.why.slice(0,107).replace(/\s+\S*$/,"") + "…" : p.why) : (p.dish ? "" : stopDescText(p));
@@ -3102,7 +3103,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.99</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.100</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
@@ -3164,7 +3165,7 @@ function render(){
   const present = Object.keys(CATS).filter(k => allPlaces.some(p => catOf(p) === k));
   if (state.catFilter && !present.includes(state.catFilter)) state.catFilter = null;
   const shown = allPlaces.map((p, i) => [p, i]).filter(([p]) => !state.catFilter || catOf(p) === state.catFilter);
-  const catbar = present.length > 1 ? `<div class="catbar" role="group" aria-label="סינון לפי קטגוריה"><button data-catf="" aria-pressed="${!state.catFilter}">הכל ${allPlaces.length}</button>${present.map(k => `<button class="cat-${k}" data-catf="${k}" aria-pressed="${state.catFilter === k}">${catIcon(k)}${CATS[k].label} <span class="n">${allPlaces.filter(p => catOf(p) === k).length}</span></button>`).join("")}</div>` : "";
+  const catbar = present.length > 1 ? `<div class="catbar" role="group" aria-label="סינון לפי קטגוריה"><button data-catf="" aria-pressed="${!state.catFilter}">הכל ${allPlaces.length}</button>${present.map(k => `<button class="cat-${k}" data-catf="${k}" aria-pressed="${state.catFilter === k}">${catIcon(k)}${catLabel(k)} <span class="n">${allPlaces.filter(p => catOf(p) === k).length}</span></button>`).join("")}</div>` : "";
   const places = allPlaces;
   const city = folder ? (places[0]?.city || "") : (r.city || "");
   const mode = folder ? (places.every(p => p.lat) ? "full" : "simple") : r.mode;
@@ -3720,7 +3721,7 @@ const FT_EN = [
 ["מצפה רמון","Mitzpe Ramon"],["עכו","Acre"],["נצרת","Nazareth"],["יפו","Jaffa"],["הגליל העליון","Upper Galilee"],["רמת הגולן","Golan Heights"],
 
 ];
-const FT_SKIP = "script,style,textarea,input,#title,.fname,.vt,.daytitle b,.sharepreview b,.place h3,.place .local,.place .why,.stop b,.stop .sdesc,.fbtn b,.saved";
+const FT_SKIP = "script,style,textarea,input,.vt,.daytitle b,.place h3,.place .local,.place .why,.stop b,.stop .sdesc,.saved";
 function ftTranslateText(t){
   let out = t;
   for (const [he,en] of [...FT_EN].sort((a,b)=>b[0].length-a[0].length)){
@@ -3735,7 +3736,13 @@ function ftApplyLang(){
   const en = ftLang === "en";
   document.documentElement.lang = en ? "en" : "he";
   document.documentElement.dir = en ? "ltr" : "rtl";
-  if (!en) return;
+  if (!en) {
+    if (typeof HE_CITY !== "undefined") document.querySelectorAll(".fname,.fbtn b,.sharepreview b,#title").forEach(el => {
+      for (const [enName, heName] of Object.entries(HE_CITY))
+        if (el.textContent.includes(enName)) el.childNodes.forEach(n => { if (n.nodeType === 3) n.nodeValue = n.nodeValue.split(enName).join(heName); });
+    });
+    return;
+  }
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -3746,7 +3753,7 @@ function ftApplyLang(){
     if (tr !== n.nodeValue) n.nodeValue = tr;
   }
   document.querySelectorAll("[placeholder],[aria-label],[title]").forEach(el=>{
-    if (el.closest("#title,.fname,.vt,.daytitle b,.sharepreview b,.place h3,.stop b,.fbtn b")) return;
+    if (el.closest(".vt,.daytitle b,.place h3,.stop b")) return;
     for (const a of ["placeholder","aria-label","title"]){
       const v = el.getAttribute(a);
       if (v && /[א-ת]/.test(v)) el.setAttribute(a, ftTranslateText(v));
