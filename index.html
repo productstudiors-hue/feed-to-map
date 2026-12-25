@@ -2699,18 +2699,29 @@ function toggleNearby(){
 }
 
 function renderFeedBar(){
+  // v1.101 (Rafi): trips list shows city trips only — no duplicate source/video cards.
   const el = $("#feedBar");
-  el.hidden = !state.feed.length;
-  if (!state.feed.length) { el.innerHTML = ""; return; }
-  el.innerHTML = `<div class="feedhead"><b>הטיולים שלך</b><span class="sub">${state.feed.length} ${state.feed.length === 1 ? "טיול" : "טיולים"}</span></div>
-    <ul class="vids">${state.feed.map(v => {
-      const on = v === state.res && state.tab !== "folders";
-      // v1.57: trip cover falls back thumbnail -> first place photo -> designed placeholder
-      const cover = v.source?.thumbnail || v.places.find(x => x.img)?.img || "";
-      const altCover = v.places.find(x => x.img && x.img !== cover)?.img || "";
-      if (!cover && v.places.length) photoPlaces(v.places.slice(0, 6), v.city, () => { saveFeed(); scheduleRender(); });
-      return `<li class="vid ${on ? "on" : ""}"><button class="vbtn" data-video="${esc(v.key)}" aria-current="${on}"><span class="vframe"><span class="vfallback" aria-hidden="true">📍</span>${v.city ? `<span class="vcity">${esc(HE_CITY[v.city] || v.city)}</span>` : ""}${cover ? `<img class="vthumb" src="${safeUrl(cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" ${altCover ? `data-alt="${safeUrl(altCover)}" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=''}else this.remove()"` : `onerror="this.remove()"`}>` : ""}</span><span class="vt">${esc(cleanTitle(v.title))}</span><span class="sub">${v.places.length} מקומות${v.city ? " · " + esc(HE_CITY[v.city] || v.city) : ""}</span></button><button class="vdel" data-delvideo="${esc(v.key)}" aria-label="מחק את הטיול">✕</button></li>`;
-    }).join("")}</ul>`;
+  el.hidden = true;
+  el.innerHTML = "";
+}
+// Scanned sources that are not saved yet still appear once, grouped as one trip per city.
+function feedCityTrips(){
+  const groups = new Map();
+  for (const v of state.feed) {
+    const city = v.city || v.places?.find(p => p.city)?.city || "";
+    if (!city || !v.places?.length) continue;
+    if (state.folders.some(f => folderMatchesCity(f, v))) continue;
+    if (v.places.every(p => folderOf({ ...p, city: p.city || city }))) continue;
+    if (!groups.has(city)) groups.set(city, { city, videos: [], places: [], seen: new Set() });
+    const g = groups.get(city);
+    g.videos.push(v);
+    v.places.forEach(p => {
+      const pp = { ...p, city: p.city || city, video: p.video || v.source?.url || "" };
+      const k = key(pp);
+      if (!g.seen.has(k)) { g.seen.add(k); g.places.push(pp); }
+    });
+  }
+  return [...groups.values()];
 }
 
 /* ---- export, read-only share link and import: a trip as plain JSON, all on the phone ----
@@ -3103,7 +3114,7 @@ function moreSheetHTML(){
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
     + row("lang", "א", "שפה", "עברית / English")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.100</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.101</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
@@ -3153,10 +3164,11 @@ function render(){
 
   if (onFolders && !folder) {
     $("#card").hidden = true; $("#tabs").hidden = true;
-    $("#panel").innerHTML = (state.folders.length
+    const cityTrips = feedCityTrips();
+    $("#panel").innerHTML = ((state.folders.length || cityTrips.length)
       ? `${state.delAsk ? (() => { const df = state.folders.find(x => x.id === state.delAsk); return df ? `<div class="delask" role="alertdialog" aria-label="אישור מחיקת טיול"><b>למחוק את הטיול "${esc(df.name)}" עם כל ${df.places.length} המקומות?</b><button class="small danger" data-delfolderyes="${df.id}" type="button">מחק טיול</button><button class="small" data-delfolderno type="button">ביטול</button></div>` : ""; })() : ""}<ul class="folder-grid">${state.folders.map(f => { const cities = [...new Set(f.places.map(p => HE_CITY[p.city] || p.city).filter(Boolean))].slice(0, 3).join(" · ");
-          return `<li><button class="fcard" data-folder="${f.id}">${folderTiles(f)}<span class="fname"><span class="flag" aria-hidden="true">${flagOf(f.name)}</span>${esc(f.name)}</span><span class="sub">${f.places.length} מקומות${cities ? " · " + esc(cities) : ""}</span>${(() => { const n = new Set(f.places.map(p => p.video).filter(Boolean)).size; return n > 1 ? `<span class="sub">ממקורות שונים</span>` : ""; })()}</button><button class="fdel" data-delfolder="${f.id}" type="button" aria-label="מחק את הטיול ${esc(f.name)}">✕</button></li>`; }).join("")}</ul>`
-      : state.feed.length ? "" : emptyHTML("sleepy", "עוד אין טיולים", "הדביקו קישור וייווצר טיול."));
+          return `<li><button class="fcard" data-folder="${f.id}">${folderTiles(f)}<span class="fname"><span class="flag" aria-hidden="true">${flagOf(f.name)}</span>${esc(f.name)}</span><span class="sub">${f.places.length} מקומות${cities ? " · " + esc(cities) : ""}</span>${(() => { const n = new Set(f.places.map(p => p.video).filter(Boolean)).size; return n > 1 ? `<span class="sub">ממקורות שונים</span>` : ""; })()}</button><button class="fdel" data-delfolder="${f.id}" type="button" aria-label="מחק את הטיול ${esc(f.name)}">✕</button></li>`; }).join("")}${cityTrips.map(g => `<li><button class="fcard" data-citytrip="${esc(g.city)}">${folderTiles({ id: "", name: cityHe(g.city), places: g.places })}<span class="fname"><span class="flag" aria-hidden="true">${flagOf(CITY_COUNTRY[g.city] || cityHe(g.city))}</span>${esc(ftIsEn() ? g.city : cityHe(g.city))}</span><span class="sub">${g.places.length} מקומות</span>${g.videos.length > 1 ? `<span class="sub">ממקורות שונים</span>` : ""}</button></li>`).join("")}</ul>`
+      : emptyHTML("sleepy", "עוד אין טיולים", "הדביקו קישור וייווצר טיול."));
     return;
   }
 
@@ -3217,7 +3229,7 @@ function renderTabs(r){
 }
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-qok],#queueCancel,#queueSave,[data-nearby],[data-tripshare],#shareCopy,#sharedSave,#sharedClose,[data-sstop],[data-sday],[data-showmap],[data-catf],[data-ocr],[data-tab],[data-save],[data-remove],[data-del],[data-folder],[data-pick],[data-days],[data-routekind],.place,#addAll,[data-video],[data-delvideo],#showAll,#backFolders,#delFolderAsk,#delFolderYes,#delFolderNo,#sheetClose,#sheet");
+  const t = e.target.closest("[data-qok],#queueCancel,#queueSave,[data-nearby],[data-tripshare],#shareCopy,#sharedSave,#sharedClose,[data-sstop],[data-sday],[data-showmap],[data-catf],[data-ocr],[data-tab],[data-save],[data-remove],[data-del],[data-folder],[data-citytrip],[data-pick],[data-days],[data-routekind],.place,#addAll,[data-video],[data-delvideo],#showAll,#backFolders,#delFolderAsk,#delFolderYes,#delFolderNo,#sheetClose,#sheet");
   if (!t) return;
   if (t.id === "sheet") { if (e.target === t) { state.pick = null; renderSheet(); } return; }
   if (t.id === "sheetClose") { state.pick = null; state.tool = null; renderSheet(); return; }
@@ -3252,6 +3264,7 @@ document.addEventListener("click", e => {
   if (t.matches("[data-delfolder]")) { state.delAsk = t.dataset.delfolder; render(); return; }
   if (t.matches("[data-delfolderno]")) { state.delAsk = null; render(); return; }
   if (t.matches("[data-delfolderyes]")) { const f = state.folders.find(x => x.id === t.dataset.delfolderyes); const snap = snapshot(); state.folders = state.folders.filter(x => x !== f); state.delAsk = null; if (state.folder === f?.id) state.folder = null; saveFolders(); state.view = "trips"; render(); if (f) showUndo(`הטיול "${f.name}" נמחק.`, snap); return; }
+  if (t.matches("[data-citytrip]")) { const g = feedCityTrips().find(x => x.city === t.dataset.citytrip); if (!g) return; let f = state.folders.find(x => folderMatchesCity(x, { city: g.city })); if (!f) { f = { id: "f" + Date.now().toString(36), name: cityHe(g.city), places: [] }; state.folders.push(f); } g.places.forEach(p => { if (!f.places.some(x => key(x) === key(p))) f.places.push(p); }); saveFolders(); state.tab = "folders"; state.folder = f.id; state.folderTab = "list"; state.sel = null; state.catFilter = null; state.view = "trip"; render(); locateCurrent(); window.scrollTo({top:0}); return; }
   if (t.matches("[data-folder]")) { state.folder = t.dataset.folder; state.folderTab = "list"; state.sel = null; state.catFilter = null; state.view = "trip"; render(); locateCurrent(); window.scrollTo({top:0}); return; }
   if (t.id === "backFolders") { state.folder = null; state.sel = null; state.view = "trips"; render(); return; }
   if (t.id === "showAll") { state.sel = null; render(); return; }
