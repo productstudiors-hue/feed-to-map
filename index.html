@@ -771,30 +771,22 @@ body.viewonly #mainNav{display:none!important}
 </div>
 <main class="app">
   <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg><h1 dir="ltr">Feed<span class="trip">Trip</span></h1></div>
-    <div class="hdr"><button class="langbtn" id="langBtn" type="button" aria-label="Language / שפה">EN</button><span class="count" id="ver">v1.46</span><button class="toolbtn" id="toolSearch" type="button" aria-label="חיפוש המלצות בטיקטוק ובאינסטגרם"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span class="badge" hidden></span></button><button class="toolbtn" id="toolChat" type="button" aria-label="מסלול מצ'ט"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button><button class="addbtn" id="addBtn" type="button" aria-expanded="false" aria-controls="addBox" aria-label="הוספת קישור לסרטון"><span aria-hidden="true">+</span></button></div></header>
+    <div class="hdr"><button class="langbtn" id="langBtn" type="button" aria-label="Language / שפה">EN</button><span class="count" id="ver">v1.47</span><button class="addbtn" id="addBtn" type="button" aria-expanded="false" aria-controls="addBox" aria-label="הוספת קישור לסרטון"><span aria-hidden="true">+</span></button></div></header>
 
 
   <div class="addbox" id="addBox" hidden>
     <form class="scan" id="form">
-      <input id="url" type="text" inputmode="url" autocomplete="off" placeholder="הדביקו כאן קישור לסרטון, או מסלול מצ'ט" aria-label="קישור לסרטון או מסלול מצ'ט">
+      <input id="url" type="text" inputmode="url" autocomplete="off" placeholder="הדביקו כאן קישור לסרטון" aria-label="קישור לסרטון">
       <button class="primary" id="go" type="submit">הוספה</button>
     </form>
-    <div class="row"><button class="small" id="paste" type="button">הדבק מהלוח</button><button class="small" id="queueToggle" type="button" aria-expanded="false">כמה קישורים ברצף</button><button class="small ghost" type="button" data-importopen>ייבוא טיול מ-JSON</button></div>
-    <div id="queueBox" hidden>
-      <textarea id="queueIn" class="queuebox" rows="4" placeholder="https://www.tiktok.com/@user/video/1&#10;https://www.instagram.com/reel/2&#10;https://www.tiktok.com/@user/video/3" aria-label="כמה קישורים, אחד בכל שורה"></textarea>
-      <div class="row"><button class="primary-link" id="queueGo" type="button">סריקת כל הקישורים</button><span class="sub">אחד בכל שורה, עד 10. בסוף מאשרים מקומות במסך אחד.</span></div>
-    </div>
+    <div class="row"><button class="small" id="paste" type="button">הדבק מהלוח</button></div>
   </div>
   <div class="bar" id="bar" hidden><i></i></div>
   <button class="small" id="scanCancel" type="button" hidden>ביטול הסריקה</button>
   <p class="status" id="status" role="status"></p>
   <div id="setup"></div>
-  <form class="scan" id="pinForm" hidden>
-    <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="קוד גישה אישי" aria-label="קוד גישה אישי" style="direction:rtl;text-align:right;font-family:var(--f-body)">
-    <button class="primary" type="submit">שמור</button>
-  </form>
 
-  <section class="homesearch" id="homeSearch" aria-label="חיפוש המלצות"></section>
+  <section class="homesearch" id="homeSearch"></section>
   <section class="hello" id="hello">
     <div class="hello-pal"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg></div>
     <p class="hi">מהסרטון לטיול</p>
@@ -814,7 +806,6 @@ body.viewonly #mainNav{display:none!important}
     <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
   </section>
   <section class="feedbar" id="feedBar" hidden aria-label="הפיד שלי"></section>
-  <section class="homechat" id="homeChat" aria-label="מסלול מצ'ט"></section>
   <p class="status" id="geoNote" hidden></p>
   <section class="card" id="card" hidden>
     <div class="head">
@@ -840,7 +831,6 @@ body.viewonly #mainNav{display:none!important}
   <button type="button" data-nav="home"><span class="g" aria-hidden="true">⌂</span>בית</button>
   <button type="button" data-nav="trips"><span class="g" aria-hidden="true">▤</span>טיולים</button>
   <button type="button" data-nav="add" aria-label="הוספת קישור לסרטון"><span class="fab" aria-hidden="true">+</span></button>
-  <button type="button" data-nav="share"><span class="g" aria-hidden="true">↗</span>שיתוף</button>
   <button type="button" data-nav="more"><span class="g" aria-hidden="true">•••</span>עוד</button>
 </nav>
 <div id="sheet" class="sheet-bg" hidden></div>
@@ -927,7 +917,6 @@ async function scanCore(url, onSay){
     if (!j.places.length) return { partial: j.ocrPartial ? j : null, error: j.ocrEmpty ? "בכיתוב אין שמות של מקומות, ולא הצלחתי לקרוא טקסט מהתמונות של הסרטון — אולי הוא קטן או מטושטש מדי." : j.ocrFailed ? "בכיתוב אין שמות של מקומות, ולא הצלחתי להוריד את הסרטון כדי לקרוא את הטקסט שבו. נסה שוב בעוד דקה." : j.ocrPartial ? "לא מצאתי שמות של מקומות בכיתוב ובתמונה הראשונה של הפוסט. מאינסטגרם אפשר לקרוא כרגע רק את התמונה הראשונה." : "קראתי את הכיתוב ואת הטקסט שבסרטון, ולא מצאתי בהם שמות של מקומות." };
     j.key = vidKey(j);
     if (j.geocoder === "google") { state.google = true; j.places.forEach(p => { if (p.source === "google" || p.lat || p.img) p.gTried = true; }); } else if (j.geocoder === "device") state.google = false;
-    { const c = getCollect(); if (c) j.collectFor = c.id; }
     return { j };
   } catch (e) {
     if (e?.name === "AbortError") return { error: scanTimedOut ? "הסריקה לקחה יותר מדי זמן ועצרתי אותה. נסו שוב בעוד רגע." : "הסריקה בוטלה.", cancelled: !scanTimedOut };
@@ -962,14 +951,13 @@ async function scan(raw){
   const urls = extractUrls(raw);
   if (urls.length > 1) return scanQueue(urls);
   const url = urls[0] || "";
-  if (!url && looksLikeChatRoute(raw)) { setAddBox(false); $("#url").value = ""; state.pick = null; state.chatPick = String(raw); renderSheet(); return; }
   if (!url) { setStatus("לא מצאתי קישור. הדבק קישור שמתחיל ב־https://", true); return; }
   $("#url").value = url;
   $("#go").disabled = true; $("#bar").hidden = false; $("#scanCancel").hidden = false; document.body.classList.add("busy"); $("#setup").innerHTML = "";
   setStatus("רגע, אני קורא את הסרטון ומחפש את המקומות…");
   try {
     const res = await scanCore(url);
-    if (res.needsPin) { $("#pinForm").hidden = false; $("#pin").focus(); setStatus(res.error, true); state.pendingUrl = url; return; }
+    if (res.needsPin) { setStatus("הסריקה לא זמינה כרגע. נסו שוב בעוד כמה דקות.", true); return; }
     if (res.error) {
       setStatus(res.error, true);
       if (res.setup) $("#setup").innerHTML = `<div class="setup"><b>חסר שלב הגדרה:</b> טיקטוק מסתיר את הכיתוב משרתים בענן. צריך להוסיף מפתח Apify לשרת, ואז הקישור לבד יספיק.</div>`;
@@ -995,7 +983,7 @@ async function scanQueue(urls){
     item.status = "busy"; item.msg = "סורק…"; renderSheet();
     const res = await scanCore(item.url, m => { item.msg = m; if (run === queueRun) renderSheet(); });
     if (run !== queueRun) break;
-    if (res.needsPin) { item.status = "err"; item.msg = res.error; $("#pinForm").hidden = false; state.pendingUrl = item.url; break; }
+    if (res.needsPin) { item.status = "err"; item.msg = "הסריקה לא זמינה כרגע."; break; }
     if (res.error) { item.status = "err"; item.msg = res.error; renderSheet(); if (res.cancelled) break; continue; }
     item.j = res.j; item.status = "done"; item.msg = `נמצאו ${res.j.places.length} מקומות`;
     item.ok = res.j.places.map(() => true);
@@ -1021,10 +1009,7 @@ function queueSheetHTML(){
     <div class="row">${busy ? `<button class="small danger" type="button" id="queueCancel">עצירת התור</button>` : `<button class="primary-link" type="button" id="queueSave" ${approved ? "" : "disabled"}>שמירת ${approved} מקומות מאושרים לתיקייה</button>`}<button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 $("#form").addEventListener("submit", e => { e.preventDefault(); scan($("#url").value); });
-$("#pinForm").addEventListener("submit", e => { e.preventDefault(); store.set("ftm_pin", $("#pin").value.trim()); $("#pinForm").hidden = true; $("#pin").value = ""; if (state.pendingUrl) scan(state.pendingUrl); });
-$("#queueToggle").onclick = () => { const b = $("#queueBox"); b.hidden = !b.hidden; $("#queueToggle").setAttribute("aria-expanded", String(!b.hidden)); if (!b.hidden) $("#queueIn").focus(); };
-$("#queueGo").onclick = () => { const urls = extractUrls($("#queueIn").value); if (!urls.length) { setStatus("לא מצאתי קישורים. הדביקו קישור אחד בכל שורה.", true); return; } $("#queueIn").value = ""; scanQueue(urls); };
-$("#paste").onclick = async () => { try { const t = await navigator.clipboard.readText(); $("#url").value = extractUrl(t) || t; if (extractUrl(t) || looksLikeChatRoute(t)) scan(t); } catch { $("#url").focus(); setStatus("הדבק את הקישור בשדה (לחיצה ארוכה ← הדבק)."); } };
+$("#paste").onclick = async () => { try { const t = await navigator.clipboard.readText(); $("#url").value = extractUrl(t) || t; if (extractUrl(t)) scan(t); } catch { $("#url").focus(); setStatus("הדבק את הקישור בשדה (לחיצה ארוכה ← הדבק)."); } };
 
 /* ---- saved places live in folders, one per country by default ---- */
 function loadFolders(){
@@ -1104,52 +1089,14 @@ function removeVideo(v){
   saveFeed();
   state.res = state.feed[0] || null; state.sel = null; delete state.days.v;
 }
-function applyChatText(ctx, text){
-  const days = parseChatRoute(text);
-  if (!days.length) { setStatus("לא מצאתי בטקסט ימים ועצירות. כל עצירה צריכה להיות בשורה נפרדת, ואפשר לפתוח כל יום ב\"יום 1:\".", true); return; }
-  saveChatPlan(ctx, { text, days, at: Date.now() }); state.chatEdit = null; state.routeSrc[ctx] = "chat";
-  setStatus(`קיבלתי ${days.length} ימים ו־${days.reduce((a, d) => a + d.stops.length, 0)} עצירות מהצ'ט. מאתר אותם על המפה ומשלב את המקומות מהסרטונים.`);
-  render();
-}
 // Text from a chat was shared or pasted: ask which trip it is for.
-function renderChatSheet(){
-  const el = $("#sheet");
-  const trips = state.folders.filter(f => f.places.length).map(f => ({ ctx: "f:" + f.id, label: `${flagOf(f.name)} ${f.name}`, sub: `${f.places.length} מקומות` }));
-  if (state.res) trips.push({ ctx: "v", label: cleanTitle(state.res.title), sub: "הסרטון הפתוח" });
-  const days = parseChatRoute(state.chatPick);
-  el.hidden = false;
-  el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="chatT"><span class="grab" aria-hidden="true"></span>
-    <h3 id="chatT">לאיזה טיול להוסיף את המסלול מהצ'ט?</h3>
-    <p class="sub" style="margin:0">💬 ${days.length} ימים, ${days.reduce((a, d) => a + d.stops.length, 0)} עצירות. המקומות מהסרטונים ישולבו בו.</p>
-    ${trips.length ? `<ul class="folders">${trips.map(t => `<li><button class="fbtn" data-chattrip="${esc(t.ctx)}"><span><b>${esc(t.label)}</b> <span class="sub">${esc(t.sub)}</span></span><span aria-hidden="true">‹</span></button></li>`).join("")}</ul>`
-      : ""}
-    <form id="chatNewTrip" class="newf"><label for="ctName">${trips.length ? "או טיול חדש" : "טיול חדש: לאן?"}</label>
-      <div class="scan"><input id="ctName" placeholder="למשל: רומא" style="direction:rtl;text-align:right;font-family:var(--f-body)" required><button class="primary" type="submit">צור טיול</button></div></form>
-    <button class="small" id="sheetClose" type="button" style="align-self:flex-start">ביטול</button></div>`;
-}
 // a new trip from the chat alone: a folder named after the place, with the chat's route
-document.addEventListener("submit", e => {
-  if (e.target.id !== "chatNewTrip") return;
-  e.preventDefault();
-  const name = $("#ctName").value.trim(); if (!name || !state.chatPick) return;
-  const city = Object.keys(HE_CITY).find(k => HE_CITY[k] === name) || name;
-  let f = state.folders.find(x => x.name === name);
-  if (!f) { f = { id: "f" + Date.now().toString(36), name, places: [] }; state.folders.push(f); saveFolders(); }
-  const txt = state.chatPick; state.chatPick = null; renderSheet();
-  state.tab = "folders"; state.folder = f.id; state.folderTab = "route";
-  const days = parseChatRoute(txt);
-  if (days.length) { const ctx = "f:" + f.id; saveChatPlan(ctx, { text: txt, days, city, at: Date.now() }); state.routeSrc[ctx] = "chat";
-    setStatus(`נפתח טיול חדש "${name}" עם ${days.length} ימים מהצ'ט. סרטונים שתשמרו לתיקייה הזו ישתלבו במסלול.`); }
-  render();
-});
 function renderSheet(){
-  if (state.chatPick) return renderChatSheet();
-  if (state.tool === "export" || state.tool === "share" || state.tool === "import" || state.tool === "queue" || state.tool === "more") {
+  if (state.tool === "share" || state.tool === "queue" || state.tool === "more") {
     const el = $("#sheet"); el.hidden = false;
-    el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="toolT"><span class="grab" aria-hidden="true"></span>${state.tool === "export" ? exportSheetHTML(state.toolCtx) : state.tool === "share" ? shareSheetHTML() : state.tool === "queue" ? queueSheetHTML() : state.tool === "more" ? moreSheetHTML() : importSheetHTML()}</div>`;
+    el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="toolT"><span class="grab" aria-hidden="true"></span>${state.tool === "share" ? shareSheetHTML() : state.tool === "queue" ? queueSheetHTML() : moreSheetHTML()}</div>`;
     return;
   }
-  if (state.tool) return renderToolSheet();
   const el = $("#sheet");
   if (!state.pick) { el.hidden = true; el.innerHTML = ""; return; }
   const sug = suggestFolder(state.res);
@@ -1375,30 +1322,10 @@ function shareText(kind, title, places, city, plan){
 }
 const waLink = text => `https://wa.me/?text=${encodeURIComponent(text)}`;
 function shareRow(text){
-  return `<div class="row share"><a class="btn small wa" href="${waLink(text)}" target="_blank" rel="noopener">שתף בוואטסאפ</a>${navigator.share ? `<button class="small" type="button" data-share="${esc(encodeURIComponent(text))}">שתף…</button>` : ""}<button class="small" type="button" data-mymaps>ייצוא ל-Google My Maps</button></div>`;
+  return `<div class="row share"><a class="btn small wa" href="${waLink(text)}" target="_blank" rel="noopener">שתף בוואטסאפ</a>${navigator.share ? `<button class="small" type="button" data-share="${esc(encodeURIComponent(text))}">שתף…</button>` : ""}</div>`;
 }
 // A CSV that Google My Maps imports as a layer: every place lands on your own Google map,
 // which opens in the Maps app on the trip. Known places go by coordinates, the rest by "name, city".
-function exportMyMaps(){
-  const folder = state.tab === "folders" ? state.folders.find(f => f.id === state.folder) : null;
-  const all = folder ? folder.places : (state.res?.places || []);
-  const places = all.filter(p => !state.catFilter || catOf(p) === state.catFilter);
-  if (!places.length) return;
-  const name = folder ? folder.name : cleanTitle(state.res.title);
-  const q = v => `"${String(v ?? "").replace(/"/g, '""').replace(/\s+/g, " ").trim()}"`;
-  const rows = [["שם", "מיקום", "קטגוריה", "מה נאמר", "עיר"]].concat(places.map(p => {
-    const city = p.city || state.res?.city || "";
-    const where = p.lat ? `${(+p.lat).toFixed(6)}, ${(+p.lng).toFixed(6)}` : [p.name, HE_CITY[city] ? city : city].filter(Boolean).join(", ");
-    return [p.name, where, CATS[catOf(p)].label, p.why || "", HE_CITY[city] || city];
-  }));
-  const csv = "\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  a.download = `FeedTrip - ${name.replace(/[\\/:*?"<>|]/g, " ").slice(0, 60)}.csv`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  setStatus(`הקובץ ירד (${places.length} מקומות). ב-Google My Maps: מפה חדשה ← ייבוא ← בוחרים את הקובץ ← "מיקום" כמיקום ו"שם" ככותרת.`);
-}
 
 // walking time and distance between two stops; a long hop suggests transit
 const legText = l => `${l.km > 2.5 ? "🚇" : "🚶"} ${l.min >= 60 ? Math.floor(l.min / 60) + " ש׳ " + (l.min % 60 ? (l.min % 60) + " דק׳" : "") : l.min + " דק׳"} · ${l.km < 1 ? Math.round(l.km * 100) * 10 + " מ׳" : l.km.toFixed(1) + " ק״מ"}${l.km > 2.5 ? " · כדאי בתחבורה" : ""}${l.fromHotel ? " מהמלון" : ""}`;
@@ -1482,37 +1409,8 @@ function locateChat(ctx, city){
   if (!stops.some(s => !s.lat && !s.geoTried)) return;
   locatePlaces(stops, city, () => { const now = chatPlan(ctx); if (now && now.text === plan.text) { saveChatPlan(ctx, plan); render(); } });
 }
-function chatBoxHTML(ctx, places, city){
-  const plan = chatPlan(ctx);
-  if (state.chatEdit === ctx) {
-    const prompt = chatPrompt(places, city, Math.max(1, defaultDays(places)));
-    return `<div class="chatbox"><div class="chathead"><span class="sico">${ICON_CHAT}</span><div><b>מסלול מצ'ט</b><p class="sub">1. שלחו לצ'ט את הבקשה, עם המקומות מהסרטונים. 2. העתיקו את התשובה והדביקו כאן.</p></div></div>
-      <div class="row"><a class="btn small" target="_blank" rel="noopener" href="https://chatgpt.com/?q=${encodeURIComponent(prompt)}">פתיחה ב-ChatGPT</a><a class="btn small" target="_blank" rel="noopener" href="https://claude.ai/new?q=${encodeURIComponent(prompt)}">פתיחה ב-Claude</a><button class="small" type="button" data-chatcopy="${esc(encodeURIComponent(prompt))}">העתקת הבקשה</button></div>
-      <textarea id="chatIn" rows="8" placeholder="הדביקו כאן את המסלול מהצ'ט. למשל:&#10;יום 1: העיר העתיקה&#10;09:00 - Colosseum - כרטיס מראש&#10;13:00 - Roscioli - צהריים">${esc(plan?.text || "")}</textarea>
-      <div class="row"><button class="primary-link" type="button" data-chatsave="${ctx}">בניית המסלול</button><button class="small ghost" type="button" data-chatcancel>ביטול</button></div></div>`;
-  }
-  if (!plan) return `<button class="chatadd" data-chatedit="${ctx}"><span class="sico">${ICON_CHAT}</span><span><b>יש לכם מסלול מצ'ט?</b><span class="sub">בנו מסלול ב-ChatGPT או Claude עם המקומות מהסרטונים, והדביקו כאן</span></span><span class="plus">+</span></button>`;
-  const src = state.routeSrc[ctx] || "chat";
-  return `<div class="seg" role="group" aria-label="מקור המסלול"><button data-routesrc="${ctx}|chat" aria-pressed="${src === "chat"}">💬 מצ'ט + סרטונים</button><button data-routesrc="${ctx}|auto" aria-pressed="${src !== "chat"}">🎬 רק מהסרטונים</button></div>`;
-}
-function chatRouteHTML(ctx, places, city, title){
-  const m = mergeChat(ctx, places, city);
-  const fromVid = m.days.reduce((a, d) => a + d.stops.filter(s => s.both || s.added).length, 0);
-  const share = shareText("route", title, places, city, m);
-  return `<p class="bestnote">${pinny("happy", "best-pal")}<span><b>${m.days.length} ימים מהצ'ט</b>${fromVid ? `, ועוד ${fromVid} מקומות מהסרטונים שובצו בהם` : ""}.${m.pending ? ` מאתר על המפה עוד ${m.pending} עצירות…` : ""}</span></p>
-    <div class="row chatactions"><button class="small" data-chatedit="${ctx}">עריכת הטקסט</button><button class="small ghost" data-chatdel="${ctx}">הסרת המסלול מהצ'ט</button></div>
-    ${shareRow(share)}
-    ${m.days.map(d => `<div class="day"><div class="dayhead"><span class="daynum"><small>יום</small>${esc(d.day)}</span><span class="daytitle"><b>${esc(d.title || dayLabel(d.day))}</b><span class="sub">${[d.stops.length + " עצירות", d.km ? `${d.km < 1 ? "פחות מק״מ" : d.km.toFixed(1) + " ק״מ"} ${d.transit ? "· כדאי בתחבורה" : "ברגל"}` : ""].filter(Boolean).join(" · ")}</span></span>
-      <a class="btn small primary-link" target="_blank" rel="noopener" href="${openRoute(d.stops.map(s => s.p), city, d.transit)}">ניווט</a></div>
-      <ol class="stops">${d.stops.map(s => `${s.leg ? `<li class="leg" aria-label="מרחק"><span>${legText(s.leg)}</span></li>` : ""}<li><span class="dot cat-${catOf(s.p)}">${catIcon(catOf(s.p))}</span><span class="stop"><b>${esc(s.p.name)}</b><span class="sub">${[s.slot, s.note].filter(Boolean).map(esc).join(" · ")}</span></span><span class="src ${s.both || s.added ? "vid" : "chat"}">${s.both ? "🎬 גם בסרטון" : s.added ? "🎬 מהסרטון, קרוב" : "💬"}</span></li>`).join("")}</ol></div>`).join("")}
-    ${m.extra.length ? `<div class="day rest"><h3>🎬 עוד מהסרטונים</h3><p class="sub" style="margin:0">לא נמצאים ליד אף יום במסלול מהצ'ט. אפשר לבקש מהצ'ט לשלב אותם.</p>
-      <ol class="stops">${m.extra.map(p => `<li><span class="dot cat-${catOf(p)}">${catIcon(catOf(p))}</span><span class="stop"><b>${esc(p.name)}</b>${areaOf(p) ? `<span class="sub">${esc(areaOf(p))}</span>` : ""}</span></li>`).join("")}</ol></div>` : ""}
-    <p class="sub">הימים, הסדר והשעות מהצ'ט. מקום מהסרטון שנמצא עד 2 ק״מ מעצירה במסלול נכנס אחריה באותו יום.</p>`;
-}
 function routeHTML(ctx, places, itinerary, city, title){
-  const chat = chatBoxHTML(ctx, places, city);
-  if (chatPlan(ctx) && (state.routeSrc[ctx] || "chat") === "chat" && state.chatEdit !== ctx) { locateChat(ctx, city); return chat + chatRouteHTML(ctx, places, city, title); }
-  return chat + routeAutoHTML(ctx, places, itinerary, city, title);
+  return routeAutoHTML(ctx, places, itinerary, city, title);
 }
 function routeAutoHTML(ctx, places, itinerary, city, title){
   if (!places.length) return emptyHTML("oops", "אין עדיין מקומות למסלול", "");
@@ -1850,7 +1748,7 @@ function locateCurrent(){
     }
   } else if (state.res) {
     const v = state.res;
-    const done = () => { copyToFolders(v); collectInto(v); saveFeed(); saveFolders(); scheduleRender(); };
+    const done = () => { copyToFolders(v); saveFeed(); saveFolders(); scheduleRender(); };
     // Watch the video (if Gemini is set), then Google (if its key is set); the free lookups fill only what is left.
     deepScan(v).then(async () => { done(); if (!v.deepTried) await ocrVideo(v); return googleEnrich(v.places, v.city); }).then(() => {
       done();
@@ -2363,110 +2261,14 @@ function renderFeedBar(){
 }
 
 /* ---- looking for recommendations: search TikTok and Instagram, share 2–5 videos back, they all land in one trip ---- */
-const COLLECT_TOPICS = [["אוכל", "food"], ["אוכל רחוב", "street food"], ["אתרים", "things to do"], ["בתי קפה", "cafes"], ["פנינים נסתרות", "hidden gems"], ["חיי לילה", "nightlife"]];
-const getCollect = () => { const c = store.get("ftm_collect", null); return c && Date.now() - c.at < 3 * 864e5 && state.folders.some(f => f.id === c.id) ? c : null; };
-const setCollect = c => c ? store.set("ftm_collect", c) : (() => { try { localStorage.removeItem("ftm_collect"); } catch {} })();
-function startCollect(q){
-  q = q.trim().replace(/\s+/g, " "); if (q.length < 2) return;
-  const city = cityFromText(q);
-  const name = city ? (HE_CITY[city] || city) : q.slice(0, 30);
-  let f = state.folders.find(x => x.name === name);
-  const created = !f;
-  if (!f) { f = { id: "f" + Date.now().toString(36), name, places: [] }; state.folders.push(f); saveFolders(); }
-  setCollect({ id: f.id, q, city, videos: [], at: Date.now(), created });
-  state.tool = "search"; renderSheet(); renderHomeSearch();
-}
 // Every video scanned while collecting joins the trip's folder (and keeps joining as more of its places are found).
-function collectInto(v){
-  const c = getCollect(); if (!c || !v?.places?.length || v.collectFor !== c.id) return;
-  const f = state.folders.find(x => x.id === c.id); if (!f) return;
-  const vk = v.key || v.source?.url; let added = 0;
-  v.places.forEach(p => { const q = { ...p, city: p.city || v.city || "", video: p.video || v.source?.url || "" }; if (!f.places.some(t => key(t) === key(q))) { f.places.push(q); added++; } });
-  if (added) saveFolders();
-  if (vk && !c.videos.includes(vk)) { c.videos.push(vk); c.at = Date.now(); setCollect(c);
-    setStatus(`הסרטון נוסף לטיול "${f.name}" (${c.videos.length} מתוך 2–5). ${c.videos.length < 2 ? "שתפו עוד סרטון אחד לפחות." : "אפשר לשתף עוד, או לבנות מסלול."}`); }
-  renderHomeSearch(); if (state.tool === "search") renderSheet();
-}
 const ICON_SEARCH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>`;
 const ICON_CHAT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9.5h8M8 12.5h5"/></svg>`;
 // While collecting: one slim line under the header. Everything else lives behind the two icons in the header.
-function renderHomeSearch(){
-  const el = $("#homeSearch"); if (!el) return;
-  const c = getCollect(), badge = $("#toolSearch .badge");
-  if (badge) { badge.hidden = !c; badge.textContent = c ? c.videos.length : ""; }
-  if (!c) { el.innerHTML = ""; return; }
-  const n = c.videos.length;
-  el.innerHTML = `<div class="collectbar"><button type="button" class="cb-main" id="collectOpen"><span class="sico">${ICON_SEARCH}</span><span><b>אוספים: ${esc(c.q)}</b><span class="sub">${n ? `${n} ${n === 1 ? "סרטון" : "סרטונים"} מתוך 2–5` : "שתפו לכאן 2–5 סרטונים"}</span></span></button>
-    ${n ? `<button type="button" class="small primary-link" id="collectDone">מסלול</button>` : ""}<button type="button" class="cb-x" id="collectStop" aria-label="הפסקת האיסוף">×</button></div>`;
-}
-function searchSheetHTML(){
-  const c = getCollect();
-  if (c) {
-    const f = state.folders.find(x => x.id === c.id), n = c.videos.length;
-    return `<h3 id="toolT">אוספים המלצות: ${esc(c.q)}</h3>
-      <p class="sub" style="margin:0">${n ? `${n} ${n === 1 ? "סרטון" : "סרטונים"} · ${f.places.length} מקומות בטיול "${esc(f.name)}".` : `כל סרטון שתשתפו ל-FeedTrip ייכנס לטיול "${esc(f.name)}".`}</p>
-      <div class="dots" aria-label="${n} מתוך 5">${[0,1,2,3,4].map(i => `<span class="pd${i < n ? " on" : i < 2 ? " need" : ""}"></span>`).join("")}</div>
-      <div class="row">${n ? `<button class="primary-link" type="button" id="collectDone">${n < 2 ? "לבנות כבר עכשיו" : "בניית המסלול"}</button>` : ""}<button class="small ghost" type="button" id="collectStop">${n ? "סיום בלי מסלול" : "ביטול החיפוש"}</button><button class="small" id="sheetClose" type="button">סגירה</button></div>`;
-  }
-  return `<form id="searchForm" class="toolform"><h3 id="toolT">מחפשים המלצות?</h3>
-    <p class="sub" style="margin:0">כתבו יעד ונושא, כמו בחיפוש של טיקטוק. אמצא את הסרטונים הכי נצפים בטיקטוק ובאינסטגרם, אסרוק אותם ואבנה מהם טיול ומסלול.</p>
-    <div class="scan"><input id="searchIn" placeholder="למשל: rome street food" autocomplete="off" enterkeyhint="search" style="direction:auto;text-align:right;font-family:var(--f-body)"><button class="primary" type="submit">יאללה</button></div>
-    <div class="chips">${COLLECT_TOPICS.map(([he, en]) => `<button type="button" class="chip" data-topic="${esc(en)}">${esc(he)}</button>`).join("")}</div>
-    <p class="sub tiny">💡 באנגלית יוצאים יותר סרטונים של מקומיים ותיירים.</p>
-    <button class="small" id="sheetClose" type="button" style="align-self:flex-start">ביטול</button></form>`;
-}
-function chatSheetHTML(){
-  const r = state.res, prompt = r ? chatPrompt(r.places, r.city, Math.max(1, defaultDays(r.places))) : chatPrompt([], "", 3).replace("ב" + "היעד", "ב___").replace("ל־3 ימים", "ל־___ ימים");
-  return `<h3 id="toolT">מסלול מצ'ט</h3>
-    <p class="sub" style="margin:0">${r ? `הבקשה כוללת את המקומות מ"<span class="vt">${esc(cleanTitle(r.title))}</span>". ` : "השלימו בבקשה את היעד ומספר הימים. "}את התשובה מהצ'ט הדביקו כאן, ואשאל לאיזה טיול לצרף אותה.</p>
-    <div class="row"><a class="btn small" target="_blank" rel="noopener" href="https://chatgpt.com/?q=${encodeURIComponent(prompt)}">פתיחה ב-ChatGPT</a><a class="btn small" target="_blank" rel="noopener" href="https://claude.ai/new?q=${encodeURIComponent(prompt)}">פתיחה ב-Claude</a><button class="small" type="button" data-chatcopy="${esc(encodeURIComponent(prompt))}">העתקת הבקשה</button></div>
-    <textarea id="homeChatIn" class="chatin" rows="7" placeholder="הדביקו כאן את המסלול מהצ'ט. למשל:&#10;יום 1: העיר העתיקה&#10;09:00 - Colosseum&#10;13:00 - Roscioli - צהריים"></textarea>
-    <div class="row"><button class="primary-link" type="button" id="homeChatGo">המשך</button><button class="small ghost" id="sheetClose" type="button">ביטול</button></div>`;
-}
-function renderToolSheet(){
-  const el = $("#sheet"); el.hidden = false;
-  el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="toolT"><span class="grab" aria-hidden="true"></span>${state.tool === "chat" ? chatSheetHTML() : searchSheetHTML()}</div>`;
-}
+function renderHomeSearch(){ const el = $("#homeSearch"); if (el && !state.shared) el.innerHTML = ""; }
 $("#sheet").addEventListener("click", e => { if (e.target.id === "sheet") { state.pick = null; state.chatPick = null; state.tool = null; renderSheet(); } });
-document.addEventListener("submit", e => { if (e.target.id !== "searchForm") return; e.preventDefault(); autoSearch($("#searchIn").value); });
 // The server finds the most watched videos about the search (TikTok + Instagram, via Apify), then each one is
 // scanned like a shared video and lands in the same trip. Without the Apify key: search in the apps by hand.
-const SEARCH_API = API.replace(/\/scan$/, "/search");
-async function autoSearch(q){
-  q = q.trim().replace(/\s+/g, " "); if (q.length < 2) return;
-  startCollect(q);
-  state.tool = null; renderSheet();
-  document.body.classList.add("busy"); $("#bar").hidden = false;
-  setStatus(`מחפש בטיקטוק ובאינסטגרם: "${q}"… (עד דקה)`);
-  let j = {};
-  try {
-    const r = await fetch(SEARCH_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${ANON}`, apikey: ANON }, body: JSON.stringify({ q, n: 5, pin: store.get("ftm_pin", "") }) });
-    j = await r.json().catch(() => ({}));
-  } catch { j = { error: "offline" }; }
-  document.body.classList.remove("busy"); $("#bar").hidden = true;
-  if (!j.results?.length) {
-    // nothing to scan: undo the empty trip that was opened for this search
-    const c = getCollect(); setCollect(null);
-    if (c?.created) { const f = state.folders.find(x => x.id === c.id); if (f && !f.places.length) { state.folders = state.folders.filter(x => x !== f); saveFolders(); } }
-    render();
-    setStatus(j.error === "needs_apify" ? "החיפוש האוטומטי עוד לא מחובר: חסר מפתח Apify בשרת. ברגע שיתווסף, החיפוש יעבוד מכאן."
-      : j.error === "offline" ? "אין חיבור לשרת. נסו שוב בעוד רגע." : "לא מצאתי סרטונים לחיפוש הזה. נסו מילים אחרות, או באנגלית.", true);
-    return;
-  }
-  const c = getCollect(); let ok = 0;
-  for (const [i, h] of j.results.entries()) {
-    setStatus(`סורק סרטון ${i + 1} מתוך ${j.results.length}${h.author ? ` (${h.author})` : ""}…`);
-    const before = c ? (getCollect()?.videos.length || 0) : 0;
-    try { await scan(h.url); } catch {}
-    if ((getCollect()?.videos.length || 0) > before || state.res?.source?.url === h.url) ok++;
-  }
-  const f = state.folders.find(x => x.id === c?.id);
-  setCollect(null);
-  if (f && f.places.length) {
-    state.tab = "folders"; state.folder = f.id; state.folderTab = "route"; render(); locateCurrent();
-    setStatus(`סרקתי ${j.results.length} סרטונים ומצאתי ${f.places.length} מקומות בטיול "${f.name}". הנה המסלול.`);
-  } else { render(); setStatus("סרקתי את הסרטונים, אבל לא מצאתי בהם שמות של מקומות. נסו חיפוש אחר.", true); }
-}
 /* ---- export, read-only share link and import: a trip as plain JSON, all on the phone ----
    Format (version 1):
    { "format": "feedtrip/trip", "version": 1, "name": "רומא",
@@ -2670,17 +2472,7 @@ function renderShared(){
     ${rest.length ? `<div class="day rest"><h3>${days.length ? "עוד מקומות בטיול" : "המקומות בטיול"}</h3><ol class="stops">${rest.map(p => stop(p, 0)).join("")}</ol></div>` : ""}`;
 }
 
-/* -- the sheets: export, share link, import -- */
-function exportSheetHTML(ctx){
-  const obj = tripJSON(ctx);
-  if (!obj) return `<h3 id="toolT">ייצוא טיול</h3><p>לא מצאתי את הטיול.</p><button class="small" id="sheetClose" type="button">סגירה</button>`;
-  const nDays = new Set(obj.places.map(p => p.day).filter(Boolean)).size, located = obj.places.filter(p => p.lat != null).length;
-  state.exportObj = obj;
-  return `<h3 id="toolT">ייצוא "${esc(obj.name)}"</h3>
-    <p class="sub" style="margin:0">${obj.places.length} מקומות${nDays ? `, ${nDays} ימים במסלול` : ""}${located < obj.places.length ? `. ל־${obj.places.length - located} עוד אין מיקום, והם ייצאו עם lat ו-lng ריקים` : ""}. קובץ JSON שאפשר לתת לעוזר חיצוני, ולייבא בחזרה אחר כך.</p>
-    <pre class="jsonpeek" dir="ltr">${esc(JSON.stringify({ ...obj, places: obj.places.slice(0, 2) }, null, 2).replace(/\n\s*\]\n\}$/, obj.places.length > 2 ? `,\n    … עוד ${obj.places.length - 2}\n  ]\n}` : "\n  ]\n}"))}</pre>
-    <div class="row"><button class="primary-link" type="button" id="exportDownload">הורדת קובץ JSON</button><button class="small" type="button" id="exportCopy">העתקה</button><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
-}
+/* -- share sheet -- */
 /* Local QR encoder (byte mode, ECC level M, versions 1-25, fixed mask 0).
    Written for FeedTrip so the share link never goes to an outside QR service. */
 const QR_ECC_M = [10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28];
@@ -2838,58 +2630,26 @@ function shareSheetHTML(){
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>
     ${s.url.length > 6000 ? `<p class="sub tiny">הקישור ארוך (${s.url.length.toLocaleString()} תווים) כי יש בטיול הרבה מקומות. וואטסאפ ומייל מעבירים אותו כמו שהוא.</p>` : ""}`;
 }
-function importSheetHTML(){
-  const errs = state.importErrors || [];
-  return `<h3 id="toolT">ייבוא טיול</h3>
-    <p class="sub" style="margin:0">הדביקו JSON בפורמט של FeedTrip (כמו בקובץ הייצוא), או בחרו קובץ. הוא ייכנס כטיול חדש, והטיולים הקיימים לא ישתנו.</p>
-    <textarea id="importIn" class="chatin" rows="9" dir="ltr" spellcheck="false" placeholder='{ "name": "רומא", "places": [ { "name": "Roscioli", "type": "food", "address": "Via dei Giubbonari 21", "lat": 41.8937, "lng": 12.4741, "video": null, "day": 1, "order": 1 } ] }'>${esc(state.importDraft || "")}</textarea>
-    ${errs.length ? `<div class="importerr" role="alert"><b>לא ייבאתי, כי ${errs.length === 1 ? "יש בעיה אחת" : `יש ${errs.length >= 12 ? "יותר מ-11" : errs.length} בעיות`}:</b><ul>${errs.map(e => `<li>${esc(e)}</li>`).join("")}</ul></div>` : ""}
-    <div class="row"><button class="primary-link" type="button" id="importGo">ייבוא</button><label class="btn small filebtn">בחירת קובץ<input type="file" id="importFile" accept=".json,application/json,text/plain" hidden></label><button class="small" type="button" id="importFormat">העתקת תיאור הפורמט</button><button class="small ghost" id="sheetClose" type="button">ביטול</button></div>`;
-}
-const FORMAT_HELP = `FeedTrip trip JSON (version 1). One object:
-{
-  "format": "feedtrip/trip",   // optional
-  "version": 1,                // optional
-  "name": "Trip name",         // required, up to 80 characters
-  "days": [ { "day": 1, "title": "Old town" } ],   // optional day titles
-  "places": [                  // required, 1-300 places
-    {
-      "name": "Roscioli",                 // required
-      "type": "food",                     // required: "food" or "site"
-      "address": "Via dei Giubbonari 21, Rome",   // text or null
-      "lat": 41.8937, "lng": 12.4741,     // numbers, or both null
-      "video": "https://www.tiktok.com/@user/video/123",  // original video link, or null
-      "day": 1, "order": 1                // whole numbers from 1, or both null (not in the route)
-    }
-  ]
-}
-Each (day, order) pair must be unique. JSON only: no comments in the real file.`;
 function tripToolsHTML(ctx){
-  return `<div class="triptools" role="group" aria-label="שיתוף וייצוא"><button class="sharemain" type="button" data-tripshare="${ctx}">שתף טיול לחבר</button><button class="small" type="button" data-tripexport="${ctx}">⬇︎ ייצוא JSON</button></div>`;
+  return `<div class="triptools" role="group" aria-label="שיתוף טיול"><button class="sharemain" type="button" data-tripshare="${ctx}">שתף טיול לחבר</button></div>`;
 }
 
-/* v1.46: one More sheet — search, chat route, language, import, reset */
+/* v1.47 lean: More = language, dark, reset, version. Nothing else. */
 function moreSheetHTML(){
   const row = (act, ic, b, sub, danger) => `<button type="button" class="morerow${danger ? " danger" : ""}" data-more="${act}"><span class="ic" aria-hidden="true">${ic}</span><span><b>${b}</b><p>${sub}</p></span><span class="chev" aria-hidden="true">‹</span></button>`;
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
-    + row("search", "⌕", "חיפוש המלצות", "סרטונים מטיקטוק ומאינסטגרם לפי יעד")
-    + row("chat", "💬", "מסלול מצ'ט", "הדביקו מסלול מ-ChatGPT או Claude")
     + row("lang", "א", "שפה", "עברית / English")
     + row("dark", "◐", "מצב כהה", "לפי הגדרת הטלפון")
-    + row("import", "⇅", "ייבוא טיול מ-JSON", "גיבוי ושחזור של טיולים")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever">FeedTrip v1.46</p>
+    + `<p class="morever">FeedTrip v1.47</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
   const m = e.target.closest("[data-more]");
   if (m) {
     const act = m.dataset.more;
-    if (act === "search") { state.tool = "search"; renderSheet(); setTimeout(() => $("#searchIn")?.focus(), 60); }
-    else if (act === "chat") { state.tool = "chat"; renderSheet(); }
-    else if (act === "lang") { $("#langBtn")?.click(); }
+    if (act === "lang") { $("#langBtn")?.click(); }
     else if (act === "dark") { setStatus("מצב כהה נדלק לפי הגדרת הטלפון."); }
-    else if (act === "import") { state.tool = "import"; state.importErrors = null; renderSheet(); }
     else if (act === "reset") {
       if (confirm("למחוק מהמכשיר הזה את כל התיקיות, הסרטונים והמקומות? אי אפשר לבטל את זה.")) {
         state.tool = null; renderSheet(); $("#resetYes")?.click();
@@ -2904,20 +2664,13 @@ document.addEventListener("click", e => {
   if (v === "home") { state.view = "home"; render(); window.scrollTo({ top: 0 }); return; }
   if (v === "trips") { state.view = "trips"; state.tab = "folders"; state.folder = null; state.sel = null; render(); window.scrollTo({ top: 0 }); return; }
   if (v === "more") { state.tool = "more"; renderSheet(); return; }
-  if (v === "share") {
-    const ctx = state.tab === "folders" && state.folder ? "f:" + state.folder : state.res ? "v" : null;
-    if (!ctx) { setStatus("אין עדיין טיול לשתף — הדביקו קישור לסרטון ונתחיל."); state.view = "home"; render(); setAddBox(true); return; }
-    state.tool = "share"; state.shareLink = null; renderSheet();
-    shareLinkFor(ctx).then(url => { if (state.tool !== "share") return; state.shareLink = { url, name: tripOf(ctx)?.name || "" }; renderSheet(); });
-  }
 });
-function renderHomeChat(){ const el = $("#homeChat"); if (el) el.innerHTML = ""; }
 let renderTimer = null;
 function scheduleRender(){ clearTimeout(renderTimer); renderTimer = setTimeout(render, 150); }
 function render(){
   if (state.shared) return renderShared();
   document.body.classList.remove("viewonly");
-  renderHomeChat(); renderHomeSearch();
+  if (!state.shared) renderHomeSearch();
   document.body.classList.toggle("has-feed", state.feed.length > 0);
   document.body.classList.toggle("infolders", state.tab === "folders");
   const view = state.view || (state.tab === "folders" ? "trips" : state.res ? "trip" : "home");
@@ -2940,7 +2693,7 @@ function render(){
 
   if (onFolders && !folder) {
     $("#card").hidden = true;
-    $("#panel").innerHTML = `<div class="triptools"><button class="small" type="button" data-importopen>⬆︎ ייבוא טיול מ-JSON</button></div>` + (state.folders.length
+    $("#panel").innerHTML = (state.folders.length
       ? `<ul class="folder-grid">${state.folders.map(f => { const cities = [...new Set(f.places.map(p => HE_CITY[p.city] || p.city).filter(Boolean))].slice(0, 3).join(" · ");
           return `<li><button class="fcard" data-folder="${f.id}">${folderTiles(f)}<span class="fname"><span class="flag" aria-hidden="true">${flagOf(f.name)}</span>${esc(f.name)}</span><span class="sub">${f.places.length} מקומות${cities ? " · " + esc(cities) : ""}</span>${(() => { const n = new Set(f.places.map(p => p.video).filter(Boolean)).size; return n > 1 ? `<span class="sub">מ־${n} סרטונים</span>` : ""; })()}</button></li>`; }).join("")}</ul>`
       : emptyHTML("sleepy", "עוד אין תיקיות", "ברשימה של כל סרטון לוחצים \"+ שמור\", ואני אציע תיקייה לפי המדינה."));
@@ -3000,7 +2753,7 @@ function renderTabs(r){
 }
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-qok],#queueCancel,#queueSave,[data-nearby],[data-tripexport],[data-tripshare],[data-importopen],#exportDownload,#exportCopy,#shareCopy,#shareNative,#importGo,#importFormat,#sharedSave,#sharedClose,[data-sstop],[data-sday],#toolSearch,#toolChat,#collectOpen,#collectDone,#collectStop,[data-topic],#homeChatOpen,#homeChatClose,#homeChatGo,[data-chatedit],[data-chatsave],[data-chatcancel],[data-chatdel],[data-chatcopy],[data-routesrc],[data-chattrip],[data-ftab],[data-routefocus],[data-routemode],[data-showmap],[data-mymaps],[data-catf],[data-ocr],[data-tab],[data-save],[data-remove],[data-del],[data-folder],[data-pick],[data-days],[data-share],.place,#addAll,[data-video],[data-delvideo],#showAll,#backFolders,#delFolderAsk,#delFolderYes,#delFolderNo,#sheetClose,#sheet");
+  const t = e.target.closest("[data-qok],#queueCancel,#queueSave,[data-nearby],[data-tripshare],#shareCopy,#shareNative,#sharedSave,#sharedClose,[data-sstop],[data-sday],[data-ftab],[data-routefocus],[data-routemode],[data-showmap],[data-catf],[data-ocr],[data-tab],[data-save],[data-remove],[data-del],[data-folder],[data-pick],[data-days],[data-share],.place,#addAll,[data-video],[data-delvideo],#showAll,#backFolders,#delFolderAsk,#delFolderYes,#delFolderNo,#sheetClose,#sheet");
   if (!t) return;
   if (t.id === "sheet") { if (e.target === t) { state.pick = null; state.chatPick = null; renderSheet(); } return; }
   if (t.id === "sheetClose") { state.pick = null; state.chatPick = null; state.tool = null; renderSheet(); return; }
@@ -3012,14 +2765,6 @@ document.addEventListener("click", e => {
     state.tool = null; state.queue = null; openPicker(places); return;
   }
   if (t.matches("[data-nearby]")) { toggleNearby(); return; }
-  if (t.matches("[data-tripexport]")) { state.tool = "export"; state.toolCtx = t.dataset.tripexport; renderSheet(); return; }
-  if (t.id === "exportDownload" || t.id === "exportCopy") {
-    const o = state.exportObj; if (!o) return;
-    const text = JSON.stringify(o, null, 2);
-    if (t.id === "exportDownload") { downloadText(text, fileName(o.name), "application/json"); setStatus(`הקובץ "${fileName(o.name)}" ירד, עם ${o.places.length} מקומות.`); }
-    else (navigator.clipboard?.writeText(text) || Promise.reject()).then(() => setStatus("ה-JSON הועתק. אפשר להדביק אותו לעוזר."), () => setStatus("לא הצלחתי להעתיק. נסו \"הורדת קובץ JSON\".", true));
-    state.tool = null; renderSheet(); return;
-  }
   if (t.matches("[data-tripshare]")) {
     const ctx = t.dataset.tripshare; state.tool = "share"; state.shareLink = null; renderSheet();
     shareLinkFor(ctx).then(url => { if (state.tool !== "share") return; state.shareLink = { url, name: tripOf(ctx)?.name || "" }; renderSheet(); });
@@ -3027,18 +2772,6 @@ document.addEventListener("click", e => {
   }
   if (t.id === "shareCopy") { const u = state.shareLink?.url; (navigator.clipboard?.writeText(u) || Promise.reject()).then(() => { t.textContent = "הועתק ✓"; }, () => { const i = $("#shareOut"); i.focus(); i.select(); t.textContent = "סמנו והעתיקו"; }); return; }
   if (t.id === "shareNative") { navigator.share({ title: `FeedTrip: ${state.shareLink.name}`, url: state.shareLink.url }).catch(() => {}); return; }
-  if (t.matches("[data-importopen]")) { setAddBox(false); state.tool = "import"; state.importErrors = null; renderSheet(); setTimeout(() => $("#importIn")?.focus(), 60); return; }
-  if (t.id === "importFormat") { (navigator.clipboard?.writeText(FORMAT_HELP) || Promise.reject()).then(() => { t.textContent = "הועתק ✓"; }, () => { $("#importIn").value = FORMAT_HELP; }); return; }
-  if (t.id === "importGo") {
-    state.importDraft = $("#importIn").value;
-    const res = importTrip(state.importDraft);
-    if (res.errors) { state.importErrors = res.errors; renderSheet(); $(".importerr")?.scrollIntoView({ block: "nearest" }); return; }
-    state.importDraft = ""; state.importErrors = null; state.tool = null; renderSheet();
-    state.tab = "folders"; state.folder = res.folder.id; state.view = "trip"; state.folderTab = res.days ? "route" : "list"; state.res = state.res || null;
-    render(); locateCurrent(); window.scrollTo?.({ top: 0, behavior: "smooth" });
-    setStatus(`ייבאתי את "${res.folder.name}": ${res.folder.places.length} מקומות${res.days ? `, ${res.days} ימים במסלול` : ""}.`);
-    return;
-  }
   if (t.id === "sharedClose") { state.shared = null; history.replaceState(null, "", location.pathname + location.search); render(); locateCurrent(); return; }
   if (t.id === "sharedSave") {
     const sh = state.shared, res = importTrip(JSON.stringify({ name: sh.raw.name, days: Object.entries(sh.raw.titles).map(([d, title]) => ({ day: +d, title })), places: sh.raw.places }));
@@ -3051,23 +2784,6 @@ document.addEventListener("click", e => {
   if (t.matches("[data-sstop]")) { if (e.target.closest(".vlink")) return; const id = t.dataset.sstop; state.shared.sel = state.shared.sel === id ? null : id; render(); $("#card")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (t.matches("[data-sday]")) { const d = +t.dataset.sday; state.shared.day = state.shared.day === d ? null : d; state.shared.sel = null; render(); $("#card")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (t.id === "showAll" && state.shared) { state.shared.sel = null; state.shared.day = null; render(); return; }
-  if (t.id === "toolSearch" || t.id === "collectOpen") { state.tool = "search"; renderSheet(); setTimeout(() => $("#searchIn")?.focus(), 60); return; }
-  if (t.id === "toolChat") { state.tool = "chat"; renderSheet(); return; }
-  if (t.matches("[data-topic]")) { const i = $("#searchIn"); const base = i.value.replace(new RegExp("\s*(" + COLLECT_TOPICS.map(x => x[1]).join("|") + ")$", "i"), "").trim(); i.value = (base ? base + " " : "") + t.dataset.topic; i.focus(); return; }
-  if (t.id === "collectStop") { setCollect(null); state.tool = null; renderSheet(); renderHomeSearch(); return; }
-  if (t.id === "collectDone") { const c = getCollect(); setCollect(null); state.tool = null; renderSheet(); state.tab = "folders"; state.folder = c.id; state.folderTab = "route"; render(); locateCurrent(); window.scrollTo?.({ top: 0, behavior: "smooth" }); return; }
-  if (t.id === "homeChatGo") { const txt = $("#homeChatIn").value; if (!parseChatRoute(txt).length) { setStatus("לא מצאתי בטקסט ימים ועצירות. כל עצירה צריכה להיות בשורה נפרדת, ואפשר לפתוח כל יום ב\"יום 1:\".", true); return; }
-    state.tool = null; state.pick = null; state.chatPick = txt; renderSheet(); return; }
-  if (t.matches("[data-chatedit]")) { state.chatEdit = t.dataset.chatedit; render(); setTimeout(() => $("#chatIn")?.focus(), 30); return; }
-  if (t.matches("[data-chatcancel]")) { state.chatEdit = null; render(); return; }
-  if (t.matches("[data-chatcopy]")) { const txt = decodeURIComponent(t.dataset.chatcopy); (navigator.clipboard?.writeText(txt) || Promise.reject()).then(() => setStatus("הבקשה הועתקה. הדביקו אותה בצ'ט, ואת התשובה הדביקו כאן."), () => setStatus("לא הצלחתי להעתיק. אפשר ללחוץ על \"פתיחה ב-ChatGPT\".", true)); return; }
-  if (t.matches("[data-chatsave]")) { applyChatText(t.dataset.chatsave, $("#chatIn").value); return; }
-  if (t.matches("[data-chatdel]")) { saveChatPlan(t.dataset.chatdel, null); delete state.routeSrc[t.dataset.chatdel]; setStatus("המסלול מהצ'ט הוסר. המסלול מהסרטונים נשאר."); render(); return; }
-  if (t.matches("[data-routesrc]")) { const [ctx, v] = t.dataset.routesrc.split("|"); state.routeSrc[ctx] = v; render(); return; }
-  if (t.matches("[data-chattrip]")) { const txt = state.chatPick; state.chatPick = null; renderSheet(); const ctx = t.dataset.chattrip;
-    if (ctx.startsWith("f:")) { state.tab = "folders"; state.folder = ctx.slice(2); state.folderTab = "route"; } else { state.tab = "route"; state.folder = null; }
-    applyChatText(ctx, txt); return; }
-  if (t.matches("[data-pick]")) { addToFolder(t.dataset.pick); return; }
   if (t.matches("[data-tab]")) { state.tab = t.dataset.tab; state.sel = null; if (state.tab !== "folders") state.folder = null; state.view = state.tab === "folders" && !state.folder ? "trips" : "trip"; render(); return; }
   if (t.matches("[data-catf]")) { state.catFilter = t.dataset.catf || null; state.sel = null; render(); return; }
   if (t.matches("[data-ftab]")) { state.folderTab = t.dataset.ftab; state.sel = null; render(); return; }
@@ -3084,7 +2800,6 @@ document.addEventListener("click", e => {
   if (t.id === "delFolderYes") { const f = state.folders.find(x => x.id === state.folder); const snap = snapshot(); state.folders = state.folders.filter(x => x !== f); saveFolders(); state.folder = null; state.sel = null; render(); showUndo(`התיקייה "${f.name}" נמחקה.`, snap); return; }
   if (t.matches("[data-remove]")) { const f = state.folders.find(x => x.id === state.folder); const snap = snapshot(); const [gone] = f.places.splice(+t.dataset.remove, 1); saveFolders(); state.sel = null; render(); showUndo(`"${gone?.name || "המקום"}" הוסר מהתיקייה.`, snap); return; }
   if (t.matches("[data-ocr]")) { if (state.res) { delete state.res.ocrFailed; ocrVideo(state.res); } return; }
-  if (t.matches("[data-mymaps]")) { exportMyMaps(); return; }
   if (t.matches("[data-share]")) { navigator.share({ text: decodeURIComponent(t.dataset.share) }).catch(() => {}); return; }
   if (t.matches("[data-routefocus]")) {
     const [ctx, f] = t.dataset.routefocus.split("|");
@@ -3182,12 +2897,6 @@ function setAddBox(open){
   if (open) setTimeout(() => $("#url").focus(), 50);
 }
 $("#addBtn").onclick = () => setAddBox($("#addBox").hidden);
-document.addEventListener("change", async e => {
-  if (e.target.id !== "importFile" || !e.target.files?.[0]) return;
-  const f = e.target.files[0];
-  if (f.size > 2_000_000) { state.importErrors = ["הקובץ גדול מדי (יותר מ-2MB). קובץ טיול רגיל שוקל כמה קילובייטים."]; renderSheet(); return; }
-  state.importDraft = await f.text(); state.importErrors = null; renderSheet();
-});
 $("#helloAdd").onclick = () => setAddBox(true);
 
 /* shared from another app, or opened with ?url= */
@@ -3207,7 +2916,7 @@ if (splashEl) {
 
 fixCities();
 if (/^#trip=/.test(location.hash)) openSharedFromHash(); else { render(); locateCurrent(); }
-if (extractUrl(shared) || (shared && looksLikeChatRoute(shared))) { history.replaceState(null, "", location.pathname); scan(shared); }
+if (extractUrl(shared)) { history.replaceState(null, "", location.pathname); scan(shared); }
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
 /* ---- v1.40 i18n: Hebrew RTL / English LTR, choice saved on device ---- */
