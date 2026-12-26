@@ -6,15 +6,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https: blob:; connect-src 'self' https:; worker-src 'self' blob:; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0D1B2E" media="(prefers-color-scheme: dark)">
 <title>48Trip</title>
-<link rel="manifest" href="manifest.json?v=122">
-<link rel="icon" href="icon.svg?v=122" type="image/svg+xml">
-<link rel="icon" href="icon-192.png?v=122" sizes="192x192" type="image/png">
+<link rel="manifest" href="manifest.json?v=123">
+<link rel="icon" href="icon.svg?v=123" type="image/svg+xml">
+<link rel="icon" href="icon-192.png?v=123" sizes="192x192" type="image/png">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=122">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=123">
 <meta name="apple-mobile-web-app-title" content="48Trip">
 <meta name="description" content="48Trip turns travel and food videos into places on a map and a day-by-day route. No sign-up.">
 <meta property="og:title" content="48Trip"><meta property="og:description" content="From reel to route — places on a map, day by day.">
-<meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=122"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="48Trip — From reel to route"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="48Trip"><meta name="twitter:description" content="From reel to route — places on a map, day by day."><meta name="twitter:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=122">
+<meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=123"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="48Trip — From reel to route"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="48Trip"><meta name="twitter:description" content="From reel to route — places on a map, day by day."><meta name="twitter:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=123">
 
 <!-- v1.112 (Rafi): anonymous visit measurement (Umami, no cookies).
      Paste the Umami website ID below to activate; empty = no script, no tracking. -->
@@ -933,7 +933,7 @@ body.view-home .hello{flex:1;display:flex;flex-direction:column;padding-top:8px}
 .day .stops li.leg span{margin-inline-start:68px}
 .sthumb{flex:0 0 56px;width:56px;height:56px;border-radius:14px;overflow:hidden;position:relative;display:grid;place-items:center;background:var(--soft);box-shadow:0 0 0 3px var(--surface);font-size:24px}
 .sthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hours{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.hours{font-size:12.5px;color:var(--muted);white-space:normal;overflow-wrap:anywhere} /* v1.123: hours+busy lines wrap, never clip */
 .stop .sdesc{font-size:13px;color:var(--muted);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* v1.88 home one screen (Rafi: remove 1-2-3 cubes, no scroll) */
 body.view-home{height:100dvh;overflow:hidden}
@@ -1576,6 +1576,7 @@ const STAY_MIN = { cafe: 40, site: 60, museum: 110, nature: 80, shop: 45, other:
 const BUSY = { site: [[630, 960]], museum: [[630, 960]], nature: [[660, 900]], shop: [[660, 840]], cafe: [[570, 690]], food: [[765, 840], [1185, 1290]], bar: [[1320, 1470]], other: [], stay: [] };
 function crowdAt(p, t){
   const c = catOf(p), famous = p.wiki || interest(p) >= 3;
+  if (!(BUSY[c] || []).length) return null; // v1.123: no known pattern, no crowd claim
   if (["site", "museum", "nature"].includes(c) && !famous) return null;
   const busy = (BUSY[c] || []).some(([a, b]) => t >= a && t < b);
   if (busy) return { busy: true, text: c === "food" ? "שעת עומס, כדאי להזמין מקום" : c === "museum" ? "שעות עומס, כדאי כרטיס מראש" : "בדרך כלל עמוס בשעה הזו" };
@@ -1795,6 +1796,33 @@ function hoursHTML(p){
   const src = p.openingHours ? ` · ${ftIsEn() ? "Hours" : "שעות"}: Google${p.gAttr ? " / " + esc(p.gAttr) : ""}` : "";
   return `<span class="hours">🕐 ${esc(t)}${badge ? " · " + badge : ""}${src}</span>`;
 }
+// v1.123 (Rafi): opening hours + busy hours on EVERY place, list and route.
+// Hours come from Google when known; unknown is said out loud, never invented.
+// Busy hours are general patterns by kind of place (BUSY), not live popular-times
+// data — Google Places does not provide those — so the line says "usually".
+function hoursLineHTML(p){
+  return hoursHTML(p) || `<span class="hours">🕐 ${ftIsEn() ? "Opening hours unknown" : "שעות פתיחה לא ידועות"}</span>`;
+}
+function busyHTML(p){
+  const ranges = BUSY[catOf(p)] || [];
+  if (!ranges.length) return "";
+  const txt = ranges.map(([a, b]) => `${hhmm(a)}–${hhmm(b)}`).join(", ");
+  return `<span class="hours busyline">${ftIsEn() ? "Usually busy" : "שעות עומס בדרך כלל"}: <bdi dir="ltr">${txt}</bdi></span>`;
+}
+// v1.123 (Rafi): Google rating on every place too, list and route; unknown is said, not invented.
+function ratingHTML(p){
+  if (!p.rating || !gFresh(p)) return `<span class="hours">★ ${ftIsEn() ? "Rating unknown" : "דירוג לא ידוע"}</span>`;
+  return `<span class="score">★ ${(+p.rating).toFixed(1)} <small>(${p.ratingCount || 0} ${ftIsEn() ? "Google reviews" : "ביקורות בגוגל"})</small></span>`;
+}
+function crowdHTML(c){
+  return c ? `<span class="crowd ${c.busy ? "busy" : "ok"}">${esc(c.text)}</span>` : "";
+}
+// Itinerary / no-location stops carry no precomputed crowd; derive it from the slot.
+function stopCrowd(s){
+  if (s.crowd) return s.crowd;
+  const m = /^(\d{1,2}):(\d{2})/.exec(s.slot || "");
+  return m ? crowdAt(s.p, +m[1] * 60 + +m[2]) : null;
+}
 function stopDescText(p){
   const c = p.cat && CATS[p.cat] ? p.cat : catOf(p);
   let d = gDescOf(p) || (p.why || "").trim() || (p.desc || "").trim();
@@ -1830,9 +1858,9 @@ function routeHTML(ctx, places, itinerary, city, title){
     ${best ? `<p class="bestnote">${pinny("wink", "best-pal")}<span>אם יש לכם רק יום אחד, הייתי הולך על <b>יום ${best.day}</b>: ${whyBest.map(esc).join(" ו־")}.</span></p>` : ""}
     ${plan.days.map(d => `<div class="day ${d.best ? "best" : ""}"><div class="dayhead"><span class="daynum"><small>יום</small>${esc(d.day)}</span><span class="daytitle">${d.best ? `<span class="besttag">${RT_ICONS.best}היום הכי שווה</span>` : ""}<b>${esc(d.name || dayLabel(d.day))}</b><span class="sub">${[d.title, d.stops.length + " עצירות", d.km != null ? `${d.km < 1 ? "פחות מק״מ" : "כ־" + Math.round(d.km) + " ק״מ"} ${d.transit ? "· מומלץ בתחבורה ציבורית" : "ברגל"}` : ""].filter(Boolean).map(esc).join(" · ")}</span></span>
       <a class="btn small primary-link" target="_blank" rel="noopener" href="${openRoute(d.stops.map(s => s.p), city, d.transit, plan.hotel)}">ניווט</a></div>
-      <ol class="stops">${d.stops.map(s => `${s.leg ? `<li class="leg" aria-label="מרחק"><span>${legText(s.leg)}</span></li>` : ""}<li>${stopThumb(s.p)}<span class="stop"><b>${esc(s.p.name)}</b><span class="sub">${[s.slot, areaOf(s.p) && !(d.title || "").includes(areaOf(s.p)) ? areaOf(s.p) : ""].filter(Boolean).map(esc).join(" · ")}</span>${stopDesc(s.p)}${hoursHTML(s.p)}${s.crowd ? `<span class="crowd ${s.crowd.busy ? "busy" : "ok"}">${esc(s.crowd.text)}</span>` : ""}</span><span class="snum">${places.indexOf(s.p) + 1}</span></li>`).join("")}</ol></div>`).join("")}
+      <ol class="stops">${d.stops.map(s => `${s.leg ? `<li class="leg" aria-label="מרחק"><span>${legText(s.leg)}</span></li>` : ""}<li>${stopThumb(s.p)}<span class="stop"><b>${esc(s.p.name)}</b><span class="sub">${[s.slot, areaOf(s.p) && !(d.title || "").includes(areaOf(s.p)) ? areaOf(s.p) : ""].filter(Boolean).map(esc).join(" · ")}</span>${stopDesc(s.p)}${ratingHTML(s.p)}${hoursLineHTML(s.p)}${busyHTML(s.p)}${crowdHTML(stopCrowd(s))}</span><span class="snum">${places.indexOf(s.p) + 1}</span></li>`).join("")}</ol></div>`).join("")}
     ${plan.rest.length ? `<div class="day rest"><h3>עוד מקומות</h3><p class="sub" style="margin:0">${plan.restWhy === "unscheduled" ? "לא שובצו באף יום במסלול." : "לא מצאתי להם מיקום מדויק, ולכן לא שובצו ביום."} לחצו על סמל המפה שלהם ברשימה כדי לראות אותם.</p>
-      <ol class="stops">${plan.rest.map(p => `<li>${stopThumb(p)}<span class="stop"><b>${esc(p.name)}</b>${stopDesc(p)}${hoursHTML(p)}</span><span class="snum">${places.indexOf(p) + 1}</span></li>`).join("")}</ol></div>` : ""}
+      <ol class="stops">${plan.rest.map(p => `<li>${stopThumb(p)}<span class="stop"><b>${esc(p.name)}</b>${stopDesc(p)}${ratingHTML(p)}${hoursLineHTML(p)}${busyHTML(p)}</span><span class="snum">${places.indexOf(p) + 1}</span></li>`).join("")}</ol></div>` : ""}
     ${plan.left > 0 ? `<p class="sub">עוד ${plan.left} מקומות לא נכנסו למסלול הזה. הם מחכים ברשימה — או בחרו מסלול מלא.</p>` : ""}
     <p class="sub">השעות הן הערכה לפי סוג המקום וזמן ההליכה. העומס לפי דפוסים כלליים (אתרים מפורסמים מתמלאים מהבוקר המאוחר, מסעדות בשעות הארוחה), לא נתונים בזמן אמת. "ניווט" פותח את מפות Google עם כל התחנות של היום, לפי הסדר. המידע להמחשה בלבד ואינו מובטח מדויק או עדכני — בדקו שעות פתיחה, כתובת ובטיחות לפני היציאה.</p>`;
 }
@@ -2841,8 +2869,8 @@ function placeHTML(p, i, city, inFolder){
       ${wide ? `<div class="bigwrap"><img class="bigimg" src="${safeUrl(p.img)}" alt="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer" data-imgctx="${inFolder ? "folder" : "feed"}" data-imgi="${i}" data-imgcity="${esc(city || p.city || "")}" onload="imgOk(this)" onerror="imgFail(this)"><span class="corner"><span class="num">${i+1}</span></span></div>` : ""}
       <h3>${esc(p.name)}</h3>${p.local && p.local!==p.name?`<div class="local">${esc(p.local)}</div>`:""}
       <div class="line">${line}</div>
-      ${p.rating && gFresh(p)?`<div class="score">★ ${(+p.rating).toFixed(1)} <small>(${p.ratingCount||0} ביקורות בגוגל)</small></div>`:""}
-      ${whyShort?`<p class="why">${esc(whyShort)}${gDescOf(p) ? ` <span class="gsrc">${ftIsEn() ? "Description" : "תיאור"}: Google${p.gAttr ? " / " + esc(p.gAttr) : ""}</span>` : ""}</p>`:""}${hoursHTML(p) ? `<div class="sub">${hoursHTML(p)}</div>` : ""}${p.dish?`<div class="sub">להזמין: ${esc(p.dish)}</div>`:""}
+      <div>${ratingHTML(p)}</div>
+      ${whyShort?`<p class="why">${esc(whyShort)}${gDescOf(p) ? ` <span class="gsrc">${ftIsEn() ? "Description" : "תיאור"}: Google${p.gAttr ? " / " + esc(p.gAttr) : ""}</span>` : ""}</p>`:""}<div class="sub">${hoursLineHTML(p)}</div>${busyHTML(p) ? `<div class="sub">${busyHTML(p)}</div>` : ""}${p.dish?`<div class="sub">להזמין: ${esc(p.dish)}</div>`:""}
       ${p.from === "speech" || p.from === "screen" ? `<span class="tag-src">${p.from === "speech" ? "נאמר במקור" : "הופיע על המסך"}</span>` : ""}
       <div class="row acts"><a class="btn small" href="${openOne(p, city)}" target="_blank" rel="noopener" data-stop>ניווט</a>
         ${inFolder ? `<button class="small ghost" data-remove="${i}" data-stop>הסר</button>` : `${f ? `<span class="saved">✓ ${esc(f.name)}</span>` : `<button class="small primary-link" data-save="${i}" data-stop>+ שמור</button>`}<button class="small ghost" data-del="${i}" data-stop aria-label="מחק את ${esc(p.name)} מהטיול">מחק</button>`}${credit}</div>
@@ -3415,7 +3443,7 @@ function moreSheetHTML(){
     + row("withdraw", "↩", "ביטול הסכמת סריקה", scanConsentGiven() ? "הסריקה הבאה תבקש הסכמה מחדש" : "לא ניתנה הסכמה במכשיר הזה")
     + row("delshares", "✕", "מחיקת קישורי שיתוף שלי", (() => { const n = Object.keys(shareStore.all()).length; return n ? `${n} קישורים שמורים במכשיר הזה` : "אין קישורים שמורים במכשיר הזה"; })())
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>48Trip v1.122<br>Not affiliated with Meta, ByteDance or Google.</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>48Trip v1.123<br>Not affiliated with Meta, ByteDance or Google.</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("change", e => { if (e.target.id === "consentCheck") { const b = document.querySelector("#consentYes"); if (b) b.disabled = !e.target.checked; } });
