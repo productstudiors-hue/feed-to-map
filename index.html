@@ -6,14 +6,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https: blob:; connect-src 'self' https:; worker-src 'self' blob:; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0D1B2E" media="(prefers-color-scheme: dark)">
 <title>ReelList</title>
-<link rel="manifest" href="manifest.json?v=109">
-<link rel="icon" href="icon.svg?v=109" type="image/svg+xml">
+<link rel="manifest" href="manifest.json?v=118">
+<link rel="icon" href="icon.svg?v=118" type="image/svg+xml">
+<link rel="icon" href="icon-192.png?v=118" sizes="192x192" type="image/png">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=109">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=118">
 <meta name="apple-mobile-web-app-title" content="ReelList">
 <meta name="description" content="ReelList turns travel and food videos into places on a map and a day-by-day route. Free, no sign-up.">
 <meta property="og:title" content="ReelList"><meta property="og:description" content="From reel to route — places on a map, day by day.">
-<meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=115"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="ReelList — From reel to route"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ReelList"><meta name="twitter:description" content="From reel to route — places on a map, day by day."><meta name="twitter:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=115">
+<meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=118"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="ReelList — From reel to route"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ReelList"><meta name="twitter:description" content="From reel to route — places on a map, day by day."><meta name="twitter:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=118">
 
 <!-- v1.112 (Rafi): anonymous visit measurement (Umami, no cookies).
      Paste the Umami website ID below to activate; empty = no script, no tracking. -->
@@ -58,7 +59,6 @@ a{color:inherit}
 /* header + hero */
 .brand{display:flex;align-items:center;justify-content:space-between}
 .brand h1{font-weight:800;font-size:19px;line-height:1;display:flex;align-items:center;gap:8px}
-.brand h1::before{content:"";width:16px;height:16px;background:var(--pin);border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:inset 0 0 0 4px var(--pin),inset 0 0 0 8px var(--surface)}
 .brand h1 span{color:inherit}
 .brand .count{color:var(--muted);font-size:12px}
 .hero{font-weight:800;font-size:clamp(30px,8.6vw,40px);line-height:1.08;letter-spacing:-.8px;margin-top:18px}
@@ -486,7 +486,7 @@ html,body{overflow-x:clip}
 body{background:var(--paper);font-size:15px}
 .app{max-width:560px;gap:14px;padding-block:12px 96px}
 h1,h2,h3,.sec,.feedhead b,.fname,.daytitle b{font-family:var(--f-display);font-weight:800;letter-spacing:-.02em;color:var(--ink)}
-/* header: flat, logo + wordmark Feed navy / Trip teal */
+/* header: flat, canonical logo + wordmark Reel navy / List teal */
 .brand{position:sticky;top:0;z-index:25;background:var(--paper);border-bottom:1px solid var(--line);
   padding:10px 2px;margin:0 -2px}
 .logo{gap:9px}
@@ -1011,13 +1011,17 @@ body.view-home .hello{flex:1;min-height:0;align-items:center;text-align:center;j
 </style>
 </head>
 <body>
+<!-- v1.118: ONE canonical ReelList logo (coral pin + paper plane, Rafi's reference).
+     Every product-icon surface uses this symbol: splash, header, home pins,
+     scan bot, empty states. Install/favicon/OG files carry the same geometry. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="reellist-logo" viewBox="0 0 122 150"><path fill="currentColor" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="currentColor" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></symbol></defs></svg>
 <div id="splash" role="presentation" aria-hidden="true">
-  <div class="spin"><svg viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg></div>
+  <div class="spin"><svg viewBox="0 0 122 150" aria-hidden="true" style="color:#F8645C"><use href="#reellist-logo"/></svg></div>
   <div class="sshadow"></div>
   <div class="sword"><i>R</i><i>e</i><i>e</i><i>l</i><i class="t">L</i><i class="t">i</i><i class="t">s</i><i class="t">t</i></div>
 </div>
 <main class="app">
-  <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg><h1 dir="ltr">Reel<span class="trip">List</span></h1></div></header>
+  <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true" style="color:#F8645C"><use href="#reellist-logo"/></svg><h1 dir="ltr">Reel<span class="trip">List</span></h1></div></header>
 
 
   <div class="addbox" id="addBox" hidden>
@@ -1052,7 +1056,7 @@ body.view-home .hello{flex:1;min-height:0;align-items:center;text-align:center;j
         </g>
         <g transform="rotate(-24 100 42)"><rect x="60" y="30" width="82" height="24" rx="3" fill="#FFD166" opacity=".88"/></g>
         <g transform="rotate(18 184 222)"><rect x="148" y="210" width="74" height="22" rx="3" fill="#7FD8D2" opacity=".85"/></g></g>
-        <g class="pinpop"><g transform="translate(240 196) scale(0.92)"><path fill="#F8645C" d="M0-26 C15-26 26-15 26-1 C26 14 12 26 0 38 C-12 26 -26 14 -26-1 C-26-15 -15-26 0-26Z"/><circle cx="0" cy="-2" r="12.5" fill="#fff"/><path fill="#F8645C" d="M11-13 L-10-6 L-2-1 L2 11Z"/></g></g><g transform="translate(168 282) scale(0.72)"><path fill="#12A8A2" d="M0-26 C15-26 26-15 26-1 C26 14 12 26 0 38 C-12 26 -26 14 -26-1 C-26-15 -15-26 0-26Z"/><circle cx="0" cy="-2" r="12.5" fill="#fff"/><path fill="#12A8A2" d="M11-13 L-10-6 L-2-1 L2 11Z"/></g><g transform="translate(274 262) scale(0.62)"><path fill="#142A46" d="M0-26 C15-26 26-15 26-1 C26 14 12 26 0 38 C-12 26 -26 14 -26-1 C-26-15 -15-26 0-26Z"/><circle cx="0" cy="-2" r="12.5" fill="#fff"/><path fill="#142A46" d="M11-13 L-10-6 L-2-1 L2 11Z"/></g>
+        <g class="pinpop"><g transform="translate(215.6 171) scale(0.4)" style="color:#F8645C"><use href="#reellist-logo" width="122" height="150"/></g></g><g transform="translate(149.1 259) scale(0.31)" style="color:#12A8A2"><use href="#reellist-logo" width="122" height="150"/></g><g transform="translate(257.8 242) scale(0.265)" style="color:#142A46"><use href="#reellist-logo" width="122" height="150"/></g>
         <rect x="200" y="112" width="128" height="34" rx="17" fill="#fff"/><text x="264" y="134" text-anchor="middle" class="lbl">נדבק למפה</text>
       </svg>
     </div>
@@ -1072,7 +1076,7 @@ body.view-home .hello{flex:1;min-height:0;align-items:center;text-align:center;j
           <g transform="translate(138 52) rotate(24)"><path fill="#12A8A2" d="M16 0 L-12 7 L-2 11 L1 20 Z"/><path d="M-2 11 L7 6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></g></g>
         <path d="M80 30 V16" stroke="#142A46" stroke-width="3.4" stroke-linecap="round"/>
         <circle class="antenna-dot" cx="80" cy="12" r="5" fill="#12A8A2"/>
-        <path fill="#F8645C" d="M80 30 C104 30 122 48 122 72 C122 97 105 117 80 139 C55 117 38 97 38 72 C38 48 56 30 80 30 Z"/>
+        <g transform="translate(36.1 25.7) scale(0.72)" style="color:#F8645C"><use href="#reellist-logo" width="122" height="150"/></g>
         <ellipse cx="80" cy="72" rx="30" ry="28" fill="#FFFFFF"/>
         <circle class="eye" cx="69" cy="69" r="4.6" fill="#142A46"/>
         <circle class="eye" cx="91" cy="69" r="4.6" fill="#142A46"/>
@@ -2802,7 +2806,7 @@ function tagPlaces(places, title){
 
 /* ---- logo pin (coral, paper plane, no face — Rafi) ---- */
 function pinny(mood = "happy", cls = ""){
-  return `<svg class="pal ${cls}" viewBox="0 0 122 150" aria-hidden="true"><path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg>`;
+  return `<svg class="pal ${cls}" viewBox="0 0 122 150" aria-hidden="true" style="color:#F8645C"><use href="#reellist-logo"/></svg>`;
 }
 // A friendly empty screen: Pinny, a short line, and what to do next.
 const emptyHTML = (mood, title, text) => `<div class="empty">${pinny(mood, "empty-pal")}<b>${title}</b>${text ? `<span>${text}</span>` : ""}</div>`;
@@ -3401,7 +3405,7 @@ function moreSheetHTML(){
     + row("analytics", "◔", "מדידת כניסות", (() => { try { return localStorage.getItem("ftm_no_analytics") === "1" ? "כבויה במכשיר הזה" : "פעילה, בלי עוגיות"; } catch { return "פעילה, בלי עוגיות"; } })())
     + row("delshares", "✕", "מחיקת קישורי שיתוף שלי", (() => { const n = Object.keys(shareStore.all()).length; return n ? `${n} קישורים שמורים במכשיר הזה` : "אין קישורים שמורים במכשיר הזה"; })())
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>ReelList v1.117<br>Not affiliated with Meta, ByteDance or Google.</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>ReelList v1.118<br>Not affiliated with Meta, ByteDance or Google.</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
