@@ -6,15 +6,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https: blob:; connect-src 'self' https:; worker-src 'self' blob:; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0D1B2E" media="(prefers-color-scheme: dark)">
 <title>48Trip</title>
-<link rel="manifest" href="manifest.json?v=128">
-<link rel="icon" href="icon.svg?v=128" type="image/svg+xml">
-<link rel="icon" href="icon-192.png?v=128" sizes="192x192" type="image/png">
+<link rel="manifest" href="manifest.json?v=129">
+<link rel="icon" href="icon.svg?v=129" type="image/svg+xml">
+<link rel="icon" href="icon-192.png?v=129" sizes="192x192" type="image/png">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=128">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=129">
 <meta name="apple-mobile-web-app-title" content="48Trip">
 <meta name="description" content="48Trip turns travel and food videos into places on a map and a day-by-day route.">
 <meta property="og:title" content="48Trip"><meta property="og:description" content="From reel to route — places on a map, day by day.">
-<meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=128"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="48Trip — From reel to route"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="48Trip"><meta name="twitter:description" content="From reel to route — places on a map, day by day."><meta name="twitter:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=128">
+<meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=129"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="48Trip — From reel to route"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="48Trip"><meta name="twitter:description" content="From reel to route — places on a map, day by day."><meta name="twitter:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=129">
 
 <!-- v1.112 (Rafi): anonymous visit measurement (Umami, no cookies).
      Paste the Umami website ID below to activate; empty = no script, no tracking. -->
@@ -641,12 +641,12 @@ html[dir="ltr"] #nf{direction:ltr!important;text-align:left!important}
    switches to the selected language and reloads; ignoring it keeps the
    current language (English when nothing was ever chosen). The button
    ships hidden only so the correct label is set before it appears. */
-#splash .slangs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:92vw;margin-top:26px;animation:splashLang .5s ease .9s both}
+#splash .slangs{display:flex;flex-direction:column;align-items:stretch;width:120px;margin-top:26px;animation:splashLang .5s ease .9s both}
 #splash .slangs[hidden]{display:none}
-#splash .slang{font:inherit;font-size:11px;font-weight:600;line-height:1;padding:6px 11px;border:1px solid #E5E7EB;border-radius:999px;background:#fff;color:#6B7280;cursor:pointer;pointer-events:auto}
-#splash .slang[aria-pressed="true"]{color:#111827;font-weight:800;border-color:#D1D5DB}
+#splash .slang{font:inherit;font-size:13px;font-weight:600;letter-spacing:.08em;line-height:1;padding:9px 4px;border:0;border-bottom:1px solid #EEF0F3;background:transparent;color:#6B7280;cursor:pointer;pointer-events:auto;text-align:center}
+#splash .slang[aria-pressed="true"]{color:#111827;font-weight:800}
 @keyframes splashLang{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#splash .slang:active{transform:scale(.95)}
+#splash .slang:active{color:#111827}
 @media (prefers-reduced-motion:reduce){#splash .slangs{animation:none}}
 @media (prefers-color-scheme:dark){
   #splash{background:#0D1B2E}
@@ -729,6 +729,9 @@ body.viewonly #mainNav{display:none!important}
 .morerow p{color:var(--muted);font-size:13px;margin:1px 0 0}
 .morerow .chev{margin-inline-start:auto;color:var(--muted);font-size:18px}
 .morerow.danger b{color:var(--coral)}
+.langrow{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:52px}
+.langrow .ic{width:auto;height:auto;background:transparent;border-radius:0;font-weight:800;letter-spacing:.08em}
+.langrow .chk{margin-inline-start:auto;font-weight:800}
 .legalbody{font-size:14px;line-height:1.65;color:var(--ink)}.legalbody h4{margin:14px 0 4px;font-size:15px}.legalbody p{margin:0 0 8px;color:var(--muted)}.legalbody a{color:var(--teal,#12A8A2)}
 .morever{text-align:center;color:var(--muted);font-size:12.5px;padding:14px 0 2px;line-height:1.5}
 /* v1.50: Rafi's flow decisions + live-QA fixes */
@@ -1026,7 +1029,7 @@ body.view-home .hello{flex:1;min-height:0;align-items:center;text-align:center;j
   <div class="spin"><svg viewBox="0 0 122 150" aria-hidden="true" style="color:#F8645C"><use href="#logo-48trip"/></svg></div>
   <div class="sshadow"></div>
   <div class="sword"><i>4</i><i>8</i><i class="t">T</i><i class="t">r</i><i class="t">i</i><i class="t">p</i></div>
-  <div class="slangs" hidden><button type="button" class="slang" data-slang="en" aria-label="English">English</button><button type="button" class="slang" data-slang="he" aria-label="עברית">עברית</button><button type="button" class="slang" data-slang="fr" aria-label="Français">Français</button><button type="button" class="slang" data-slang="es" aria-label="Español">Español</button><button type="button" class="slang" data-slang="ar" aria-label="العربية">العربية</button><button type="button" class="slang" data-slang="ja" aria-label="日本語">日本語</button></div>
+  <div class="slangs" hidden><button type="button" class="slang" data-slang="en" aria-label="English">EN</button><button type="button" class="slang" data-slang="he" aria-label="עברית">HE</button><button type="button" class="slang" data-slang="fr" aria-label="Français">FR</button><button type="button" class="slang" data-slang="es" aria-label="Español">ES</button><button type="button" class="slang" data-slang="ar" aria-label="العربية">AR</button><button type="button" class="slang" data-slang="ja" aria-label="日本語">JA</button></div>
 </div>
 <main class="app">
   <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true" style="color:#F8645C"><use href="#logo-48trip"/></svg><h1 dir="ltr">48<span class="trip">Trip</span></h1></div></header>
@@ -1129,6 +1132,9 @@ try { localStorage.removeItem("ftm_hotels"); } catch {}
 
 
 /* ---- Google map (embed, no key needed) ---- */
+// v1.129 (Rafi): map follows UI language — hl was hardcoded Hebrew.
+const mapLang = () => { try { const v = localStorage.getItem("ftm_lang"); return ["en","he","fr","es","ar","ja"].includes(v) ? v : "en"; } catch { return "en"; } };
+const withMapLang = u => { try { const x = new URL(u, location.href); if (/google\./.test(x.hostname)) x.searchParams.set("hl", mapLang()); return x.href; } catch { return u; } };
 // Google resolves place names to the real business; raw coordinates show street addresses instead.
 const loc = (p, city) => p.query || [p.name, p.neighborhood && /[a-z]/i.test(p.neighborhood) ? p.neighborhood : "", p.city || city].filter(Boolean).join(", ") || `${p.lat},${p.lng}`;
 const label = (p, city) => [p.name, city].filter(Boolean).join(", ");
@@ -1168,17 +1174,17 @@ function embedAll(places, city, mode){
     const z = Math.max(3, Math.min(16, Math.floor(Math.min(zLat, zLng))));
     fit = `&ll=${cLat.toFixed(6)},${cLng.toFixed(6)}&z=${z}`;
   }
-  return `https://maps.google.com/maps?output=embed&hl=he&saddr=${encodeURIComponent(loc(first, cityName))}&daddr=${rest.map(p => encodeURIComponent(loc(p, cityName))).join("+to:")}${fit}`;
+  return `https://maps.google.com/maps?output=embed&hl=${mapLang()}&saddr=${encodeURIComponent(loc(first, cityName))}&daddr=${rest.map(p => encodeURIComponent(loc(p, cityName))).join("+to:")}${fit}`;
 }
 function embedOne(p, city){
-  return `https://maps.google.com/maps?output=embed&hl=he&z=16&q=${encodeURIComponent(label(p, city))}${isFinite(p.lat)&&p.lat?`&ll=${p.lat},${p.lng}`:""}`;
+  return `https://maps.google.com/maps?output=embed&hl=${mapLang()}&z=16&q=${encodeURIComponent(label(p, city))}${isFinite(p.lat)&&p.lat?`&ll=${p.lat},${p.lng}`:""}`;
 }
-const openOne = (p, city) => safeUrlRaw(p.mapsUrl) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(label(p, city))}`;
+const openOne = (p, city) => withMapLang(safeUrlRaw(p.mapsUrl) || `https://www.google.com/maps/search/?api=1&hl=${mapLang()}&query=${encodeURIComponent(label(p, city))}`);
 function openRoute(places, city, transit = false, hotel = null){
   if (hotel) places = [hotel, ...places, hotel];
   const q = places.slice(0, 10).map(p => encodeURIComponent(loc(p, city)));
   if (q.length < 2) return places[0] ? openOne(places[0], city) : "#";
-  let u = `https://www.google.com/maps/dir/?api=1&travelmode=${transit ? "transit" : "walking"}&origin=${q[0]}&destination=${q[q.length-1]}`;
+  let u = `https://www.google.com/maps/dir/?api=1&hl=${mapLang()}&travelmode=${transit ? "transit" : "walking"}&origin=${q[0]}&destination=${q[q.length-1]}`;
   if (q.length > 2) u += `&waypoints=${q.slice(1,-1).join("%7C")}`;
   return u;
 }
@@ -1761,7 +1767,7 @@ function currentDays(ctx, places, itinerary){
   return plan;
 }
 /* ---- sharing on WhatsApp ---- */
-const mapsLink = (p, city) => safeUrlRaw(p.mapsUrl) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(label(p, p.city || city))}`;
+const mapsLink = (p, city) => withMapLang(safeUrlRaw(p.mapsUrl) || `https://www.google.com/maps/search/?api=1&hl=${mapLang()}&query=${encodeURIComponent(label(p, p.city || city))}`);
 function shareText(kind, title, places, city, plan){
   const lines = [`🗺️ ${title}`, ""];
   if (kind === "route") {
@@ -3488,19 +3494,19 @@ function moreSheetHTML(){
     + row("withdraw", "↩", "ביטול הסכמת סריקה", scanConsentGiven() ? "הסריקה הבאה תבקש הסכמה מחדש" : "לא ניתנה הסכמה במכשיר הזה")
     + row("delshares", "✕", "מחיקת קישורי שיתוף שלי", (() => { const n = Object.keys(shareStore.all()).length; return n ? `${n} קישורים שמורים במכשיר הזה` : "אין קישורים שמורים במכשיר הזה"; })())
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>48Trip v1.128<br>Not affiliated with Meta, ByteDance or Google.</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>48Trip v1.129<br>Not affiliated with Meta, ByteDance or Google.</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("change", e => { if (e.target.id === "consentCheck") { const b = document.querySelector("#consentYes"); if (b) b.disabled = !e.target.checked; } });
 function langSheetHTML(){
   const names = { en: "English", he: "עברית", fr: "Français", es: "Español", ar: "العربية", ja: "日本語" };
   const cur = ftLangCode();
-  return `<h3 id="toolT">שפה</h3>` + FT_LANGS.map(l => `<button type="button" class="morerow" data-setlang="${l}" aria-pressed="${l === cur}"><span class="ic" aria-hidden="true">${l === cur ? "✓" : ""}</span><span><b>${names[l]}</b></span></button>`).join("")
+  return `<h3 id="toolT">שפה</h3>` + FT_LANGS.map(l => `<button type="button" class="morerow langrow" data-setlang="${l}" aria-pressed="${l === cur}"><span class="ic" aria-hidden="true">${l.toUpperCase()}</span><span><b>${names[l]}</b></span><span class="chk" aria-hidden="true">${l === cur ? "✓" : ""}</span></button>`).join("")
     + `<div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
   const sl = e.target.closest("[data-setlang]");
-  if (sl) { try { localStorage.setItem("ftm_lang", sl.dataset.setlang); } catch {} location.reload(); return; }
+  if (sl) { ftSetLang(sl.dataset.setlang); return; } // v1.129: live, no reload
   if (e.target.closest("[data-legalback]")) { state.tool = state.legalBack || "more"; state.legalBack = null; renderSheet(); return; }
   const m = e.target.closest("[data-more]");
   if (m) {
@@ -3775,9 +3781,8 @@ if (splashEl) {
       slangs.querySelectorAll("[data-slang]").forEach(b => {
         b.setAttribute("aria-pressed", String(b.dataset.slang === currentLang));
         b.addEventListener("click", () => {
-          try { localStorage.setItem("ftm_lang", b.dataset.slang); } catch {}
-          if (b.dataset.slang === currentLang) { splashEl.classList.add("gone"); setTimeout(() => splashEl.remove(), 350); }
-          else location.reload();
+          ftSetLang(b.dataset.slang); // v1.129: live, no page reload
+          splashEl.classList.add("gone"); setTimeout(() => splashEl.remove(), 350);
         });
       });
       slangs.hidden = false;
@@ -4189,37 +4194,52 @@ function ftTranslateText(t){
   }
   return out;
 }
+const FT_ORIG = new WeakMap(), FT_ATTR_ORIG = new WeakMap();
 function ftApplyLang(){
   if (!document.documentElement || !document.body) return;
   document.documentElement.lang = ftLang;
   document.documentElement.dir = ftIsRtl() ? "rtl" : "ltr";
-  if (ftLang === "he") {
-    if (typeof HE_CITY !== "undefined") document.querySelectorAll(".fname,.fbtn b,.sharepreview b,#title").forEach(el => {
-      for (const [enName, heName] of Object.entries(HE_CITY))
-        if (el.textContent.includes(enName)) el.childNodes.forEach(n => { if (n.nodeType === 3) n.nodeValue = n.nodeValue.split(enName).join(heName); });
-    });
-    return;
-  }
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
   for (const n of nodes){
-    if (!/[א-ת]/.test(n.nodeValue)) continue;
     if (n.parentElement && n.parentElement.closest(FT_SKIP)) continue;
-    const tr = ftTranslateText(n.nodeValue);
-    if (tr !== n.nodeValue) n.nodeValue = tr;
+    let rec = FT_ORIG.get(n);
+    if (!rec || n.nodeValue !== rec.applied) { rec = { src: n.nodeValue, applied: n.nodeValue }; FT_ORIG.set(n, rec); }
+    if (!/[א-ת]/.test(rec.src)) continue;
+    const out = ftLang === "he" ? rec.src : ftTranslateText(rec.src);
+    if (out !== n.nodeValue) n.nodeValue = out;
+    rec.applied = out;
   }
+  if (ftLang === "he" && typeof HE_CITY !== "undefined") document.querySelectorAll(".fname,.fbtn b,.sharepreview b,#title").forEach(el => {
+    for (const [enName, heName] of Object.entries(HE_CITY))
+      if (el.textContent.includes(enName)) el.childNodes.forEach(n => { if (n.nodeType === 3) n.nodeValue = n.nodeValue.split(enName).join(heName); });
+  });
   document.querySelectorAll("[placeholder],[aria-label],[title]").forEach(el=>{
     if (el.closest(".vt,.daytitle b,.place h3,.stop b")) return;
+    let rec = FT_ATTR_ORIG.get(el); if (!rec) { rec = {}; FT_ATTR_ORIG.set(el, rec); }
     for (const a of ["placeholder","aria-label","title"]){
-      const v = el.getAttribute(a);
-      if (v && /[א-ת]/.test(v)) el.setAttribute(a, ftTranslateText(v));
+      const v = el.getAttribute(a); if (!v) continue;
+      if (!rec[a] || v !== rec[a].applied) rec[a] = { src: v, applied: v };
+      if (!/[א-ת]/.test(rec[a].src)) continue;
+      const out = ftLang === "he" ? rec[a].src : ftTranslateText(rec[a].src);
+      if (out !== v) el.setAttribute(a, out);
+      rec[a].applied = out;
     }
   });
 }
+// v1.129 (Rafi): switch language LIVE — no page reload. Re-render from
+// Hebrew source, re-translate, map iframe gets new hl via render().
+function ftSetLang(code){
+  if (!FT_LANGS.includes(code)) return;
+  try { localStorage.setItem("ftm_lang", code); } catch {}
+  ftLang = code;
+  document.querySelectorAll("[data-slang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.slang === code)));
+  render(); renderSheet(); ftApplyLang();
+}
 let ftObsTimer = null;
 if (typeof MutationObserver !== "undefined" && document.documentElement)
-  new MutationObserver(()=>{ if (ftLang === "he") return; clearTimeout(ftObsTimer); ftObsTimer = setTimeout(ftApplyLang, 30); })
+  new MutationObserver(()=>{ clearTimeout(ftObsTimer); ftObsTimer = setTimeout(ftApplyLang, 30); })
     .observe(document.documentElement, { childList:true, subtree:true, characterData:true });
 document.addEventListener("DOMContentLoaded", ftApplyLang);
 ftApplyLang();
