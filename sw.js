@@ -1,7 +1,7 @@
 /* ReelList service worker: offline shell + versioned cache.
    Navigations are network-first (fresh app when online, cached shell when not);
    static assets are stale-while-revalidate. Bump VERSION on each release. */
-const VERSION = "reellist-v1.106";
+const VERSION = "reellist-v1.107";
 const SHELL = ["./", "./index.html", "./manifest.json?v=144",
   "./icon.svg?v=144", "./icon-maskable.svg?v=144",
   "./icon-192.png?v=144", "./icon-512.png?v=144",
