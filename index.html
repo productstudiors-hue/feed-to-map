@@ -362,6 +362,7 @@ body.busy .hello,body.busy #status,body.busy #geoNote{display:none!important}
 .cb-main{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:2px;text-align:right;white-space:normal;justify-content:flex-start;box-shadow:none}
 .cb-main>span:last-child{display:flex;flex-direction:column;min-width:0}.cb-main b{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cb-main .sub{font-size:12.5px}
 .cb-x{flex:0 0 34px;height:34px;padding:0;border-radius:50%;border:0;background:var(--soft);color:var(--muted);font-size:18px}
+.consentcheck{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.5;cursor:pointer}.consentcheck input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--brand)}#consentYes:disabled{opacity:.45}
 .sheet .dots{margin:2px 0}.sheet .row{flex-wrap:wrap}.sheet .btn.tt,.sheet .btn.ig{flex:1 1 130px}.toolform{display:flex;flex-direction:column;gap:12px}
 .sheet .chatin{width:100%;box-sizing:border-box;font:inherit;font-size:14.5px;border:0;background:var(--soft);border-radius:14px;padding:12px;color:var(--ink);resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border-radius:99px;padding:5px 12px;font-size:13.5px;background:var(--soft);border-color:transparent}
@@ -1299,14 +1300,16 @@ function scanRateOk(n=1){
     return true;
   }catch{ return true; }
 }
-/* v1.113 (legal audit): explicit consent before the first scan — age, right to use
-   the link, server processing + 30-day cache, AI can err. Stored on device only. */
-const scanConsentGiven = () => { try { return !!localStorage.getItem("ftm_scan_consent_v1"); } catch { return false; } };
+/* v1.119: explicit consent before scanning — unchecked checkbox the user must
+   tick (16+, right to use the link, terms/privacy, 7-day server cache).
+   Versioned: a material change bumps CONSENT_V and re-asks. Withdrawable in More. */
+const CONSENT_V = 2;
+const scanConsentGiven = () => { try { const v = JSON.parse(localStorage.getItem("ftm_scan_consent_v2") || "null"); return !!v && v.v === CONSENT_V; } catch { return false; } };
 function consentSheetHTML(){
   return `<h3 id="toolT">לפני הסריקה הראשונה</h3>
-    <p class="sub" style="margin:0">כדי להפוך סרטון לטיול, השרת שלנו קורא את הכיתוב, התמונות ולעיתים את הסרטון עצמו, בעזרת מעבדים חיצוניים ובינה מלאכותית שעלולה לטעות. כיתוב ותמונת כיסוי עשויים להישמר במטמון עד 30 יום.</p>
-    <p class="sub" style="margin:0">בהמשך אתם מאשרים: אתם בני 16 ומעלה, יש לכם זכות להשתמש בקישור ששלחתם, ואתם מסכימים ל<a href="#" data-consentlegal="terms">תנאי השימוש</a> ול<a href="#" data-consentlegal="privacy">מדיניות הפרטיות</a>. ReelList אינה קשורה ל־Meta או ל־ByteDance.</p>
-    <div class="row"><button class="primary-link" type="button" id="consentYes">אני מסכים, סרוק</button><button class="small ghost" type="button" id="consentNo">לא עכשיו</button></div>`;
+    <p class="sub" style="margin:0">כדי להפוך סרטון לטיול, השרת שלנו קורא את הכיתוב, התמונות ולעיתים את הסרטון עצמו, בעזרת מעבדים חיצוניים ובינה מלאכותית שעלולה לטעות. כיתוב ותמונת כיסוי עשויים להישמר במטמון שרת עד 7 ימים בלבד, ואז נמחקים אוטומטית. מחיקת הסרטון מהאפליקציה מוחקת גם את המטמון שלו מהשרת מיד.</p>
+    <label class="consentcheck"><input type="checkbox" id="consentCheck"> <span>אני בן/בת 16 ומעלה, יש לי זכות להשתמש בקישור ששלחתי, ואני מסכים/ה ל<a href="#" data-consentlegal="terms">תנאי השימוש</a> ול<a href="#" data-consentlegal="privacy">מדיניות הפרטיות</a>. ReelList אינה קשורה ל־Meta או ל־ByteDance.</span></label>
+    <div class="row"><button class="primary-link" type="button" id="consentYes" disabled>אני מסכים, סרוק</button><button class="small ghost" type="button" id="consentNo">לא עכשיו</button></div>`;
 }
 async function scan(raw){
   const urls = extractUrls(raw);
@@ -3348,29 +3351,29 @@ function tripToolsHTML(ctx){
 const LEGAL_MAIL = "productstudiors@gmail.com";
 const LEGAL = {
  privacy:{he:["מדיניות פרטיות",`<p>עודכן: 26 בדצמבר 2026 · מפעיל: Product Studio RS · קשר: <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a></p>
- <h4>מה נשלח לשרת וכמה זמן נשמר</h4><p>כשסורקים סרטון, הקישור נשלח לשרת שלנו (Supabase, פרנקפורט) כדי לקרוא כיתוב, תמונות ולעיתים את הסרטון עצמו ולהפיק מקומות, בעזרת בינה מלאכותית שעלולה לטעות. כיתוב, שם יוצר, תמונת כיסוי ותוצאות סריקה עמוקה נשמרים במטמון שרת עד 30 יום ואז נמחקים. מעבדים: Supabase, Apify, Anthropic, Google (Gemini/Maps/Places).</p>
+ <h4>מה נשלח לשרת וכמה זמן נשמר</h4><p>כשסורקים סרטון, הקישור נשלח לשרת שלנו (Supabase, פרנקפורט) כדי לקרוא כיתוב, תמונות ולעיתים את הסרטון עצמו ולהפיק מקומות, בעזרת בינה מלאכותית שעלולה לטעות. כיתוב, שם יוצר, תמונת כיסוי ותוצאות סריקה עמוקה נשמרים במטמון שרת עד 7 ימים בלבד ואז נמחקים אוטומטית; מחיקת הסרטון מהאפליקציה מוחקת את המטמון שלו מיד. מעבדים: Supabase, Apify, Anthropic, Google (Gemini/Maps/Places).</p>
  <h4>טיול משותף ומחיקה</h4><p>קישור שיתוף קצר שומר את הטיול בשרת עד 30 יום; כל מי שיש לו את הקישור יכול לראות אותו. יוצר הקישור יכול למחוק אותו מיד מהאפליקציה (במסך השיתוף או ב"עוד"), בלי לחכות לתפוגה. קישור ארוך שהטיול בתוכו אינו נשמר בשרת ואי אפשר לבטל אותו.</p>
  <h4>מדידת כניסות (Umami)</h4><p>אנו מודדים שימוש בעזרת Umami Cloud באזור האיחוד האירופי, בלי עוגיות ובלי מזהה קבוע במכשיר. נאספים: עמוד שנצפה (בלי חלק ה־# ובלי פרמטרי חיפוש, כך שמזהי קישורי שיתוף ותוכן טיולים אינם נשלחים), מקור הפניה, מדינה משוערת, סוג מכשיר ודפדפן, ומספר מחוברים כעת. איננו אוספים שמות, טיולים או מיקום מדויק, ואיננו מוכרים נתונים. אפשר לכבות את המדידה במכשיר הזה ב"עוד ← מדידת כניסות", והיא מכבדת Do Not Track. נתוני המדידה נשמרים בחשבון Umami שלנו כל עוד המדידה פעילה.</p>
  <h4>שירותים שהדפדפן פונה אליהם ישירות</h4><p>חיפוש מיקומים (Photon/Komoot, OpenStreetMap), תמונות ותיאורים (Wikipedia/Wikimedia), מפות ותוכן מקומות (Google), גופנים (Google Fonts), ספריית OCR (jsDelivr) ואירוח האתר (GitHub Pages). שירותים אלה רואים את כתובת ה־IP ואת הבקשה, לפי מדיניותם. תוכן Google (תיאור, שעות, דירוג) נשמר במכשיר עד 30 יום ומוצג עם ייחוס.</p>
  <h4>מה נשאר במכשיר</h4><p>הטיולים נשמרים מקומית בדפדפן (localStorage). אין חשבונות ואין סיסמאות. מיקום נקרא רק באישורכם ל"קרוב ופתוח עכשיו" ולא נשלח לשרת שלנו.</p>
  <h4>זכויות וקשר</h4><p>אפשר לבקש עיון, תיקון או מחיקה של נתוני שרת במייל <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>, ונשיב בהקדם האפשרי. השירות מיועד לבני 16 ומעלה; צעירים יותר רק בהסכמת הורה. נתונים עשויים לעבור מחוץ לישראל אצל המעבדים שלעיל.</p>`],
  en:["Privacy Policy",`<p>Updated: 26 December 2026 · Operator: Product Studio RS · Contact: <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a></p>
- <h4>What is sent to the server, and for how long</h4><p>When you scan a video, the link is sent to our server (Supabase, Frankfurt) to read its caption, images and sometimes the video itself and extract places, using AI that can make mistakes. Captions, creator names, thumbnails and deep-scan results are cached on the server for up to 30 days, then deleted. Processors: Supabase, Apify, Anthropic, and Google (Gemini/Maps/Places).</p>
+ <h4>What is sent to the server, and for how long</h4><p>When you scan a video, the link is sent to our server (Supabase, Frankfurt) to read its caption, images and sometimes the video itself and extract places, using AI that can make mistakes. Captions, creator names, thumbnails and deep-scan results are cached on the server for up to 7 days only, then deleted automatically; deleting the video in the app deletes its cache immediately. Processors: Supabase, Apify, Anthropic, and Google (Gemini/Maps/Places).</p>
  <h4>Shared trips and deletion</h4><p>A short share link stores the trip on the server for up to 30 days; anyone with the link can view it. The link's creator can delete it immediately in the app (share screen or More), without waiting for expiry. A long link with the trip inside it is not stored on the server and cannot be revoked.</p>
  <h4>Visit measurement (Umami)</h4><p>We measure usage with Umami Cloud in the EU region, cookieless and with no persistent device ID. Collected: page viewed (without the # fragment or search parameters, so share-link IDs and trip content are never sent), referrer, approximate country, device type and browser, and how many people are online now. We do not collect names, trips or precise location, and we do not sell data. You can turn measurement off on this device under More, and it respects Do Not Track. Measurement data is kept in our Umami account while measurement is active.</p>
  <h4>Services your browser contacts directly</h4><p>Place lookup (Photon/Komoot, OpenStreetMap), photos and descriptions (Wikipedia/Wikimedia), maps and place content (Google), fonts (Google Fonts), the OCR library (jsDelivr) and site hosting (GitHub Pages). These services see your IP address and request, under their own policies. Google content (description, hours, rating) is kept on your device for up to 30 days and shown with attribution.</p>
  <h4>What stays on your device</h4><p>Trips are stored locally in your browser (localStorage). No accounts, no passwords. Location is read only with your permission for "near &amp; open now" and is not sent to our server.</p>
  <h4>Your rights &amp; contact</h4><p>Request access, correction or deletion of server data at <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>; we will reply as soon as we can. The service is for ages 16+; younger users only with parental consent. Data may be transferred outside Israel to the processors above.</p>`]},
  terms:{he:["תנאי שימוש",`<p>עודכן: 26 בדצמבר 2026 · Product Studio RS</p>
- <h4>השימוש והסכמה</h4><p>ReelList הופכת קישור סרטון לרשימת מקומות ומסלול, לשימוש אישי. לפני הסריקה הראשונה תתבקשו לאשר שאתם בני 16 ומעלה, שיש לכם זכות להשתמש בקישור ששלחתם, ושאתם מסכימים לתנאים אלה ולמדיניות הפרטיות. לא תשתמשו בשירות בניגוד לתנאי הפלטפורמות או החוק, ולא תעמיסו על השרת או תנסו לעקוף מגבלות שימוש.</p>
+ <h4>השימוש והסכמה</h4><p>ReelList הופכת קישור סרטון לרשימת מקומות ומסלול, לשימוש אישי. לפני הסריקה הראשונה תתבקשו לסמן במפורש שאתם בני 16 ומעלה, שיש לכם זכות להשתמש בקישור ששלחתם, ושאתם מסכימים לתנאים אלה ולמדיניות הפרטיות. לא תשתמשו בשירות בניגוד לתנאי הפלטפורמות או החוק, ולא תעמיסו על השרת או תנסו לעקוף מגבלות שימוש.</p>
  <h4>בינה מלאכותית ודיוק</h4><p>מקומות, תיאורים, שעות פתיחה, דירוגים, מרחקים ומסלולים מופקים גם בעזרת בינה מלאכותית ומקורות חיצוניים, הם הערכה בלבד ואינם מובטחים מדויקים, עדכניים או בטוחים. "פתוח עכשיו" מחושב לפי אזור הזמן של המקום כשידוע, אך שעות חג ושינויים אינם תמיד מעודכנים. בדקו לפני היציאה. השירות ניתן כפי שהוא (as-is), בלי אחריות לנזק מהסתמכות עליו, ככל שהחוק מתיר.</p>
- <h4>תוכן, זכויות והסרה</h4><p>הסרטונים, הכיתובים והתמונות שייכים ליוצריהם; אנו מציגים קישור למקור ושומרים מטמון עד 30 יום. בעל זכויות שמבקש הסרה — כתבו ל־<a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> עם קישור למקור ופרטי הקישור ב־ReelList, ונטפל בהקדם, כולל מחיקה מהמטמון ומקישורי שיתוף שבשליטתנו. ReelList אינה קשורה ל־Meta, ByteDance או Google ואינה נתמכת על ידיהן; שמות ואייקוני הפלטפורמות שייכים לבעליהם.</p>
+ <h4>תוכן, זכויות והסרה</h4><p>הסרטונים, הכיתובים והתמונות שייכים ליוצריהם; אנו מציגים קישור למקור ושומרים מטמון עד 7 ימים בלבד. בעל זכויות שמבקש הסרה — כתבו ל־<a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> עם קישור למקור ופרטי הקישור ב־ReelList, ונטפל בהקדם, כולל מחיקה מהמטמון ומקישורי שיתוף שבשליטתנו. ReelList אינה קשורה ל־Meta, ByteDance או Google ואינה נתמכת על ידיהן; שמות ואייקוני הפלטפורמות שייכים לבעליהם.</p>
  <h4>שיתוף ומחיקה</h4><p>כל מי שיש לו קישור שיתוף יכול לראות את הטיול. קישורים קצרים תקפים עד 30 יום ויוצרם יכול למחוק אותם מיד מהאפליקציה. קישור ארוך שהטיול בתוכו אי אפשר לבטל.</p>
  <h4>שינויים</h4><p>אנו עשויים לעדכן תנאים אלה; הנוסח המעודכן יופיע כאן עם תאריך. המשך שימוש אחרי עדכון מהותי ידרוש אישור מחדש לפני סריקה.</p>`],
  en:["Terms of Use",`<p>Updated: 26 December 2026 · Product Studio RS</p>
- <h4>Use and consent</h4><p>ReelList turns a video link into places and a route, for personal use. Before your first scan you will be asked to confirm that you are 16 or older, that you have the right to use the link you sent, and that you accept these terms and the Privacy Policy. Do not use the service against platform terms or the law, overload the server, or try to bypass usage limits.</p>
+ <h4>Use and consent</h4><p>ReelList turns a video link into places and a route, for personal use. Before your first scan you will be asked to explicitly tick that you are 16 or older, that you have the right to use the link you sent, and that you accept these terms and the Privacy Policy. Do not use the service against platform terms or the law, overload the server, or try to bypass usage limits.</p>
  <h4>AI and accuracy</h4><p>Places, descriptions, opening hours, ratings, distances and routes are produced with AI and external sources; they are estimates only and are not guaranteed accurate, current or safe. "Open now" uses the place's timezone when known, but holiday hours and changes may not be up to date. Check before you go. The service is provided as-is, without liability for reliance on it, as far as the law allows.</p>
- <h4>Content, rights and removal</h4><p>Videos, captions and images belong to their creators; we link to the source and cache for up to 30 days. Rights holders requesting removal: write to <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> with the source link and the ReelList link, and we will act promptly, including deleting from cache and from share links under our control. ReelList is not affiliated with or endorsed by Meta, ByteDance or Google; platform names and icons belong to their owners.</p>
+ <h4>Content, rights and removal</h4><p>Videos, captions and images belong to their creators; we link to the source and cache for up to 7 days only. Rights holders requesting removal: write to <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> with the source link and the ReelList link, and we will act promptly, including deleting from cache and from share links under our control. ReelList is not affiliated with or endorsed by Meta, ByteDance or Google; platform names and icons belong to their owners.</p>
  <h4>Sharing and deletion</h4><p>Anyone with a share link can view the trip. Short links are valid for up to 30 days and their creator can delete them immediately in the app. A long link with the trip inside it cannot be revoked.</p>
  <h4>Changes</h4><p>We may update these terms; the current version will appear here with its date. Continued use after a material update will require fresh consent before scanning.</p>`]},
  access:{he:["הצהרת נגישות",`<p>עודכן: 26 בדצמבר 2026. אנו שואפים לעמוד בתקן הישראלי 5568 ובהנחיות WCAG 2.1 AA: ניווט מקלדת, מיקוד נראה, הפחתת תנועה, תוויות לקורא מסך ויעדי מגע גדולים.</p><p>נתקלתם בבעיית נגישות? כתבו ל־<a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> ונטפל בהקדם.</p>`],
@@ -3385,6 +3388,12 @@ function legalSheetHTML(key){
     <div class="row"><button class="small" type="button" data-legalback>${en ? "Back" : "חזרה"}</button><button class="small ghost" id="sheetClose" type="button">${en ? "Close" : "סגירה"}</button></div>`;
 }
 
+/* v1.119 (quick deletion): deleting a scanned video also deletes its caption/
+   deep-scan cache row from the server immediately, not after the 7-day TTL. */
+function deleteServerCache(v){
+  const url = v?.source?.url || v?.url || ""; if (!/^https?:/.test(url)) return;
+  shareApi({ cacheDelete: url }).catch(() => {});
+}
 async function deleteAllMyShares(){
   const all = shareStore.all(), ids = Object.keys(all);
   if (!ids.length) { setStatus("אין קישורי שיתוף שמורים במכשיר הזה."); return; }
@@ -3403,11 +3412,13 @@ function moreSheetHTML(){
     + row("access", "♿", "הצהרת נגישות", "תקן 5568 / WCAG")
     + row("contact", "@", "צור קשר ודיווח", "טעות, הסרה או מחיקה")
     + row("analytics", "◔", "מדידת כניסות", (() => { try { return localStorage.getItem("ftm_no_analytics") === "1" ? "כבויה במכשיר הזה" : "פעילה, בלי עוגיות"; } catch { return "פעילה, בלי עוגיות"; } })())
+    + row("withdraw", "↩", "ביטול הסכמת סריקה", scanConsentGiven() ? "הסריקה הבאה תבקש הסכמה מחדש" : "לא ניתנה הסכמה במכשיר הזה")
     + row("delshares", "✕", "מחיקת קישורי שיתוף שלי", (() => { const n = Object.keys(shareStore.all()).length; return n ? `${n} קישורים שמורים במכשיר הזה` : "אין קישורים שמורים במכשיר הזה"; })())
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>ReelList v1.118<br>Not affiliated with Meta, ByteDance or Google.</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>ReelList v1.119<br>Not affiliated with Meta, ByteDance or Google.</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
+document.addEventListener("change", e => { if (e.target.id === "consentCheck") { const b = document.querySelector("#consentYes"); if (b) b.disabled = !e.target.checked; } });
 document.addEventListener("click", e => {
   if (e.target.closest("[data-legalback]")) { state.tool = state.legalBack || "more"; state.legalBack = null; renderSheet(); return; }
   const m = e.target.closest("[data-more]");
@@ -3416,6 +3427,7 @@ document.addEventListener("click", e => {
     if (LEGAL[act]) { state.tool = "legal"; state.legal = act; renderSheet(); return; }
     if (act === "lang") { try { localStorage.setItem("ftm_lang", localStorage.getItem("ftm_lang") === "en" ? "he" : "en"); } catch {} location.reload(); }
     else if (act === "analytics") { try { const off = localStorage.getItem("ftm_no_analytics") === "1"; if (off) localStorage.removeItem("ftm_no_analytics"); else localStorage.setItem("ftm_no_analytics", "1"); } catch {} renderSheet(); setStatus("ההגדרה נשמרה. היא תחול מהטעינה הבאה של האפליקציה."); }
+    else if (act === "withdraw") { try { localStorage.removeItem("ftm_scan_consent_v2"); localStorage.removeItem("ftm_scan_consent_v1"); } catch {} renderSheet(); setStatus("ההסכמה בוטלה. הסריקה הבאה תבקש הסכמה מחדש."); }
     else if (act === "delshares") { deleteAllMyShares(); }
     else if (act === "reset" && confirm("למחוק מהמכשיר הזה את כל הטיולים והמקומות? אי אפשר לבטל את זה.")) resetApp();
     return;
@@ -3541,7 +3553,7 @@ document.addEventListener("click", e => {
     shareLinkFor(ctx).then(link => { if (state.tool !== "share") return; const t = tripOf(ctx); state.shareLink = { ...link, name: t?.name || "", city: t?.city || "" }; renderSheet(); });
     return;
   }
-  if (t.id === "consentYes") { try { localStorage.setItem("ftm_scan_consent_v1", new Date().toISOString()); } catch {} const raw = state.pendingScan; state.pendingScan = null; state.tool = null; renderSheet(); if (raw) scan(raw); return; }
+  if (t.id === "consentYes") { if (!document.querySelector("#consentCheck")?.checked) return; try { localStorage.setItem("ftm_scan_consent_v2", JSON.stringify({ v: CONSENT_V, at: new Date().toISOString() })); localStorage.removeItem("ftm_scan_consent_v1"); } catch {} const raw = state.pendingScan; state.pendingScan = null; state.tool = null; renderSheet(); if (raw) scan(raw); return; }
   if (t.id === "consentNo") { state.pendingScan = null; state.tool = null; renderSheet(); setStatus("הסריקה בוטלה. אפשר להסכים בכל זמן מהוספת קישור."); return; }
   if (t.matches("[data-consentlegal]")) { e.preventDefault(); state.legalBack = "consent"; state.tool = "legal"; state.legal = t.dataset.consentlegal; renderSheet(); return; }
   if (t.id === "shareDelete") { deleteCurrentShare(t); return; }
@@ -3572,7 +3584,7 @@ document.addEventListener("click", e => {
   if (t.matches("[data-save]")) { openPicker([state.res.places[+t.dataset.save]]); return; }
   if (t.matches("[data-del]")) { const p = state.res.places[+t.dataset.del]; const snap = snapshot(); removeFromFeed(x => x === p); render(); showUndo(`"${p.name}" נמחק מהטיול.`, snap); return; }
   if (t.matches("[data-video]")) { state.res = state.feed.find(v => v.key === t.dataset.video) || null; state.tab = "list"; state.sel = null; state.catFilter = null; state.folder = null; state.view = "trip"; delete state.days.v; render(); locateCurrent(); window.scrollTo({top:0}); return; }
-  if (t.matches("[data-delvideo]")) { const v = state.feed.find(x => x.key === t.dataset.delvideo); const snap = snapshot(); if (v) removeVideo(v); render(); if (v) showUndo(`הטיול "${cleanTitle(v.title)}" נמחק.`, snap); return; }
+  if (t.matches("[data-delvideo]")) { const v = state.feed.find(x => x.key === t.dataset.delvideo); const snap = snapshot(); if (v) { removeVideo(v); deleteServerCache(v); } render(); if (v) showUndo(`הטיול "${cleanTitle(v.title)}" נמחק.`, snap); return; }
   if (t.id === "delFolderAsk") { $("#delFolderConfirm").hidden = false; return; }
   if (t.id === "delFolderNo") { $("#delFolderConfirm").hidden = true; return; }
   if (t.id === "delFolderYes") { const f = state.folders.find(x => x.id === state.folder); const snap = snapshot(); state.folders = state.folders.filter(x => x !== f); saveFolders(); state.folder = null; state.sel = null; state.view = "trips"; render(); showUndo(`הטיול "${f.name}" נמחק.`, snap); return; }
@@ -4029,6 +4041,7 @@ const FT_EN = [
 ["ול"," and the "],
 [". ReelList אינה קשורה ל־Meta או ל־ByteDance.",". ReelList is not affiliated with Meta or ByteDance."],
 ["אני מסכים, סרוק","I agree, scan"],["לא עכשיו","Not now"],
+["ביטול הסכמת סריקה","Withdraw scan consent"],["הסריקה הבאה תבקש הסכמה מחדש","Your next scan will ask for consent again"],["לא ניתנה הסכמה במכשיר הזה","No consent given on this device"],["ההסכמה בוטלה. הסריקה הבאה תבקש הסכמה מחדש.","Consent withdrawn. Your next scan will ask for consent again."],
 ["הסריקה בוטלה. אפשר להסכים בכל זמן מהוספת קישור.","Scan cancelled. You can agree any time by adding a link."],
 ["מחיקת הקישור מהשרת","Delete link from server"],
 ["למחוק את קישור השיתוף מהשרת? מי שכבר קיבל אותו לא יוכל לפתוח אותו יותר.","Delete this share link from the server? Anyone who received it will no longer be able to open it."],
