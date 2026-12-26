@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="ReelList">
 <meta name="description" content="ReelList turns travel and food videos into places on a map and a day-by-day route. Free, no sign-up.">
 <meta property="og:title" content="ReelList"><meta property="og:description" content="From reel to route — places on a map, day by day.">
-<meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=114"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="ReelList — From reel to route"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ReelList"><meta name="twitter:description" content="From reel to route — places on a map, day by day."><meta name="twitter:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=114">
+<meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=115"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="ReelList — From reel to route"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ReelList"><meta name="twitter:description" content="From reel to route — places on a map, day by day."><meta name="twitter:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=115">
 
 <!-- v1.112 (Rafi): anonymous visit measurement (Umami, no cookies).
      Paste the Umami website ID below to activate; empty = no script, no tracking. -->
@@ -1687,7 +1687,7 @@ function shareText(kind, title, places, city, plan){
     places.forEach((p, i) => lines.push(`${i + 1}. ${CATS[catOf(p)].icon} ${p.name}${areaOf(p) ? " · " + areaOf(p) : ""}${p.why ? "\n   " + p.why : ""}\n   ${mapsLink(p, city)}`));
     lines.push("");
   }
-  lines.push("נשלח מ־ReelList: מהפיד ישר לטיול");
+  lines.push("נשלח מ־ReelList: מהריל למסלול");
   return lines.join("\n");
 }
 const waLink = text => `https://wa.me/?text=${encodeURIComponent(text)}`;
@@ -2172,10 +2172,9 @@ async function googleEnrich(places, city){
     if (!r.ok) return;
     const j = await r.json();
     if (!j.google) { state.google = false; return; }
-    if (j.error) {   // key refused: say so once, don't retry this session, fallback photos run anyway
+    if (j.error) {   // v1.116: key refused — internal only, never shown; silent fallback, no retry this session
       state.google = false;
       state.googleError = j.error;
-      if (!state.googleErrorShown) { state.googleErrorShown = true; setStatus("תמונות ומיקומים מ־Google לא זמינים כרגע (שגיאת מפתח בשרת), אז אני משתמש בוויקיפדיה ובוויקישיתוף.", true); }
       return;
     }
     state.google = true;
@@ -2956,6 +2955,7 @@ function checkTrip(data){
   const errors = [], err = m => { if (errors.length < 12) errors.push(m); };
   if (Array.isArray(data)) return { errors: ["ה-JSON הוא רשימה, וצריך להיות אובייקט אחד עם \"name\" ו-\"places\"."] };
   if (!data || typeof data !== "object") return { errors: ["ה-JSON צריך להיות אובייקט עם \"name\" ו-\"places\"."] };
+  // "feedtrip/trip" = legacy export format from before the ReelList rename; accepted on import only, never shown.
   if (data.format != null && data.format !== TRIP_FORMAT && data.format !== "feedtrip/trip") err(`"format" צריך להיות "${TRIP_FORMAT}" (או להשמיט אותו).`);
   if (data.version != null && data.version !== 1) err(`הגרסה ${esc(data.version)} לא נתמכת. האפליקציה קוראת גרסה 1.`);
   const name = typeof data.name === "string" ? data.name.trim() : "";
@@ -3365,7 +3365,7 @@ function moreSheetHTML(){
     + row("analytics", "◔", "מדידת כניסות", (() => { try { return localStorage.getItem("ftm_no_analytics") === "1" ? "כבויה במכשיר הזה" : "פעילה, בלי עוגיות"; } catch { return "פעילה, בלי עוגיות"; } })())
     + row("delshares", "✕", "מחיקת קישורי שיתוף שלי", (() => { const n = Object.keys(shareStore.all()).length; return n ? `${n} קישורים שמורים במכשיר הזה` : "אין קישורים שמורים במכשיר הזה"; })())
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>ReelList v1.114<br>Not affiliated with Meta, ByteDance or Google.</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>ReelList v1.116<br>Not affiliated with Meta, ByteDance or Google.</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
@@ -3652,7 +3652,6 @@ const FT_LANG_KEY = "ftm_lang";
 let ftLang = "he";
 try { ftLang = localStorage.getItem(FT_LANG_KEY) === "en" ? "en" : "he"; } catch {}
 const FT_EN = [
-["מהסרטון לטיול","From video to trip"],["רואים סרטון.","Watch a video."],["יוצא טיול.","Get a trip."],
 ["מעבירים סרטון טיול או אוכל ל-ReelList, ומקבלים תכנון טיול עם מקומות על מפה — שומרים בטיול ומשתפים לחבר.","Send a travel or food video to ReelList and get a trip plan with places on a map — save it as a trip and share it with a friend."],
 ["רואים סרטון בטיקטוק או באינסטגרם ולוחצים","Watch a video on TikTok or Instagram and tap"],["שיתוף","Share"],
 ["מעבירים ל-","Send it to "],["— נוצר תכנון טיול על מפה","— a trip plan is created on a map"],
@@ -3776,7 +3775,6 @@ const FT_EN = [
 ["בטקסט שעל המסך:","in the on-screen text:"],
 ["ולא מצאתי בו מקומות חדשים.","and found no new places in it."],
 ["קראתי את הטקסט שעל המסך","I read the on-screen text"],
-["תמונות ומיקומים מ־Google לא זמינים כרגע (שגיאת מפתח בשרת), אז אני משתמש בוויקיפדיה ובוויקישיתוף.","Google photos and locations are unavailable right now (server key error), so I am using Wikipedia and Wikimedia Commons."],
 ["האחסון במכשיר מלא, אז השמירה האחרונה לא נשמרה. כדאי למחוק טיולים ישנים.","Device storage is full, so the last save did not stick. Delete old trips."],
 ["הקישור לטיול פגום או חלקי. בקשו מהשולח לשלוח אותו שוב, בשלמותו.","The trip link is damaged or partial. Ask the sender to resend it in full."],
 ["בודק אילו מהשמות הם מקומות אמיתיים בעיר…","Checking which names are real places in the city…"],
@@ -3902,10 +3900,9 @@ const FT_EN = [
 ["המפה והניווט מציגים 10 מתוך","Map and navigation show 10 of"],
 ["תמונה אחת","one photo"],
 ["תמונות","photos"],
-["נשלח מ־ReelList: מהפיד ישר לטיול","Sent from ReelList: from feed to trip"],
+["נשלח מ־ReelList: מהריל למסלול","Sent from ReelList: from reel to route"],
 ["סרטוני טיול ואוכל הופכים למפה ולמסלול לפי ימים. חינם ובלי הרשמה.","Travel and food videos become a map and a day-by-day route. Free, no sign-up."],
 ["שומרים סרטוני טיול ואוכל מטיקטוק ומאינסטגרם, ו-ReelList הופך אותם למקומות על מפה ולמסלול לפי ימים. חינם ובלי הרשמה.","Save travel and food videos from TikTok and Instagram, and ReelList turns them into places on a map and a day-by-day route. Free, no sign-up."],
-["מהפיד לטיול הבא","From feed to your next trip"],
 ["תצוגת הטיול","Trip view"],
 ["שכונה","Neighbourhood"],
 ["היום הכי שווה","Best day"],
@@ -3913,7 +3910,6 @@ const FT_EN = [
 ["מהסרטון, קרוב","From video, nearby"],
 ["פחות מק״מ","under 1 km"],
 ["מחק את","Delete"],
-["מהפיד","from the feed"],
 ["לסרטון","To the video"],
 ["לפוסט","To the post"],
 ["כל המקומות, לפי סדר המסלול","All places, in route order"],
