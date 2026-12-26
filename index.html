@@ -915,6 +915,7 @@ body.view-home .hello{flex:1;display:flex;flex-direction:column;padding-top:8px}
 .day .stops li.leg span{margin-inline-start:68px}
 .sthumb{flex:0 0 56px;width:56px;height:56px;border-radius:14px;overflow:hidden;position:relative;display:grid;place-items:center;background:var(--soft);box-shadow:0 0 0 3px var(--surface);font-size:24px}
 .sthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hours{font-size:12.5px;color:var(--muted);white-space:nowrap}
 .stop .sdesc{font-size:13px;color:var(--muted);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* v1.88 home one screen (Rafi: remove 1-2-3 cubes, no scroll) */
 body.view-home{height:100dvh;overflow:hidden}
@@ -1686,9 +1687,26 @@ function stopThumb(p){
   const c = p.cat && CATS[p.cat] ? p.cat : catOf(p);
   return `<span class="sthumb cat-${c}">${catIcon(c)}${p.img ? `<img src="${safeUrl(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span>`;
 }
+// v1.111 (Rafi): Google's own place description (editorialSummary) first, opening hours on every place.
+const gDescOf = p => { const d = (p.gdesc || "").trim(); if (!d) return "";
+  const he = /[\u0590-\u05FF]/.test(d); return (ftIsEn() === he) ? "" : d; }; // no language mixing
+function hoursToday(p, now = new Date()){
+  const raw = p.openingHours ?? p.hours;
+  let line = Array.isArray(raw) ? raw[(now.getDay() + 6) % 7] : (typeof raw === "string" ? raw : "");
+  if (!line) return "";
+  line = String(line).replace(/^[^:]{1,20}:\s*/, ""); // drop weekday name, keep the times
+  if (ftIsEn()) line = line.replace(/סגור/g, "Closed").replace(/פתוח 24 שעות/g, "Open 24 hours").replace(/שעות/g, "hours");
+  return line;
+}
+function hoursHTML(p){
+  const t = hoursToday(p); if (!t) return "";
+  const o = openState(p);
+  const badge = o === true ? "פתוח עכשיו" : o === false ? "סגור עכשיו" : "";
+  return `<span class="hours">🕐 ${esc(t)}${badge ? " · " + badge : ""}</span>`;
+}
 function stopDescText(p){
   const c = p.cat && CATS[p.cat] ? p.cat : catOf(p);
-  let d = (p.why || "").trim() || (p.desc || "").trim();
+  let d = gDescOf(p) || (p.why || "").trim() || (p.desc || "").trim();
   if (!d && p.dish) d = "להזמין: " + p.dish;
   if (!d) { const where = areaOf(p) || p.neighborhood || ""; const rate = p.rating ? ` · ★ ${(+p.rating).toFixed(1)} בגוגל` : "";
     d = `${CATS[c].label}${where ? " ב" + where : ""} — מהמקומות שעלו מהסרטון, שווה עצירה במסלול${rate}.`; }
@@ -1719,9 +1737,9 @@ function routeHTML(ctx, places, itinerary, city, title){
     ${best ? `<p class="bestnote">${pinny("wink", "best-pal")}<span>אם יש לכם רק יום אחד, הייתי הולך על <b>יום ${best.day}</b>: ${whyBest.map(esc).join(" ו־")}.</span></p>` : ""}
     ${plan.days.map(d => `<div class="day ${d.best ? "best" : ""}"><div class="dayhead"><span class="daynum"><small>יום</small>${esc(d.day)}</span><span class="daytitle">${d.best ? `<span class="besttag">${RT_ICONS.best}היום הכי שווה</span>` : ""}<b>${esc(d.name || dayLabel(d.day))}</b><span class="sub">${[d.title, d.stops.length + " עצירות", d.km != null ? `${d.km < 1 ? "פחות מק״מ" : "כ־" + Math.round(d.km) + " ק״מ"} ${d.transit ? "· מומלץ בתחבורה ציבורית" : "ברגל"}` : ""].filter(Boolean).map(esc).join(" · ")}</span></span>
       <a class="btn small primary-link" target="_blank" rel="noopener" href="${openRoute(d.stops.map(s => s.p), city, d.transit, plan.hotel)}">ניווט</a></div>
-      <ol class="stops">${d.stops.map(s => `${s.leg ? `<li class="leg" aria-label="מרחק"><span>${legText(s.leg)}</span></li>` : ""}<li>${stopThumb(s.p)}<span class="stop"><b>${esc(s.p.name)}</b><span class="sub">${[s.slot, areaOf(s.p) && !(d.title || "").includes(areaOf(s.p)) ? areaOf(s.p) : ""].filter(Boolean).map(esc).join(" · ")}</span>${stopDesc(s.p)}${s.crowd ? `<span class="crowd ${s.crowd.busy ? "busy" : "ok"}">${esc(s.crowd.text)}</span>` : ""}</span><span class="snum">${places.indexOf(s.p) + 1}</span></li>`).join("")}</ol></div>`).join("")}
+      <ol class="stops">${d.stops.map(s => `${s.leg ? `<li class="leg" aria-label="מרחק"><span>${legText(s.leg)}</span></li>` : ""}<li>${stopThumb(s.p)}<span class="stop"><b>${esc(s.p.name)}</b><span class="sub">${[s.slot, areaOf(s.p) && !(d.title || "").includes(areaOf(s.p)) ? areaOf(s.p) : ""].filter(Boolean).map(esc).join(" · ")}</span>${stopDesc(s.p)}${hoursHTML(s.p)}${s.crowd ? `<span class="crowd ${s.crowd.busy ? "busy" : "ok"}">${esc(s.crowd.text)}</span>` : ""}</span><span class="snum">${places.indexOf(s.p) + 1}</span></li>`).join("")}</ol></div>`).join("")}
     ${plan.rest.length ? `<div class="day rest"><h3>עוד מקומות</h3><p class="sub" style="margin:0">${plan.restWhy === "unscheduled" ? "לא שובצו באף יום במסלול." : "לא מצאתי להם מיקום מדויק, ולכן לא שובצו ביום."} לחצו על סמל המפה שלהם ברשימה כדי לראות אותם.</p>
-      <ol class="stops">${plan.rest.map(p => `<li>${stopThumb(p)}<span class="stop"><b>${esc(p.name)}</b>${stopDesc(p)}</span><span class="snum">${places.indexOf(p) + 1}</span></li>`).join("")}</ol></div>` : ""}
+      <ol class="stops">${plan.rest.map(p => `<li>${stopThumb(p)}<span class="stop"><b>${esc(p.name)}</b>${stopDesc(p)}${hoursHTML(p)}</span><span class="snum">${places.indexOf(p) + 1}</span></li>`).join("")}</ol></div>` : ""}
     ${plan.left > 0 ? `<p class="sub">עוד ${plan.left} מקומות לא נכנסו למסלול הזה. הם מחכים ברשימה — או בחרו מסלול מלא.</p>` : ""}
     <p class="sub">השעות הן הערכה לפי סוג המקום וזמן ההליכה. העומס לפי דפוסים כלליים (אתרים מפורסמים מתמלאים מהבוקר המאוחר, מסעדות בשעות הארוחה), לא נתונים בזמן אמת. "ניווט" פותח את מפות Google עם כל התחנות של היום, לפי הסדר. המידע להמחשה בלבד ואינו מובטח מדויק או עדכני — בדקו שעות פתיחה, כתובת ובטיחות לפני היציאה.</p>`;
 }
@@ -2090,11 +2108,11 @@ function imgFail(el){
 }
 
 /* ---- Google Places (when the server has a Google key): exact location, area, rating and a photo ---- */
-const GKEYS = ["lat","lng","address","area","rating","ratingCount","mapsUrl","img","imgSrc","imgBy","source","openNow","openingHours","hours"];
+const GKEYS = ["lat","lng","address","area","rating","ratingCount","mapsUrl","img","imgSrc","imgBy","source","openNow","openingHours","hours","gdesc","gdescLang"];
 const googlingNow = new WeakSet();
 async function googleEnrich(places, city){
   if (state.google === false || googlingNow.has(places)) return;
-  const todo = places.filter(p => !p.gTried);
+  const todo = places.filter(p => !p.gTried || (!p.gdesc && !p.openingHours && !p.gHoursTried)); // v1.111: backfill Google desc/hours
   if (!todo.length) return;
   googlingNow.add(places);
   try {
@@ -2113,7 +2131,7 @@ async function googleEnrich(places, city){
     state.google = true;
     (j.places || []).forEach(g => {
       const p = todo[+g.id]; if (!p) return;
-      p.gTried = true;   // only places the server actually answered for; the rest retry next time
+      p.gTried = true; p.gHoursTried = true;   // only places the server actually answered for; the rest retry next time
       GKEYS.forEach(k => { if (g[k] !== undefined && g[k] !== null && g[k] !== "" && !(k === "img" && (p.imgBad || []).includes(g.img))) p[k] = g[k]; });
       if (g.lat) p.geoTried = true;
       // imgTried is set only when the Google photo actually loads (imgOk), never before.
@@ -2129,7 +2147,7 @@ function copyToFolders(v){
     const better = src.img && !(fp.imgBad || []).includes(src.img) && (!fp.img || (src.imgFrom !== fp.imgFrom && src.source === "google") || (fp.imgNear && !src.imgNear));
     if (better) Object.assign(fp, { img: src.img, imgSrc: src.imgSrc, imgBy: src.imgBy, imgFrom: src.imgFrom, imgNear: src.imgNear });
     if (src.rating && !fp.rating) Object.assign(fp, { rating: src.rating, ratingCount: src.ratingCount, mapsUrl: src.mapsUrl });
-    for (const k of ["wiki", "why", "desc", "descLang", "descSrc", "dish", "local", "gtype", "from"]) if (src[k] && !fp[k]) fp[k] = src[k];
+    for (const k of ["wiki", "why", "desc", "descLang", "descSrc", "gdesc", "gdescLang", "openingHours", "openNow", "dish", "local", "gtype", "from"]) if (src[k] && !fp[k]) fp[k] = src[k];
   }));
 }
 /* ---- deep scan: the server watches the video (speech + text on screen) with Gemini ---- */
@@ -2722,7 +2740,7 @@ function placeHTML(p, i, city, inFolder){
   const line = [nearBadge(p), `<span class="cat-inline cat-${c}">${catIcon(c)}${catLabel(c)}</span>`, inFolder && p.city ? esc(ftIsEn() ? p.city : (HE_CITY[p.city] || p.city)) : "", areaOf(p) ? esc(areaOf(p)) : (p.neighborhood ? esc(p.neighborhood) : ""), p.price ? esc(p.price) : ""].filter(Boolean).join(" · ");
   const open = state.open === p;
   // v1.85 (Rafi): list rows too — photo + description on every place, fallback included.
-  const whyRaw = p.why || p.desc || ""; const whyShort = whyRaw ? (whyRaw.length > 160 ? whyRaw.slice(0,157).replace(/\s+\S*$/,"") + "…" : whyRaw) : (p.dish ? "" : stopDescText(p));
+  const whyRaw = gDescOf(p) || p.why || p.desc || ""; const whyShort = whyRaw ? (whyRaw.length > 160 ? whyRaw.slice(0,157).replace(/\s+\S*$/,"") + "…" : whyRaw) : (p.dish ? "" : stopDescText(p));
   // Open with a photo: one big photo, with the number and the map button in its bottom-left corner.
   const wide = open && p.img;
   return `<li class="place ${state.sel===i?"sel":""} ${open?"open":""} ${wide?"wide":""}" data-i="${i}" tabindex="0" aria-expanded="${open}" aria-label="${esc(p.name)}">
@@ -2732,7 +2750,7 @@ function placeHTML(p, i, city, inFolder){
       <h3>${esc(p.name)}</h3>${p.local && p.local!==p.name?`<div class="local">${esc(p.local)}</div>`:""}
       <div class="line">${line}</div>
       ${p.rating?`<div class="score">★ ${(+p.rating).toFixed(1)} <small>(${p.ratingCount||0} ביקורות בגוגל)</small></div>`:""}
-      ${whyShort?`<p class="why">${esc(whyShort)}</p>`:""}${p.dish?`<div class="sub">להזמין: ${esc(p.dish)}</div>`:""}
+      ${whyShort?`<p class="why">${esc(whyShort)}</p>`:""}${hoursHTML(p) ? `<div class="sub">${hoursHTML(p)}</div>` : ""}${p.dish?`<div class="sub">להזמין: ${esc(p.dish)}</div>`:""}
       ${p.from === "speech" || p.from === "screen" ? `<span class="tag-src">${p.from === "speech" ? "נאמר במקור" : "הופיע על המסך"}</span>` : ""}
       <div class="row acts"><a class="btn small" href="${openOne(p, city)}" target="_blank" rel="noopener" data-stop>ניווט</a>
         ${inFolder ? `<button class="small ghost" data-remove="${i}" data-stop>הסר</button>` : `${f ? `<span class="saved">✓ ${esc(f.name)}</span>` : `<button class="small primary-link" data-save="${i}" data-stop>+ שמור</button>`}<button class="small ghost" data-del="${i}" data-stop aria-label="מחק את ${esc(p.name)} מהטיול">מחק</button>`}${credit}</div>
@@ -2742,8 +2760,8 @@ function placeHTML(p, i, city, inFolder){
 
 /* ---- "near & open now": distance from the phone (with permission) + opening hours only when known ---- */
 function openState(p, now = new Date()){
-  if (typeof p.openNow === "boolean") return p.openNow;
-  const raw = p.openingHours ?? p.hours;
+  const raw = p.openingHours ?? p.hours;   // v1.111: live from hours; openNow is a stale snapshot
+  if (raw == null && typeof p.openNow === "boolean") return p.openNow;
   if (raw == null) return null;
   const mins = now.getHours() * 60 + now.getMinutes();
   const inRange = (a, b) => b > a ? (mins >= a && mins < b) : (mins >= a || mins < b);
@@ -3262,7 +3280,7 @@ function moreSheetHTML(){
     + row("access", "♿", "הצהרת נגישות", "תקן 5568 / WCAG")
     + row("contact", "@", "צור קשר ודיווח", "טעות, הסרה או מחיקה")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>ReelList v1.110<br>Not affiliated with Meta, ByteDance or Google.</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>ReelList v1.111<br>Not affiliated with Meta, ByteDance or Google.</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
@@ -3894,7 +3912,7 @@ const FT_EN = [
 ["מצפה רמון","Mitzpe Ramon"],["עכו","Acre"],["נצרת","Nazareth"],["יפו","Jaffa"],["הגליל העליון","Upper Galilee"],["רמת הגולן","Golan Heights"],
 
 ];
-const FT_SKIP = "script,style,textarea,input,.vt,.daytitle b,.place h3,.place .local,.place .why,.stop b,.stop .sdesc,.saved";
+const FT_SKIP = "script,style,textarea,input,.vt,.daytitle b,.place h3,.place .local,.place .why,.stop b,.stop .sdesc,.hours,.saved";
 function ftTranslateText(t){
   let out = t;
   for (const [he,en] of [...FT_EN].sort((a,b)=>b[0].length-a[0].length)){
