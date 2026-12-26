@@ -1109,6 +1109,9 @@ const cleanTitle = t => (String(t || "").split(/📍|\d\uFE0F?\u20E3|\s\d{1,2}[.
   .replace(/[\u{1F1E6}-\u{1F1FF}\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "").replace(/\s+/g, " ").trim().slice(0, 70)) || "תוצאות";
 
 /* ---- scanning ---- */
+/* v1.104 final QA: a country name alone ("Czech Republic" in the Prague reel) is not a place. */
+const COUNTRY_ONLY = new Set("czech republic|czechia|england|united kingdom|uk|usa|united states|indonesia|italy|france|spain|portugal|greece|japan|thailand|vietnam|germany|austria|hungary|netherlands|croatia|turkey|türkiye|mexico|peru|israel|georgia|cyprus|montenegro|albania|switzerland|morocco|sri lanka|india|philippines|malaysia|south korea|china|australia|iceland|norway|poland|romania|korea|uae|united arab emirates|צ׳כיה|צ'כיה|אנגליה|איטליה|צרפת|ספרד|יוון|יפן|תאילנד|גרמניה|אוסטריה|הונגריה|הולנד|טורקיה|ישראל|קפריסין|פולין|קוריאה|ארה״ב".split("|"));
+const isCountryOnly = n => COUNTRY_ONLY.has(String(n || "").trim().toLowerCase());
 function setStatus(t, err){ $("#status").textContent = t; $("#status").classList.toggle("err", !!err); }
 const extractUrl = s => (String(s||"").match(/https?:\/\/[^\s"'<>]+/) || [""])[0];
 
@@ -1143,7 +1146,7 @@ async function scanCore(url, onSay, opts = {}){
     const j = await r.json().catch(() => ({}));
     if (r.status === 401) return { needsPin: true, error: "הזן את קוד הגישה האישי שלך כדי לסרוק." };
     if (!r.ok) return { error: j.message || "השרת לא הצליח לעבד את הסרטון.", setup: j.needs === "APIFY_TOKEN" };
-    j.places ||= [];
+    j.places = (j.places || []).filter(p => p && p.name && !isCountryOnly(p.name));
     // v1.98 speed (root cause): scanCore used to BLOCK on deepScan (≤150s) + OCR (≤120s)
     // even when the caption already gave places — the spinner ran for minutes.
     // Now: places from the server return at once; caption-merge/deep/OCR finish in the
@@ -1758,19 +1761,28 @@ async function locateOne(p, city, center, fast = false){
   const want = toks(p.name);
   if ((/[֐-׿]/.test(p.name) && !inIsrael(city)) || !want.length) return "skip";
   if (want.length === 1 && JUNK1.has(want[0])) return "none";
-  let feats = await photon(`${p.name} ${city}`, center, 8, "", fast ? 2 : 3);
-  if (feats === null) return "retry";
-  // v1.74: glued handles (@flatironsteak, @themayfairkitchen) return nothing from Photon
-  // as one token. Retry with the token split before a common tail word / leading "the" off.
-  if (!feats.length && want.length === 1) {
-    const split = want[0].replace(/^the(?=[a-z]{4})/, "")
-      .replace(/(kitchen|restaurant|steak|house|market|garden|street|square|museum|palace|tower|bridge|iron|fair|cafe|bar|park)$/, " $1").trim();
-    if (split !== want[0]) feats = await photon(`${split} ${city}`, center, 8, "", fast ? 2 : 3) || [];
+  // v1.105: Photon often returns SOMETHING for a glued handle but not the place
+  // (@bancone/@flatiron/@cecconis stayed 4/7 live) — retry variants whenever no
+  // result MATCHES, not only when the list is empty: split glued tail, drop
+  // leading "the", drop trailing s (Cecconi's), and query the split form.
+  const variants = [p.name];
+  if (want.length === 1) {
+    const w = want[0].replace(/^the(?=[a-z]{4})/, "");
+    const split = w.replace(/(kitchen|restaurant|steak|house|market|garden|street|square|museum|palace|tower|bridge|iron|fair|cafe|bar|park|popolare)$/, " $1").trim();
+    for (const v of [split, w.replace(/s$/, ""), split.replace(/s$/, ""), w]) if (v && !variants.includes(v)) variants.push(v);
+  }
+  let feats = null, best = null;
+  for (const q of variants) {
+    feats = await photon(`${q} ${city}`, center, 8, "", fast ? 2 : 3);
+    if (feats === null) return "retry";
+    best = scoreFeats(feats);
+    if (best) break;
   }
   // v1.53: score every result instead of taking the first loose match. The name must match the
   // place's own name — matching locality/district let any POI in "Bali" verify the junk "fi BALI".
   // A single token passes only as the whole name ("DU PAIN" -> pain) or a long distinctive word
   // in a short name ("Cathedral" -> St Stephen Cathedral); "traditional" in a long name fails.
+  function scoreFeats(feats) {
   let best = null;
   for (const f of feats) {
     const pr = f.properties || {};
@@ -1793,6 +1805,8 @@ async function locateOne(p, city, center, fast = false){
     const typeBonus = ["tourism","amenity","leisure","historic","natural","shop"].includes(pr.osm_key) ? 10 : isArea ? 5 : 0;
     const score = (hits / want.length) * 100 + typeBonus - Math.min(km, 60) * 0.2 - Math.max(0, got.length - want.length) * 3;
     if (!best || score > best.score) best = { f, score };
+  }
+  return best;
   }
   if (!best) return "none";
   const hit = best.f, pr = hit.properties;
@@ -1843,7 +1857,10 @@ function goodPage(pg, center, km = 30){
   return !!center && kmBetween(center, [c.lon, c.lat]) < km;
 }
 const HE_CITY = { Tokyo:"טוקיו", Kyoto:"קיוטו", Osaka:"אוסקה", Lisbon:"ליסבון", Porto:"פורטו", Paris:"פריז", Rome:"רומא", Milan:"מילאנו", London:"לונדון", Berlin:"ברלין", Amsterdam:"אמסטרדם", Barcelona:"ברצלונה", Madrid:"מדריד", Athens:"אתונה", Bangkok:"בנגקוק", Dubai:"דובאי", Prague:"פראג", Budapest:"בודפשט", "New York":"ניו יורק", Vienna:"וינה", Seoul:"סיאול", Istanbul:"איסטנבול", Naples:"נאפולי", Florence:"פירנצה" };
-state.folders = dedupeFolders(state.folders); saveFolders();
+state.folders = dedupeFolders(state.folders);
+state.folders.forEach(f => { f.places = (f.places || []).filter(p => !isCountryOnly(p.name)); });
+(state.feed || []).forEach(v => { if (v.places) v.places = v.places.filter(p => !isCountryOnly(p.name)); });
+saveFolders();
 Object.assign(HE_CITY, IL_TOWNS, IL_REGIONS);
 // older trips were named by country; rename to their city when all places share one
 { let changed = false;
@@ -2378,10 +2395,10 @@ function fixCities(){
 // Positive answers keep 180 days, negatives 14 (OSM grows; a place missing today may exist soon).
 // v1.66: one-time purge of negative entries — names rejected before the mentions fix
 // (or by a flaky lookup) were blocked for 14 days and would keep the reel at 3.
-if (store.get("ftm_verify_v", 0) < 3) {
+if (store.get("ftm_verify_v", 0) < 4) {
   const all = store.get("ftm_verify", {});
   for (const k of Object.keys(all)) if (!all[k].ok) delete all[k];
-  store.set("ftm_verify", all); store.set("ftm_verify_v", 3);
+  store.set("ftm_verify", all); store.set("ftm_verify_v", 4);
 }
 const verifyCache = {
   get(name, city) {
@@ -2449,7 +2466,7 @@ async function verifyCandidates(names, city, existing, diag){
   // duplicates of a longer candidate ("Sekumpul" next to "Sekumpul Waterfall" checks once).
   let queue = names.filter(n => {
     const t = toks(n);
-    return t.length && !t.every(w => cityToks.has(w)) && !(t.length === 1 && JUNK1.has(t[0])) && !have.some(h => dup(t, h));
+    return t.length && !isCountryOnly(n) && !t.every(w => cityToks.has(w)) && !(t.length === 1 && JUNK1.has(t[0])) && !have.some(h => dup(t, h));
   });
   // v1.74: only drop the shorter form next to a longer MULTI-token name. Next to a glued
   // handle ("flatiron" beside "flatironsteak") the short form is the one Photon can find.
@@ -3184,7 +3201,7 @@ function moreSheetHTML(){
     + row("access", "♿", "הצהרת נגישות", "תקן 5568 / WCAG")
     + row("contact", "@", "צור קשר ודיווח", "טעות, הסרה או מחיקה")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.103<br>Not affiliated with Meta, ByteDance or Google.</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>FeedTrip v1.105<br>Not affiliated with Meta, ByteDance or Google.</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
