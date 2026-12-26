@@ -6,15 +6,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https: blob:; connect-src 'self' https:; worker-src 'self' blob:; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0D1B2E" media="(prefers-color-scheme: dark)">
 <title>48Trip</title>
-<link rel="manifest" href="manifest.json?v=121">
-<link rel="icon" href="icon.svg?v=121" type="image/svg+xml">
-<link rel="icon" href="icon-192.png?v=121" sizes="192x192" type="image/png">
+<link rel="manifest" href="manifest.json?v=122">
+<link rel="icon" href="icon.svg?v=122" type="image/svg+xml">
+<link rel="icon" href="icon-192.png?v=122" sizes="192x192" type="image/png">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=121">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=122">
 <meta name="apple-mobile-web-app-title" content="48Trip">
-<meta name="description" content="48Trip turns travel and food videos into places on a map and a day-by-day route. Free, no sign-up.">
+<meta name="description" content="48Trip turns travel and food videos into places on a map and a day-by-day route. No sign-up.">
 <meta property="og:title" content="48Trip"><meta property="og:description" content="From reel to route — places on a map, day by day.">
-<meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=121"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="48Trip — From reel to route"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="48Trip"><meta name="twitter:description" content="From reel to route — places on a map, day by day."><meta name="twitter:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=121">
+<meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=122"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="48Trip — From reel to route"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="48Trip"><meta name="twitter:description" content="From reel to route — places on a map, day by day."><meta name="twitter:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=122">
 
 <!-- v1.112 (Rafi): anonymous visit measurement (Umami, no cookies).
      Paste the Umami website ID below to activate; empty = no script, no tracking. -->
@@ -1972,7 +1972,7 @@ async function locatePlaces(places, city, onDone){
   } finally { locatingNow.delete(places); onDone(); if (note) note.hidden = true; }
 }
 
-/* ---- photos from Wikipedia (free images, with a link to the source page) ---- */
+/* ---- photos from Wikipedia (openly licensed images, with a link to the source page) ---- */
 // A photo is used only when the Wikipedia page is a real place near this city, so a restaurant
 // called "Otello" never gets a picture of the opera.
 async function wiki(lang, params){
@@ -2319,7 +2319,7 @@ function locateCurrent(){
 }
 
 /* ---- read the text on screen: video frames, TikTok photo posts and screenshots ----
-   Text recognition (Tesseract) runs on the phone, free. Only names that turn out to be real places
+   Text recognition (Tesseract) runs on the phone itself. Only names that turn out to be real places
    near the city (OpenStreetMap or Wikipedia) are added, so OCR noise never becomes a "place". */
 let tessP = null, workerP = null, worker2P = null, ocrNow = false;
 function loadTess(){
@@ -3415,7 +3415,7 @@ function moreSheetHTML(){
     + row("withdraw", "↩", "ביטול הסכמת סריקה", scanConsentGiven() ? "הסריקה הבאה תבקש הסכמה מחדש" : "לא ניתנה הסכמה במכשיר הזה")
     + row("delshares", "✕", "מחיקת קישורי שיתוף שלי", (() => { const n = Object.keys(shareStore.all()).length; return n ? `${n} קישורים שמורים במכשיר הזה` : "אין קישורים שמורים במכשיר הזה"; })())
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>48Trip v1.121<br>Not affiliated with Meta, ByteDance or Google.</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>48Trip v1.122<br>Not affiliated with Meta, ByteDance or Google.</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("change", e => { if (e.target.id === "consentCheck") { const b = document.querySelector("#consentYes"); if (b) b.disabled = !e.target.checked; } });
@@ -3953,8 +3953,8 @@ const FT_EN = [
 ["תמונה אחת","one photo"],
 ["תמונות","photos"],
 ["נשלח מ־48Trip: מהריל למסלול","Sent from 48Trip: from reel to route"],
-["סרטוני טיול ואוכל הופכים למפה ולמסלול לפי ימים. חינם ובלי הרשמה.","Travel and food videos become a map and a day-by-day route. Free, no sign-up."],
-["שומרים סרטוני טיול ואוכל מטיקטוק ומאינסטגרם, ו-48Trip הופך אותם למקומות על מפה ולמסלול לפי ימים. חינם ובלי הרשמה.","Save travel and food videos from TikTok and Instagram, and 48Trip turns them into places on a map and a day-by-day route. Free, no sign-up."],
+["סרטוני טיול ואוכל הופכים למפה ולמסלול לפי ימים. בלי הרשמה.","Travel and food videos become a map and a day-by-day route. No sign-up."],
+["שומרים סרטוני טיול ואוכל מטיקטוק ומאינסטגרם, ו-48Trip הופך אותם למקומות על מפה ולמסלול לפי ימים. בלי הרשמה.","Save travel and food videos from TikTok and Instagram, and 48Trip turns them into places on a map and a day-by-day route. No sign-up."],
 ["תצוגת הטיול","Trip view"],
 ["שכונה","Neighbourhood"],
 ["היום הכי שווה","Best day"],
