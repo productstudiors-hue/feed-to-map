@@ -1,6 +1,6 @@
 {
-  "name": "FeedTrip",
-  "short_name": "FeedTrip",
+  "name": "ReelList",
+  "short_name": "ReelList",
   "lang": "he",
   "dir": "rtl",
   "start_url": "./",
@@ -9,25 +9,25 @@
   "theme_color": "#142A46",
   "icons": [
     {
-      "src": "icon-192.png?v=144",
+      "src": "icon-192.png?v=108",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png?v=144",
+      "src": "icon-512.png?v=108",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-maskable-512.png?v=144",
+      "src": "icon-maskable-512.png?v=108",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icon.svg?v=144",
+      "src": "icon.svg?v=108",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

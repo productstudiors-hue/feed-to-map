@@ -6,10 +6,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https: blob:; connect-src 'self' https:; worker-src 'self' blob:; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0D1B2E" media="(prefers-color-scheme: dark)">
 <title>ReelList</title>
-<link rel="manifest" href="manifest.json?v=144">
-<link rel="icon" href="icon.svg?v=144" type="image/svg+xml">
+<link rel="manifest" href="manifest.json?v=108">
+<link rel="icon" href="icon.svg?v=108" type="image/svg+xml">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=144">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=108">
 <meta name="apple-mobile-web-app-title" content="ReelList">
 <meta name="description" content="ReelList turns travel and food videos into places on a map and a day-by-day route. Free, no sign-up.">
 <meta property="og:title" content="ReelList"><meta property="og:description" content="Turn reels into trips — places on a map, day by day.">
@@ -1073,16 +1073,34 @@ try { localStorage.removeItem("ftm_hotels"); } catch {}
 const loc = (p, city) => p.query || [p.name, p.neighborhood && /[a-z]/i.test(p.neighborhood) ? p.neighborhood : "", p.city || city].filter(Boolean).join(", ") || `${p.lat},${p.lng}`;
 const label = (p, city) => [p.name, city].filter(Boolean).join(", ");
 function embedAll(places, city, mode){
-  const pts = places.slice(0, 10);
+  let pts = places.slice(0, 10);
   if (!pts.length) return "about:blank";
+  const cityName = city || pts.find(p => p.city)?.city || "";
   // v1.77 (Rafi): pins for every place, never a generic city pin. Google resolves
   // "name, city" per stop, so unlocated places still get their own marker.
-  if (pts.length === 1) return embedOne(pts[0], city);
+  if (pts.length === 1) return embedOne(pts[0], cityName);
+  // v1.108 (Rafi): Prague map opened at world zoom — one far outlier (wrong
+  // geocode / name resolving abroad) stretched the fit to the whole planet.
+  // Keep the majority city cluster (<=80km from the median); far outliers stay
+  // in the list, just not on this map. Fit from located places even when some
+  // places have no coordinates yet.
+  const located = pts.filter(p => isFinite(p.lat) && isFinite(p.lng) && p.lat);
+  let fitPts = located;
+  if (located.length >= 3) {
+    const med = a => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+    const mLat = med(located.map(p => p.lat)), mLng = med(located.map(p => p.lng));
+    const near = located.filter(p => Math.hypot((p.lat - mLat) * 111, (p.lng - mLng) * 85) <= 80);
+    if (near.length >= 2 && near.length >= located.length / 2) {
+      fitPts = near;
+      pts = pts.filter(p => !located.includes(p) || near.includes(p));
+    }
+  }
+  if (pts.length === 1) return embedOne(pts[0], cityName);
   const [first, ...rest] = pts;
   let fit = "";
   // v1.81 (Rafi): smaller map, but every pin inside — fit bounds with padding.
-  if (pts.every(p => isFinite(p.lat) && isFinite(p.lng) && p.lat)) {
-    const lats = pts.map(p => p.lat), lngs = pts.map(p => p.lng);
+  if (fitPts.length) {
+    const lats = fitPts.map(p => p.lat), lngs = fitPts.map(p => p.lng);
     const cLat = (Math.min(...lats) + Math.max(...lats)) / 2, cLng = (Math.min(...lngs) + Math.max(...lngs)) / 2;
     const latSpan = Math.max((Math.max(...lats) - Math.min(...lats)) * 1.5, 0.004);
     const lngSpan = Math.max((Math.max(...lngs) - Math.min(...lngs)) * 1.5, 0.004);
@@ -1090,7 +1108,7 @@ function embedAll(places, city, mode){
     const z = Math.max(3, Math.min(16, Math.floor(Math.min(zLat, zLng))));
     fit = `&ll=${cLat.toFixed(6)},${cLng.toFixed(6)}&z=${z}`;
   }
-  return `https://maps.google.com/maps?output=embed&hl=he&saddr=${encodeURIComponent(loc(first, city))}&daddr=${rest.map(p => encodeURIComponent(loc(p, city))).join("+to:")}${fit}`;
+  return `https://maps.google.com/maps?output=embed&hl=he&saddr=${encodeURIComponent(loc(first, cityName))}&daddr=${rest.map(p => encodeURIComponent(loc(p, cityName))).join("+to:")}${fit}`;
 }
 function embedOne(p, city){
   return `https://maps.google.com/maps?output=embed&hl=he&z=16&q=${encodeURIComponent(label(p, city))}${isFinite(p.lat)&&p.lat?`&ll=${p.lat},${p.lng}`:""}`;
@@ -3201,7 +3219,7 @@ function moreSheetHTML(){
     + row("access", "♿", "הצהרת נגישות", "תקן 5568 / WCAG")
     + row("contact", "@", "צור קשר ודיווח", "טעות, הסרה או מחיקה")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>ReelList v1.107<br>Not affiliated with Meta, ByteDance or Google.</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>ReelList v1.108<br>Not affiliated with Meta, ByteDance or Google.</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
