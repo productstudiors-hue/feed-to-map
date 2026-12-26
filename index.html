@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=109">
 <meta name="apple-mobile-web-app-title" content="ReelList">
 <meta name="description" content="ReelList turns travel and food videos into places on a map and a day-by-day route. Free, no sign-up.">
-<meta property="og:title" content="ReelList"><meta property="og:description" content="Turn reels into trips — places on a map, day by day.">
-<meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=107"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="ReelList — Turn reels into trips"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ReelList"><meta name="twitter:description" content="Turn reels into trips — places on a map, day by day."><meta name="twitter:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=107">
+<meta property="og:title" content="ReelList"><meta property="og:description" content="From reel to route — places on a map, day by day.">
+<meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=114"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="ReelList — From reel to route"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ReelList"><meta name="twitter:description" content="From reel to route — places on a map, day by day."><meta name="twitter:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=114">
 
 <!-- v1.112 (Rafi): anonymous visit measurement (Umami, no cookies).
      Paste the Umami website ID below to activate; empty = no script, no tracking. -->
@@ -3335,8 +3335,8 @@ const LEGAL = {
  <h4>Changes</h4><p>We may update these terms; the current version will appear here with its date. Continued use after a material update will require fresh consent before scanning.</p>`]},
  access:{he:["הצהרת נגישות",`<p>עודכן: 26 בדצמבר 2026. אנו שואפים לעמוד בתקן הישראלי 5568 ובהנחיות WCAG 2.1 AA: ניווט מקלדת, מיקוד נראה, הפחתת תנועה, תוויות לקורא מסך ויעדי מגע גדולים.</p><p>נתקלתם בבעיית נגישות? כתבו ל־<a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> ונטפל בהקדם.</p>`],
  en:["Accessibility Statement",`<p>Updated: 26 December 2026. We aim to meet Israeli Standard 5568 and WCAG 2.1 AA: keyboard navigation, visible focus, reduced motion, screen-reader labels and large touch targets.</p><p>Hit an accessibility problem? Write to <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> and we will address it promptly.</p>`]},
- contact:{he:["צור קשר ודיווח",`<p>שאלה, טעות במפה, בקשת הסרה של תוכן או מחיקת נתונים — כתבו ל־<a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>.</p><p>בדיווח על הפרת זכויות ציינו את הקישור למקור ואת הקישור ב־ReelList. קישור שיתוף שיצרתם אפשר למחוק מיד ב"עוד ← מחיקת קישורי שיתוף שלי".</p>`],
- en:["Contact &amp; Reports",`<p>Questions, map errors, content-removal or data-deletion requests — write to <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>.</p><p>For rights reports, include the source link and the ReelList link. A share link you created can be deleted immediately under More.</p>`]}
+ contact:{he:["צור קשר ודיווח",`<p>שאלה, טעות במפה, בקשת הסרה של תוכן או מחיקת נתונים — כתבו ל־<a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>.</p><p><b>בקשת הסרה (בעלי זכויות):</b> <a href="mailto:${LEGAL_MAIL}?subject=${encodeURIComponent("בקשת הסרה מ-ReelList")}&body=${encodeURIComponent("שם מלא:\nהקישור למקור (אינסטגרם/טיקטוק):\nהקישור ב-ReelList אם יש:\nהצהרה: אני בעל הזכויות או מורשה מטעמו, והשימוש אינו מורשה.\nחתימה:")}">פתחו מייל מוכן</a> עם הקישור למקור והצהרת בעלות. נאשר קבלה בתוך 72 שעות, ואם הבקשה תקפה נסיר מהמטמון, מקישורי שיתוף שבשליטתנו, ונחסום סריקה חוזרת של אותו סרטון. בקשות חוזרות/שווא עלולות להידחות. קישור שיתוף שיצרתם אפשר למחוק מיד ב"עוד ← מחיקת קישורי שיתוף שלי".</p>`],
+ en:["Contact &amp; Reports",`<p>Questions, map errors, content-removal or data-deletion requests — write to <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>.</p><p><b>Rights-holder removal:</b> <a href="mailto:${LEGAL_MAIL}?subject=${encodeURIComponent("ReelList removal request")}&body=${encodeURIComponent("Full name:\nSource link (Instagram/TikTok):\nReelList link if any:\nStatement: I am the rights holder or authorised by them, and this use is not authorised.\nSignature:")}">open a pre-filled email</a> with the source link and ownership statement. We acknowledge within 72 hours and, for valid requests, delete from cache and share links under our control and block re-scanning that video. A share link you created can be deleted immediately under More.</p>`]}
 };
 function legalSheetHTML(key){
   const en = typeof ftIsEn === "function" && ftIsEn();
@@ -3365,7 +3365,7 @@ function moreSheetHTML(){
     + row("analytics", "◔", "מדידת כניסות", (() => { try { return localStorage.getItem("ftm_no_analytics") === "1" ? "כבויה במכשיר הזה" : "פעילה, בלי עוגיות"; } catch { return "פעילה, בלי עוגיות"; } })())
     + row("delshares", "✕", "מחיקת קישורי שיתוף שלי", (() => { const n = Object.keys(shareStore.all()).length; return n ? `${n} קישורים שמורים במכשיר הזה` : "אין קישורים שמורים במכשיר הזה"; })())
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>ReelList v1.113<br>Not affiliated with Meta, ByteDance or Google.</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>ReelList v1.114<br>Not affiliated with Meta, ByteDance or Google.</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
