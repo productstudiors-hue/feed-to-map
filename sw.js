@@ -1,11 +1,11 @@
 /* ReelList service worker: offline shell + versioned cache.
    Navigations are network-first (fresh app when online, cached shell when not);
    static assets are stale-while-revalidate. Bump VERSION on each release. */
-const VERSION = "reellist-v1.108";
-const SHELL = ["./", "./index.html", "./manifest.json?v=108",
-  "./icon.svg?v=108", "./icon-maskable.svg?v=108",
-  "./icon-192.png?v=108", "./icon-512.png?v=108",
-  "./icon-maskable-512.png?v=108", "./apple-touch-icon.png?v=108"];
+const VERSION = "reellist-v1.109";
+const SHELL = ["./", "./index.html", "./manifest.json?v=109",
+  "./icon.svg?v=109", "./icon-maskable.svg?v=109",
+  "./icon-192.png?v=109", "./icon-512.png?v=109",
+  "./icon-maskable-512.png?v=109", "./apple-touch-icon.png?v=109"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

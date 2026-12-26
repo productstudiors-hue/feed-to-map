@@ -1,11 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- ReelList app icon, purpose maskable (safe zone): coral pin + wordmark. -->
+  <!-- ReelList app icon (maskable safe zone): coral pin only, no text. -->
   <rect width="512" height="512" fill="#FFFFFF"/>
-  <g transform="translate(172 74) scale(1.4)">
+  <g transform="translate(126 83) scale(2.13)">
     <path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/>
     <path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/>
     <path fill="#F8645C" d="M90 40 L32 56 L54 68 L63 99 Z"/>
     <path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
   </g>
-  <text x="256" y="420" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="66" font-weight="700"><tspan fill="#142A46">Reel</tspan><tspan fill="#12A8A2">List</tspan></text>
 </svg>
