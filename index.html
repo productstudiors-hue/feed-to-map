@@ -634,12 +634,13 @@ html[dir="ltr"] #nf{direction:ltr!important;text-align:left!important}
 #splash .sword i:nth-child(5){animation-delay:1.28s}#splash .sword i:nth-child(6){animation-delay:1.4s}
 #splash .sword i:nth-child(7){animation-delay:1.52s}#splash .sword i:nth-child(8){animation-delay:1.64s}
 @keyframes splashLetter{0%{opacity:0;transform:translateY(46px) scale(.6) rotate(-8deg)}60%{opacity:1;transform:translateY(-8px) scale(1.12) rotate(2deg)}80%{transform:translateY(3px) scale(.97)}100%{opacity:1;transform:none}}
-/* v1.126 (Rafi): language choice ONLY on the user's first entry.
-   Opening screen shows ONLY English (the default) plus ONE very small
-   Hebrew button — no language list, no instruction, no cancel, no gate.
-   Clean white, no color. Tapping it switches to Hebrew and reloads;
-   ignoring it stays in English. Either way it never appears again
-   (the button ships hidden, so returning users never even see a flash). */
+/* v1.127 (Rafi): language choice on EVERY normal entry.
+   Opening screen shows ONLY the current language (English by default)
+   plus ONE very small button for the other language — no language list,
+   no instruction, no cancel, no gate. Clean white, no color. Tapping it
+   switches to the selected language and reloads; ignoring it keeps the
+   current language (English when nothing was ever chosen). The button
+   ships hidden only so the correct label is set before it appears. */
 #splash .slang{font:inherit;font-size:11px;font-weight:600;line-height:1;margin-top:26px;padding:5px 11px;border:1px solid #E5E7EB;border-radius:999px;background:#fff;color:#6B7280;cursor:pointer;pointer-events:auto;animation:splashLang .5s ease 1s both}
 #splash .slang[hidden]{display:none}
 @keyframes splashLang{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -3732,29 +3733,31 @@ if (splashEl) {
   } catch {}
   if (location.hash.startsWith("#trip=") || location.hash.startsWith("#t=") || qs.get("url") || qs.get("text")) splashEl.remove();
   else {
-    /* v1.126 (Rafi): language choice ONLY on the first entry. Default
-       English, one very small Hebrew button — no list, no instruction,
-       no cancel, no gate; splash fades by itself. The seen flag is saved
-       as soon as the button is shown, so ignoring it (staying in English)
-       and tapping it (Hebrew + reload) both mean it never appears again.
-       Anyone who already saved a language never sees it; changing later
-       stays in More -> Language. A first entry via a shared/deep link
-       skips the splash above without consuming the one-time choice. */
+    /* v1.127 (Rafi): language choice on EVERY normal entry, not only
+       the first. Default English: with nothing saved the app opens in
+       English and the one very small button offers Hebrew; ignoring it
+       stays in English. Tapping it saves the selected language and
+       reloads in that language. In Hebrew the same button offers
+       English, so the choice is always there on the opening screen.
+       No list, no instruction, no cancel, no gate; splash fades by
+       itself. Shared/deep links still skip the splash above. */
     const slangBtn = splashEl.querySelector("[data-slang]");
     if (slangBtn) {
-      let firstLangChoice = false;
+      let currentLang = "en";
       try {
-        firstLangChoice = !localStorage.getItem("ftm_lang") && localStorage.getItem("ftm_lang_picker_seen") !== "1";
-        if (firstLangChoice) localStorage.setItem("ftm_lang_picker_seen", "1");
-      } catch { firstLangChoice = false; }
-      if (firstLangChoice) {
-        slangBtn.hidden = false;
-        slangBtn.addEventListener("pointerdown", e => e.stopPropagation());
-        slangBtn.addEventListener("click", () => {
-          try { localStorage.setItem("ftm_lang", slangBtn.dataset.slang); } catch {}
-          location.reload();
-        });
-      } else slangBtn.remove();
+        currentLang = localStorage.getItem("ftm_lang") === "he" ? "he" : "en";
+        localStorage.removeItem("ftm_lang_picker_seen"); // v1.126 one-time flag, retired
+      } catch {}
+      const targetLang = currentLang === "he" ? "en" : "he";
+      slangBtn.dataset.slang = targetLang;
+      slangBtn.textContent = targetLang === "he" ? "עברית" : "English";
+      slangBtn.setAttribute("aria-label", slangBtn.textContent);
+      slangBtn.hidden = false;
+      slangBtn.addEventListener("pointerdown", e => e.stopPropagation());
+      slangBtn.addEventListener("click", () => {
+        try { localStorage.setItem("ftm_lang", slangBtn.dataset.slang); } catch {}
+        location.reload();
+      });
     }
     if (splashSeen) splashEl.classList.add("short");
     splashEl.addEventListener("pointerdown", () => { splashEl.classList.add("gone"); setTimeout(() => splashEl.remove(), 350); });
