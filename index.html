@@ -6,15 +6,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https: blob:; connect-src 'self' https:; worker-src 'self' blob:; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0D1B2E" media="(prefers-color-scheme: dark)">
 <title>48Trip</title>
-<link rel="manifest" href="manifest.json?v=124">
-<link rel="icon" href="icon.svg?v=124" type="image/svg+xml">
-<link rel="icon" href="icon-192.png?v=124" sizes="192x192" type="image/png">
+<link rel="manifest" href="manifest.json?v=125">
+<link rel="icon" href="icon.svg?v=125" type="image/svg+xml">
+<link rel="icon" href="icon-192.png?v=125" sizes="192x192" type="image/png">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=124">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=125">
 <meta name="apple-mobile-web-app-title" content="48Trip">
 <meta name="description" content="48Trip turns travel and food videos into places on a map and a day-by-day route.">
 <meta property="og:title" content="48Trip"><meta property="og:description" content="From reel to route — places on a map, day by day.">
-<meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=124"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="48Trip — From reel to route"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="48Trip"><meta name="twitter:description" content="From reel to route — places on a map, day by day."><meta name="twitter:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=124">
+<meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=125"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="48Trip — From reel to route"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="48Trip"><meta name="twitter:description" content="From reel to route — places on a map, day by day."><meta name="twitter:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=125">
 
 <!-- v1.112 (Rafi): anonymous visit measurement (Umami, no cookies).
      Paste the Umami website ID below to activate; empty = no script, no tracking. -->
@@ -634,24 +634,15 @@ html[dir="ltr"] #nf{direction:ltr!important;text-align:left!important}
 #splash .sword i:nth-child(5){animation-delay:1.28s}#splash .sword i:nth-child(6){animation-delay:1.4s}
 #splash .sword i:nth-child(7){animation-delay:1.52s}#splash .sword i:nth-child(8){animation-delay:1.64s}
 @keyframes splashLetter{0%{opacity:0;transform:translateY(46px) scale(.6) rotate(-8deg)}60%{opacity:1;transform:translateY(-8px) scale(1.12) rotate(2deg)}80%{transform:translateY(3px) scale(.97)}100%{opacity:1;transform:none}}
-/* v1.124 (Rafi): language choice on the opening screen, before entry.
-   First launch only (no ftm_lang saved yet): splash stays, logo lands,
-   then two big pressable buttons. Choice is saved; returning users get
-   the logo-only splash as before and can switch later in More. */
-#splash.pick{pointer-events:auto;animation:none;cursor:default}
-#splash .slang{display:none}
-#splash.pick .slang{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:42px;animation:splashLang .6s ease 1.9s both}
-@keyframes splashLang{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-#splash .slang p{margin:0;font-size:17px;font-weight:700;color:#142A46}
-#splash .slangrow{display:flex;gap:14px}
-#splash .slang button{font:inherit;font-size:19px;font-weight:800;min-width:138px;padding:16px 22px;border-radius:16px;cursor:pointer;border:2px solid #142A46;background:#142A46;color:#fff;box-shadow:0 8px 20px rgba(20,42,70,.22)}
-#splash .slang button[data-slang="en"]{background:#fff;color:#142A46;border-color:#12A8A2}
-#splash .slang button:active{transform:scale(.97)}
-@media (prefers-color-scheme:dark){
-  #splash .slang p{color:#fff}
-  #splash .slang button{border-color:#12A8A2;background:#12A8A2;color:#0D1B2E}
-  #splash .slang button[data-slang="en"]{background:transparent;color:#fff}}
-@media (prefers-reduced-motion:reduce){#splash.pick .slang{animation:none}}
+/* v1.125 (Rafi): opening screen shows ONLY English (the default) plus
+   ONE very small Hebrew button — no language list, no instruction, no
+   cancel, no gate. Clean white, no color. Tapping it switches to
+   Hebrew and reloads. The splash fades on its own if untouched.
+   (Saved-Hebrew users see the mirror: Hebrew screen, English button.) */
+#splash .slang{font:inherit;font-size:11px;font-weight:600;line-height:1;margin-top:26px;padding:5px 11px;border:1px solid #E5E7EB;border-radius:999px;background:#fff;color:#6B7280;cursor:pointer;pointer-events:auto;animation:splashLang .5s ease 1s both}
+@keyframes splashLang{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#splash .slang:active{transform:scale(.95)}
+@media (prefers-reduced-motion:reduce){#splash .slang{animation:none}}
 @media (prefers-color-scheme:dark){
   #splash{background:#0D1B2E}
   #splash .sshadow{background:rgba(0,0,0,.45)}
@@ -1034,14 +1025,11 @@ body.view-home .hello{flex:1;min-height:0;align-items:center;text-align:center;j
      Every product-icon surface uses this symbol: splash, header, home pins,
      scan bot, empty states. Install/favicon/OG files carry the same geometry. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="logo-48trip" viewBox="0 0 122 150"><path fill="currentColor" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/><path fill="#FFFFFF" d="M61 112 C46 95 24 82 24 58 A37 37 0 1 1 98 58 C98 82 76 95 61 112 Z"/><path fill="currentColor" d="M90 40 L32 56 L54 68 L63 99 Z"/><path d="M54 68 L69 56" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></symbol></defs></svg>
-<div id="splash" role="presentation" aria-hidden="true">
+<div id="splash">
   <div class="spin"><svg viewBox="0 0 122 150" aria-hidden="true" style="color:#F8645C"><use href="#logo-48trip"/></svg></div>
   <div class="sshadow"></div>
   <div class="sword"><i>4</i><i>8</i><i class="t">T</i><i class="t">r</i><i class="t">i</i><i class="t">p</i></div>
-  <div class="slang" role="group" aria-label="בחירת שפה · Choose language">
-    <p>בחרו שפה · <span lang="en">Choose language</span></p>
-    <div class="slangrow"><button type="button" data-slang="he">עברית</button><button type="button" data-slang="en" lang="en">English</button></div>
-  </div>
+  <button type="button" class="slang" data-slang="he" aria-label="עברית">עברית</button>
 </div>
 <main class="app">
   <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true" style="color:#F8645C"><use href="#logo-48trip"/></svg><h1 dir="ltr">48<span class="trip">Trip</span></h1></div></header>
@@ -1645,7 +1633,7 @@ function orderDay(g, hotel, culinary = false){
   if (hotel && prev) walked += km(prev, hotel) * 1.3;
   return { stops, km: walked, maxLeg };
 }
-const ftIsEn = () => { try { return localStorage.getItem("ftm_lang") === "en"; } catch { return false; } };
+const ftIsEn = () => { try { return localStorage.getItem("ftm_lang") !== "he"; } catch { return true; } }; // v1.125: English is the default
 const ftLangCode = () => ftIsEn() ? "en" : "he";
 const hasHe = t => /[\u0590-\u05FF]/.test(String(t || ""));
 // v1.124 (Rafi): one full language, places included. Prose (description, why,
@@ -3491,7 +3479,7 @@ function moreSheetHTML(){
     + row("withdraw", "↩", "ביטול הסכמת סריקה", scanConsentGiven() ? "הסריקה הבאה תבקש הסכמה מחדש" : "לא ניתנה הסכמה במכשיר הזה")
     + row("delshares", "✕", "מחיקת קישורי שיתוף שלי", (() => { const n = Object.keys(shareStore.all()).length; return n ? `${n} קישורים שמורים במכשיר הזה` : "אין קישורים שמורים במכשיר הזה"; })())
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>48Trip v1.124<br>Not affiliated with Meta, ByteDance or Google.</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>48Trip v1.125<br>Not affiliated with Meta, ByteDance or Google.</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("change", e => { if (e.target.id === "consentCheck") { const b = document.querySelector("#consentYes"); if (b) b.disabled = !e.target.checked; } });
@@ -3501,7 +3489,7 @@ document.addEventListener("click", e => {
   if (m) {
     const act = m.dataset.more;
     if (LEGAL[act]) { state.tool = "legal"; state.legal = act; renderSheet(); return; }
-    if (act === "lang") { try { localStorage.setItem("ftm_lang", localStorage.getItem("ftm_lang") === "en" ? "he" : "en"); } catch {} location.reload(); }
+    if (act === "lang") { try { localStorage.setItem("ftm_lang", localStorage.getItem("ftm_lang") === "he" ? "en" : "he"); } catch {} location.reload(); }
     else if (act === "analytics") { try { const off = localStorage.getItem("ftm_no_analytics") === "1"; if (off) localStorage.removeItem("ftm_no_analytics"); else localStorage.setItem("ftm_no_analytics", "1"); } catch {} renderSheet(); setStatus("ההגדרה נשמרה. היא תחול מהטעינה הבאה של האפליקציה."); }
     else if (act === "withdraw") { try { localStorage.removeItem("ftm_scan_consent_v2"); localStorage.removeItem("ftm_scan_consent_v1"); } catch {} renderSheet(); setStatus("ההסכמה בוטלה. הסריקה הבאה תבקש הסכמה מחדש."); }
     else if (act === "delshares") { deleteAllMyShares(); }
@@ -3750,26 +3738,25 @@ const shared = qs.get("url") || qs.get("text") || qs.get("title");
    never on shared/deep links. */
 const splashEl = document.querySelector("#splash");
 if (splashEl) {
-  let splashSeen = false, langChosen = false;
+  let splashSeen = false;
   try {
     splashSeen = localStorage.getItem("ftm_splash_seen") === "1"; localStorage.setItem("ftm_splash_seen", "1");
-    const savedLang = localStorage.getItem("ftm_lang"); langChosen = savedLang === "he" || savedLang === "en";
-  } catch { langChosen = true; }
+  } catch {}
   if (location.hash.startsWith("#trip=") || location.hash.startsWith("#t=") || qs.get("url") || qs.get("text")) splashEl.remove();
-  else if (!langChosen) {
-    /* v1.124 (Rafi): choose language on the opening screen, before entry.
-       The splash waits for the choice; it is saved on the device, so this
-       gate shows once. English reloads so the whole UI comes up in English. */
-    splashEl.classList.add("pick");
-    splashEl.removeAttribute("aria-hidden");
-    splashEl.setAttribute("role", "dialog");
-    splashEl.setAttribute("aria-label", "בחירת שפה · Choose language");
-    splashEl.querySelectorAll("[data-slang]").forEach(btn => btn.addEventListener("click", () => {
-      try { localStorage.setItem("ftm_lang", btn.dataset.slang); } catch {}
-      if (btn.dataset.slang === "en") location.reload();
-      else { splashEl.classList.add("gone"); setTimeout(() => splashEl.remove(), 350); }
-    }));
-  } else {
+  else {
+    /* v1.125 (Rafi): only English on the opening screen (default) and one
+       very small Hebrew button — no list, no instruction, no cancel, no
+       gate; splash fades by itself, tapping the button saves Hebrew +
+       reloads. Saved-Hebrew users get the mirror English button. */
+    const slangBtn = splashEl.querySelector("[data-slang]");
+    if (slangBtn) {
+      if (!ftIsEn()) { slangBtn.dataset.slang = "en"; slangBtn.textContent = "English"; slangBtn.setAttribute("aria-label", "English"); }
+      slangBtn.addEventListener("pointerdown", e => e.stopPropagation());
+      slangBtn.addEventListener("click", () => {
+        try { localStorage.setItem("ftm_lang", slangBtn.dataset.slang); } catch {}
+        location.reload();
+      });
+    }
     if (splashSeen) splashEl.classList.add("short");
     splashEl.addEventListener("pointerdown", () => { splashEl.classList.add("gone"); setTimeout(() => splashEl.remove(), 350); });
     setTimeout(() => splashEl.remove(), splashSeen ? 2900 : 3550);
@@ -3793,8 +3780,8 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 
 /* ---- v1.40 i18n: Hebrew RTL / English LTR, choice saved on device ---- */
 const FT_LANG_KEY = "ftm_lang";
-let ftLang = "he";
-try { ftLang = localStorage.getItem(FT_LANG_KEY) === "en" ? "en" : "he"; } catch {}
+let ftLang = "en"; // v1.125 (Rafi): English by default, saved choice wins
+try { ftLang = localStorage.getItem(FT_LANG_KEY) === "he" ? "he" : "en"; } catch {}
 const FT_EN = [
 ["מעבירים סרטון טיול או אוכל ל-48Trip, ומקבלים תכנון טיול עם מקומות על מפה — שומרים בטיול ומשתפים לחבר.","Send a travel or food video to 48Trip and get a trip plan with places on a map — save it as a trip and share it with a friend."],
 ["רואים סרטון בטיקטוק או באינסטגרם ולוחצים","Watch a video on TikTok or Instagram and tap"],["שיתוף","Share"],
