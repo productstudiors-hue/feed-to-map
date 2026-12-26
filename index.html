@@ -1688,10 +1688,11 @@ function stopThumb(p){
 }
 function stopDescText(p){
   const c = p.cat && CATS[p.cat] ? p.cat : catOf(p);
-  let d = (p.why || "").trim();
+  let d = (p.why || "").trim() || (p.desc || "").trim();
   if (!d && p.dish) d = "להזמין: " + p.dish;
-  if (!d) d = [CATS[c].label, areaOf(p) || p.address || p.neighborhood || ""].filter(Boolean).join(" · ");
-  if (d.length > 90) d = d.slice(0, 87).replace(/\s+\S*$/, "") + "…";
+  if (!d) { const where = areaOf(p) || p.neighborhood || ""; const rate = p.rating ? ` · ★ ${(+p.rating).toFixed(1)} בגוגל` : "";
+    d = `${CATS[c].label}${where ? " ב" + where : ""} — מהמקומות שעלו מהסרטון, שווה עצירה במסלול${rate}.`; }
+  if (d.length > 160) d = d.slice(0, 157).replace(/\s+\S*$/, "") + "…";
   return d;
 }
 function stopDesc(p){
@@ -1864,7 +1865,7 @@ async function locatePlaces(places, city, onDone){
 // A photo is used only when the Wikipedia page is a real place near this city, so a restaurant
 // called "Otello" never gets a picture of the opera.
 async function wiki(lang, params){
-  const u = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages|coordinates&piprop=thumbnail&pithumbsize=480&${params}`;
+  const u = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages|coordinates|extracts|description&piprop=thumbnail&pithumbsize=480&exintro=1&explaintext=1&exsentences=2&${params}`;
   try { const r = await fetch(u, { signal: AbortSignal.timeout(6000) }); if (r.ok) return Object.values((await r.json()).query?.pages || {}).sort((a, b) => (a.index ?? 0) - (b.index ?? 0)); } catch {}
   return null;
 }
@@ -1873,6 +1874,48 @@ function goodPage(pg, center, km = 30){
   const c = pg.coordinates?.[0];
   if (!c) return false;
   return !!center && kmBetween(center, [c.lon, c.lat]) < km;
+}
+// v1.110 (Rafi): every site/place gets descriptive text, not just category · area.
+// Real text first: Wikipedia intro (UI language first), then what the video said (why),
+// then dish, then a plain generated line from category/area/rating — never invented facts.
+function cleanDesc(t){
+  let d = String(t || "").replace(/\s+/g, " ").replace(/\([^)]{0,60}\)/g, "").trim();
+  if (d.length > 220) d = d.slice(0, 217).replace(/\s+\S*$/, "") + "…";
+  return d.length >= 25 ? d : "";
+}
+function setDesc(p, pg, lang){
+  const d = cleanDesc(pg?.extract) || cleanDesc(pg?.description);
+  if (d && !p.desc) { p.desc = d; p.descLang = lang; p.descSrc = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(String(pg.title||"").replace(/ /g, "_"))}`; }
+  return !!p.desc;
+}
+async function findDesc(p, city){
+  if (p.desc || (p.why && p.why.length >= 40)) return "ok";
+  const center = city ? await cityCenter(city) : null;
+  const langs = ftIsEn() ? ["en", "he"] : ["he", "en"];
+  for (const lang of langs) {
+    const cityWord = lang === "he" ? (HE_CITY[city] || city || "") : (city || "");
+    const pages = await wiki(lang, `generator=search&gsrlimit=5&gsrsearch=${encodeURIComponent(p.name + (cityWord ? " " + cityWord : ""))}`);
+    if (pages === null) return "retry";
+    const want = toks(p.name);
+    const pg = pages.find(x => x.extract && x.coordinates?.[0] && center && kmBetween(center, [x.coordinates[0].lon, x.coordinates[0].lat]) < geoRadius(city)
+      && (sameName(want, new Set(toks(x.title))) || (p.lat && kmBetween([p.lng, p.lat], [x.coordinates[0].lon, x.coordinates[0].lat]) < 1.5)));
+    if (pg && setDesc(p, pg, lang)) return "ok";
+  }
+  return "none";
+}
+const descNow = new WeakSet();
+async function descPlaces(places, city, onDone){
+  const todo = places.filter(p => !p.desc && !p.descTried && !(p.why && p.why.length >= 40));
+  if (!todo.length || descNow.has(places)) return;
+  descNow.add(places);
+  try {
+    const queue = [...todo]; const deadline = Date.now() + 25000;
+    const worker = async () => { while (queue.length && Date.now() < deadline) { const p = queue.shift();
+      const r = await findDesc(p, p.city || city).catch(() => "retry");
+      if (r !== "retry") p.descTried = true;
+      if (r === "ok") onDone(); } };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+  } finally { descNow.delete(places); onDone(); }
 }
 const HE_CITY = { Tokyo:"טוקיו", Kyoto:"קיוטו", Osaka:"אוסקה", Lisbon:"ליסבון", Porto:"פורטו", Paris:"פריז", Rome:"רומא", Milan:"מילאנו", London:"לונדון", Berlin:"ברלין", Amsterdam:"אמסטרדם", Barcelona:"ברצלונה", Madrid:"מדריד", Athens:"אתונה", Bangkok:"בנגקוק", Dubai:"דובאי", Prague:"פראג", Budapest:"בודפשט", "New York":"ניו יורק", Vienna:"וינה", Seoul:"סיאול", Istanbul:"איסטנבול", Naples:"נאפולי", Florence:"פירנצה" };
 state.folders = dedupeFolders(state.folders);
@@ -1907,7 +1950,7 @@ async function findPhoto(p, city){
   if ((p.imgBad || []).includes(pg.thumbnail.source)) return "none";
   p.img = pg.thumbnail.source; p.imgFrom = "wiki";
   p.imgSrc = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(pg.title.replace(/ /g, "_"))}`;
-  p.wiki = true;
+  p.wiki = true; setDesc(p, pg, lang);
   if (!p.lat && pg.coordinates?.[0]) { p.lat = pg.coordinates[0].lat; p.lng = pg.coordinates[0].lon; }
   return "ok";
 }
@@ -2086,7 +2129,7 @@ function copyToFolders(v){
     const better = src.img && !(fp.imgBad || []).includes(src.img) && (!fp.img || (src.imgFrom !== fp.imgFrom && src.source === "google") || (fp.imgNear && !src.imgNear));
     if (better) Object.assign(fp, { img: src.img, imgSrc: src.imgSrc, imgBy: src.imgBy, imgFrom: src.imgFrom, imgNear: src.imgNear });
     if (src.rating && !fp.rating) Object.assign(fp, { rating: src.rating, ratingCount: src.ratingCount, mapsUrl: src.mapsUrl });
-    for (const k of ["wiki", "why", "dish", "local", "gtype", "from"]) if (src[k] && !fp[k]) fp[k] = src[k];
+    for (const k of ["wiki", "why", "desc", "descLang", "descSrc", "dish", "local", "gtype", "from"]) if (src[k] && !fp[k]) fp[k] = src[k];
   }));
 }
 /* ---- deep scan: the server watches the video (speech + text on screen) with Gemini ---- */
@@ -2134,7 +2177,7 @@ function locateCurrent(){
       const done = () => { saveFolders(); scheduleRender(); };
       Object.entries(byCity).forEach(([c, ps]) => googleEnrich(ps, c).then(done));
       const photos = photoPlaces(f.places, "", done);
-      Promise.all([photos, ...Object.entries(byCity).map(([c, ps]) => locatePlaces(ps, c, done))]).then(() => nearPhotos(f.places, done));
+      Promise.all([photos, ...Object.entries(byCity).map(([c, ps]) => locatePlaces(ps, c, done))]).then(() => { descPlaces(f.places, "", done); nearPhotos(f.places, done); });
     }
   } else if (state.res) {
     const v = state.res;
@@ -2145,7 +2188,7 @@ function locateCurrent(){
     // (locate/photo skip places already tried).
     const enrich = () => {
       googleEnrich(v.places, v.city).then(done);
-      Promise.all([locatePlaces(v.places, v.city, done), photoPlaces(v.places, v.city, done)]).then(() => nearPhotos(v.places, done));
+      Promise.all([locatePlaces(v.places, v.city, done), photoPlaces(v.places, v.city, done)]).then(() => { descPlaces(v.places, v.city, done); nearPhotos(v.places, done); });
     };
     enrich();
     // v1.98: background completion in parallel. OCR only when it can add places
@@ -2679,7 +2722,7 @@ function placeHTML(p, i, city, inFolder){
   const line = [nearBadge(p), `<span class="cat-inline cat-${c}">${catIcon(c)}${catLabel(c)}</span>`, inFolder && p.city ? esc(ftIsEn() ? p.city : (HE_CITY[p.city] || p.city)) : "", areaOf(p) ? esc(areaOf(p)) : (p.neighborhood ? esc(p.neighborhood) : ""), p.price ? esc(p.price) : ""].filter(Boolean).join(" · ");
   const open = state.open === p;
   // v1.85 (Rafi): list rows too — photo + description on every place, fallback included.
-  const whyShort = p.why ? (p.why.length > 110 ? p.why.slice(0,107).replace(/\s+\S*$/,"") + "…" : p.why) : (p.dish ? "" : stopDescText(p));
+  const whyRaw = p.why || p.desc || ""; const whyShort = whyRaw ? (whyRaw.length > 160 ? whyRaw.slice(0,157).replace(/\s+\S*$/,"") + "…" : whyRaw) : (p.dish ? "" : stopDescText(p));
   // Open with a photo: one big photo, with the number and the map button in its bottom-left corner.
   const wide = open && p.img;
   return `<li class="place ${state.sel===i?"sel":""} ${open?"open":""} ${wide?"wide":""}" data-i="${i}" tabindex="0" aria-expanded="${open}" aria-label="${esc(p.name)}">
@@ -3219,7 +3262,7 @@ function moreSheetHTML(){
     + row("access", "♿", "הצהרת נגישות", "תקן 5568 / WCAG")
     + row("contact", "@", "צור קשר ודיווח", "טעות, הסרה או מחיקה")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>ReelList v1.109<br>Not affiliated with Meta, ByteDance or Google.</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>ReelList v1.110<br>Not affiliated with Meta, ByteDance or Google.</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
