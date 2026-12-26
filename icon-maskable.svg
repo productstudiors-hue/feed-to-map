@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- ReelList app icon (maskable safe zone): coral pin only, no text. -->
+  <!-- 48Trip app icon (maskable safe zone): coral pin only, no text. -->
   <rect width="512" height="512" fill="#FFFFFF"/>
   <g transform="translate(126 83) scale(2.13)">
     <path fill="#F8645C" d="M61 6 C90 6 115 29 115 60 C115 90 96 113 61 144 C26 113 7 90 7 60 C7 29 32 6 61 6 Z"/>
