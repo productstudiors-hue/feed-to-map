@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https: blob:; connect-src 'self' https:; worker-src 'self' blob:; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https: blob:; connect-src 'self' https:; worker-src 'self' blob:; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0D1B2E" media="(prefers-color-scheme: dark)">
 <title>ReelList</title>
 <link rel="manifest" href="manifest.json?v=109">
@@ -15,6 +15,22 @@
 <meta property="og:title" content="ReelList"><meta property="og:description" content="Turn reels into trips — places on a map, day by day.">
 <meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=107"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="ReelList — Turn reels into trips"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ReelList"><meta name="twitter:description" content="Turn reels into trips — places on a map, day by day."><meta name="twitter:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=107">
 
+<!-- v1.112 (Rafi): anonymous visit measurement (Umami, no cookies).
+     Paste the Umami website ID below to activate; empty = no script, no tracking. -->
+<script>
+(function(){
+  var UMAMI_WEBSITE_ID = "97b20498-5663-43a2-973c-f2b7221f4fd9";
+  if (!/^[0-9a-f-]{36}$/i.test(UMAMI_WEBSITE_ID)) return;
+  var s = document.createElement("script");
+  s.defer = true;
+  s.src = "https://cloud.umami.is/script.js";
+  s.setAttribute("data-website-id", UMAMI_WEBSITE_ID);
+  s.setAttribute("data-exclude-hash", "true");   // share-link trip IDs never leave the device
+  s.setAttribute("data-exclude-search", "true");
+  s.setAttribute("data-do-not-track", "true");
+  document.head.appendChild(s);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap">
@@ -3238,15 +3254,15 @@ function tripToolsHTML(ctx){
 /* v1.103 (legal audit): privacy / terms / accessibility / contact, both languages. */
 const LEGAL_MAIL = "productstudiors@gmail.com";
 const LEGAL = {
- privacy:{he:["מדיניות פרטיות",`<p>עודכן: 25 בדצמבר 2026 · מפעיל: Product Studio RS</p>
+ privacy:{he:["מדיניות פרטיות",`<p>עודכן: 26 בדצמבר 2026 · מפעיל: Product Studio RS</p>
  <h4>מה נשלח לשרת</h4><p>כשסורקים סרטון, הקישור נשלח לשרת שלנו (Supabase, פרנקפורט) כדי לקרוא כיתוב ותמונות ולהפיק מקומות. לצורך כך מועברים נתונים למעבדים: Apify, Anthropic, Google (Gemini/Maps/Places). כיתוב ותמונת כיסוי עשויים להישמר במטמון שרת כדי להאיץ סריקה חוזרת.</p>
  <h4>טיול משותף</h4><p>קישור שיתוף קצר שומר את הטיול בשרת; כל מי שיש לו את הקישור יכול לראות אותו. קישורים חדשים תקפים 30 יום. אפשר לבקש מחיקה במייל.</p>
- <h4>מה נשאר במכשיר</h4><p>הטיולים נשמרים מקומית בדפדפן (localStorage). אין חשבונות, אין סיסמאות, אין עוגיות מעקב ואין אנליטיקס. מיקום נקרא רק באישורכם ל"קרוב ופתוח עכשיו" ולא נשלח לשרת שלנו.</p>
+ <h4>מה נשאר במכשיר</h4><p>הטיולים נשמרים מקומית בדפדפן (localStorage). אין חשבונות, אין סיסמאות ואין עוגיות מעקב. מדידת כניסות אנונימית בלבד (Umami, בלי עוגיות): נספרות כניסות לעמוד, בלי תוכן טיולים ובלי מזהי קישורי שיתוף. מיקום נקרא רק באישורכם ל"קרוב ופתוח עכשיו" ולא נשלח לשרת שלנו.</p>
  <h4>זכויות וקשר</h4><p>אפשר לבקש עיון/מחיקה של נתוני שרת במייל <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>. השירות מיועד לבני 16 ומעלה; צעירים יותר רק בהסכמת הורה. נתונים עשויים לעבור מחוץ לישראל אצל המעבדים שלעיל.</p>`],
- en:["Privacy Policy",`<p>Updated: 25 December 2026 · Operator: Product Studio RS</p>
+ en:["Privacy Policy",`<p>Updated: 26 December 2026 · Operator: Product Studio RS</p>
  <h4>What is sent to the server</h4><p>When you scan a video, the link is sent to our server (Supabase, Frankfurt) to read its caption and images and extract places. Data is passed to processors: Apify, Anthropic, and Google (Gemini/Maps/Places). Captions and thumbnails may be cached on the server to speed up repeat scans.</p>
  <h4>Shared trips</h4><p>A short share link stores the trip on the server; anyone with the link can view it. New links are valid for 30 days. You can request deletion by email.</p>
- <h4>What stays on your device</h4><p>Trips are stored locally in your browser (localStorage). No accounts, no passwords, no tracking cookies, no analytics. Location is read only with your permission for "near &amp; open now" and is not sent to our server.</p>
+ <h4>What stays on your device</h4><p>Trips are stored locally in your browser (localStorage). No accounts, no passwords, no tracking cookies. Anonymous visit measurement only (Umami, cookieless): page visits are counted, with no trip content and no share-link IDs. Location is read only with your permission for "near &amp; open now" and is not sent to our server.</p>
  <h4>Your rights &amp; contact</h4><p>Request access/deletion of server data at <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>. The service is for ages 16+; younger users only with parental consent. Data may be transferred outside Israel to the processors above.</p>`]},
  terms:{he:["תנאי שימוש",`<p>עודכן: 25 בדצמבר 2026 · Product Studio RS</p>
  <h4>השימוש</h4><p>ReelList הופכת קישור סרטון לרשימת מקומות ומסלול, לשימוש אישי. אתם אחראים לקישור שהדבקתם ולזכותכם להשתמש בו, ולא תשתמשו בשירות בניגוד לתנאי הפלטפורמות או החוק.</p>
@@ -3280,7 +3296,7 @@ function moreSheetHTML(){
     + row("access", "♿", "הצהרת נגישות", "תקן 5568 / WCAG")
     + row("contact", "@", "צור קשר ודיווח", "טעות, הסרה או מחיקה")
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>ReelList v1.111<br>Not affiliated with Meta, ByteDance or Google.</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>ReelList v1.112<br>Not affiliated with Meta, ByteDance or Google.</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
