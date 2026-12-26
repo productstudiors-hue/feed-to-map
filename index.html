@@ -21,6 +21,7 @@
 (function(){
   var UMAMI_WEBSITE_ID = "97b20498-5663-43a2-973c-f2b7221f4fd9";
   if (!/^[0-9a-f-]{36}$/i.test(UMAMI_WEBSITE_ID)) return;
+  try { if (localStorage.getItem("ftm_no_analytics") === "1") return; } catch (e) {} // v1.113: user opt-out in More
   var s = document.createElement("script");
   s.defer = true;
   s.src = "https://cloud.umami.is/script.js";
@@ -1242,6 +1243,7 @@ function showCaptionFallback(j){
   $("#capIn").focus();
 }
 function acceptScan(j){
+  (j.places || []).forEach(p => { if (p.source === "google" || p.gdesc || p.openingHours) p.gAt = Date.now(); });
   state.feed = [j, ...state.feed.filter(v => v.key !== j.key)];
   saveFeed();
   state.res = j; state.sel = null; state.tab = "list"; state.folder = null; state.view = "trip"; delete state.days.v;
@@ -1257,12 +1259,22 @@ function scanRateOk(n=1){
     return true;
   }catch{ return true; }
 }
+/* v1.113 (legal audit): explicit consent before the first scan — age, right to use
+   the link, server processing + 30-day cache, AI can err. Stored on device only. */
+const scanConsentGiven = () => { try { return !!localStorage.getItem("ftm_scan_consent_v1"); } catch { return false; } };
+function consentSheetHTML(){
+  return `<h3 id="toolT">לפני הסריקה הראשונה</h3>
+    <p class="sub" style="margin:0">כדי להפוך סרטון לטיול, השרת שלנו קורא את הכיתוב, התמונות ולעיתים את הסרטון עצמו, בעזרת מעבדים חיצוניים ובינה מלאכותית שעלולה לטעות. כיתוב ותמונת כיסוי עשויים להישמר במטמון עד 30 יום.</p>
+    <p class="sub" style="margin:0">בהמשך אתם מאשרים: אתם בני 16 ומעלה, יש לכם זכות להשתמש בקישור ששלחתם, ואתם מסכימים ל<a href="#" data-consentlegal="terms">תנאי השימוש</a> ול<a href="#" data-consentlegal="privacy">מדיניות הפרטיות</a>. ReelList אינה קשורה ל־Meta או ל־ByteDance.</p>
+    <div class="row"><button class="primary-link" type="button" id="consentYes">אני מסכים, סרוק</button><button class="small ghost" type="button" id="consentNo">לא עכשיו</button></div>`;
+}
 async function scan(raw){
   const urls = extractUrls(raw);
+  if (!urls.length) { setStatus("לא מצאתי קישור. הדבק קישור שמתחיל ב־https://", true); return; }
+  if (!scanConsentGiven()) { state.pendingScan = raw; state.tool = "consent"; renderSheet(); return; }
   if (urls.length > 1) return scanQueue(urls);
   const url = urls[0] || "";
   if (url && !scanRateOk(1)) { setStatus("יותר מדי סריקות בזמן קצר. חכו כמה דקות ונסו שוב.", true); return; }
-  if (!url) { setStatus("לא מצאתי קישור. הדבק קישור שמתחיל ב־https://", true); return; }
   $("#url").value = url;
   $("#go").disabled = true; $("#bar").hidden = false; $("#scanCancel").hidden = false; document.body.classList.add("busy"); $("#setup").innerHTML = "";
   setStatus("סורק…");
@@ -1360,7 +1372,7 @@ function loadFeed(){
 }
 const vidKey = v => (v.source?.url || v.title || "").replace(/\?.*$/, "");
 const saveFeed = () => store.set("ftm_feed", state.feed);
-let state = { feed: [], res: null, tab: "list", sel: null, folders: loadFolders(), delAsk: null, folder: null, days: {}, routeKind: {}, pick: null, tool: null, shared: null, shareLink: null };
+let state = { feed: [], res: null, tab: "list", sel: null, folders: loadFolders(), delAsk: null, folder: null, days: {}, routeKind: {}, pick: null, tool: null, shared: null, shareLink: null, pendingScan: null };
 state.feed = loadFeed(); state.res = state.feed[0] || null;
 const saveFolders = () => store.set("ftm_folders", state.folders);
 
@@ -1428,9 +1440,9 @@ function removeVideo(v){
   state.res = state.feed[0] || null; state.sel = null; delete state.days.v;
 }
 function renderSheet(){
-  if (state.tool === "share" || state.tool === "queue" || state.tool === "more" || state.tool === "legal") {
+  if (state.tool === "share" || state.tool === "queue" || state.tool === "more" || state.tool === "legal" || state.tool === "consent") {
     const el = $("#sheet"); el.hidden = false;
-    el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="toolT"><span class="grab" aria-hidden="true"></span>${state.tool === "share" ? shareSheetHTML() : state.tool === "queue" ? queueSheetHTML() : state.tool === "legal" ? legalSheetHTML(state.legal) : moreSheetHTML()}</div>`;
+    el.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="toolT"><span class="grab" aria-hidden="true"></span>${state.tool === "share" ? shareSheetHTML() : state.tool === "queue" ? queueSheetHTML() : state.tool === "legal" ? legalSheetHTML(state.legal) : state.tool === "consent" ? consentSheetHTML() : moreSheetHTML()}</div>`;
     return;
   }
   const el = $("#sheet");
@@ -1704,11 +1716,30 @@ function stopThumb(p){
   return `<span class="sthumb cat-${c}">${catIcon(c)}${p.img ? `<img src="${safeUrl(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span>`;
 }
 // v1.111 (Rafi): Google's own place description (editorialSummary) first, opening hours on every place.
-const gDescOf = p => { const d = (p.gdesc || "").trim(); if (!d) return "";
+// v1.113 (legal audit): Google content is labelled, expires locally after 30 days, and
+// "open now" is computed in the place's own timezone, not the phone's.
+const G_TTL = 30 * 86400000;
+const gFresh = p => !p.gAt || Date.now() - p.gAt < G_TTL;
+const gDescOf = p => { if (!gFresh(p)) return ""; const d = (p.gdesc || "").trim(); if (!d) return "";
   const he = /[\u0590-\u05FF]/.test(d); return (ftIsEn() === he) ? "" : d; }; // no language mixing
+function placeLocal(p, now = new Date()){
+  // returns {day: 0=Sunday..6, mins} in the place's timezone when known
+  if (p.tz) { try {
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: p.tz, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now);
+    const get = t => parts.find(x => x.type === t)?.value;
+    const day = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(get("weekday"));
+    if (day >= 0) return { day, mins: (+get("hour") % 24) * 60 + (+get("minute")) };
+  } catch {} }
+  if (typeof p.utcOffsetMinutes === "number") {
+    const d = new Date(now.getTime() + p.utcOffsetMinutes * 60000);
+    return { day: d.getUTCDay(), mins: d.getUTCHours() * 60 + d.getUTCMinutes() };
+  }
+  return { day: now.getDay(), mins: now.getHours() * 60 + now.getMinutes() };
+}
 function hoursToday(p, now = new Date()){
+  if (!gFresh(p)) return "";
   const raw = p.openingHours ?? p.hours;
-  let line = Array.isArray(raw) ? raw[(now.getDay() + 6) % 7] : (typeof raw === "string" ? raw : "");
+  let line = Array.isArray(raw) ? raw[(placeLocal(p, now).day + 6) % 7] : (typeof raw === "string" ? raw : "");
   if (!line) return "";
   line = String(line).replace(/^[^:]{1,20}:\s*/, ""); // drop weekday name, keep the times
   if (ftIsEn()) line = line.replace(/סגור/g, "Closed").replace(/פתוח 24 שעות/g, "Open 24 hours").replace(/שעות/g, "hours");
@@ -1717,21 +1748,24 @@ function hoursToday(p, now = new Date()){
 function hoursHTML(p){
   const t = hoursToday(p); if (!t) return "";
   const o = openState(p);
-  const badge = o === true ? "פתוח עכשיו" : o === false ? "סגור עכשיו" : "";
-  return `<span class="hours">🕐 ${esc(t)}${badge ? " · " + badge : ""}</span>`;
+  const badge = o === true ? (ftIsEn() ? "Open now" : "פתוח עכשיו") : o === false ? (ftIsEn() ? "Closed now" : "סגור עכשיו") : "";
+  const src = p.openingHours ? ` · ${ftIsEn() ? "Hours" : "שעות"}: Google${p.gAttr ? " / " + esc(p.gAttr) : ""}` : "";
+  return `<span class="hours">🕐 ${esc(t)}${badge ? " · " + badge : ""}${src}</span>`;
 }
 function stopDescText(p){
   const c = p.cat && CATS[p.cat] ? p.cat : catOf(p);
   let d = gDescOf(p) || (p.why || "").trim() || (p.desc || "").trim();
   if (!d && p.dish) d = "להזמין: " + p.dish;
-  if (!d) { const where = areaOf(p) || p.neighborhood || ""; const rate = p.rating ? ` · ★ ${(+p.rating).toFixed(1)} בגוגל` : "";
+  if (!d) { const where = areaOf(p) || p.neighborhood || ""; const rate = p.rating && gFresh(p) ? ` · ★ ${(+p.rating).toFixed(1)} בגוגל` : "";
     d = `${CATS[c].label}${where ? " ב" + where : ""} — מהמקומות שעלו מהסרטון, שווה עצירה במסלול${rate}.`; }
   if (d.length > 160) d = d.slice(0, 157).replace(/\s+\S*$/, "") + "…";
   return d;
 }
 function stopDesc(p){
   const d = stopDescText(p);
-  return d ? `<span class="sdesc">${esc(d)}</span>` : "";
+  if (!d) return "";
+  const src = gDescOf(p) ? ` <span class="gsrc">${ftIsEn() ? "Description" : "תיאור"}: Google${p.gAttr ? " / " + esc(p.gAttr) : ""}</span>` : "";
+  return `<span class="sdesc">${esc(d)}${src}</span>`;
 }
 function routeHTML(ctx, places, itinerary, city, title){
   if (!places.length) return emptyHTML("oops", "אין עדיין מקומות למסלול", "");
@@ -2124,11 +2158,11 @@ function imgFail(el){
 }
 
 /* ---- Google Places (when the server has a Google key): exact location, area, rating and a photo ---- */
-const GKEYS = ["lat","lng","address","area","rating","ratingCount","mapsUrl","img","imgSrc","imgBy","source","openNow","openingHours","hours","gdesc","gdescLang"];
+const GKEYS = ["lat","lng","address","area","rating","ratingCount","mapsUrl","img","imgSrc","imgBy","source","openNow","openingHours","hours","gdesc","gdescLang","tz","utcOffsetMinutes","gAttr"];
 const googlingNow = new WeakSet();
 async function googleEnrich(places, city){
   if (state.google === false || googlingNow.has(places)) return;
-  const todo = places.filter(p => !p.gTried || (!p.gdesc && !p.openingHours && !p.gHoursTried)); // v1.111: backfill Google desc/hours
+  const todo = places.filter(p => !p.gTried || !gFresh(p) || ((!p.gdesc && !p.openingHours && !p.gHoursTried)) || (!p.tz && p.utcOffsetMinutes == null && !p.gTzTried)); // v1.111 desc/hours, v1.113 timezone/attribution + 30d refresh
   if (!todo.length) return;
   googlingNow.add(places);
   try {
@@ -2147,7 +2181,7 @@ async function googleEnrich(places, city){
     state.google = true;
     (j.places || []).forEach(g => {
       const p = todo[+g.id]; if (!p) return;
-      p.gTried = true; p.gHoursTried = true;   // only places the server actually answered for; the rest retry next time
+      p.gTried = true; p.gHoursTried = true; p.gTzTried = true; p.gAt = Date.now();   // only places the server actually answered for; the rest retry next time
       GKEYS.forEach(k => { if (g[k] !== undefined && g[k] !== null && g[k] !== "" && !(k === "img" && (p.imgBad || []).includes(g.img))) p[k] = g[k]; });
       if (g.lat) p.geoTried = true;
       // imgTried is set only when the Google photo actually loads (imgOk), never before.
@@ -2163,7 +2197,7 @@ function copyToFolders(v){
     const better = src.img && !(fp.imgBad || []).includes(src.img) && (!fp.img || (src.imgFrom !== fp.imgFrom && src.source === "google") || (fp.imgNear && !src.imgNear));
     if (better) Object.assign(fp, { img: src.img, imgSrc: src.imgSrc, imgBy: src.imgBy, imgFrom: src.imgFrom, imgNear: src.imgNear });
     if (src.rating && !fp.rating) Object.assign(fp, { rating: src.rating, ratingCount: src.ratingCount, mapsUrl: src.mapsUrl });
-    for (const k of ["wiki", "why", "desc", "descLang", "descSrc", "gdesc", "gdescLang", "openingHours", "openNow", "dish", "local", "gtype", "from"]) if (src[k] && !fp[k]) fp[k] = src[k];
+    for (const k of ["wiki", "why", "desc", "descLang", "descSrc", "gdesc", "gdescLang", "openingHours", "openNow", "tz", "utcOffsetMinutes", "gAttr", "gAt", "dish", "local", "gtype", "from"]) if (src[k] && !fp[k]) fp[k] = src[k];
   }));
 }
 /* ---- deep scan: the server watches the video (speech + text on screen) with Gemini ---- */
@@ -2765,8 +2799,8 @@ function placeHTML(p, i, city, inFolder){
       ${wide ? `<div class="bigwrap"><img class="bigimg" src="${safeUrl(p.img)}" alt="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer" data-imgctx="${inFolder ? "folder" : "feed"}" data-imgi="${i}" data-imgcity="${esc(city || p.city || "")}" onload="imgOk(this)" onerror="imgFail(this)"><span class="corner"><span class="num">${i+1}</span></span></div>` : ""}
       <h3>${esc(p.name)}</h3>${p.local && p.local!==p.name?`<div class="local">${esc(p.local)}</div>`:""}
       <div class="line">${line}</div>
-      ${p.rating?`<div class="score">★ ${(+p.rating).toFixed(1)} <small>(${p.ratingCount||0} ביקורות בגוגל)</small></div>`:""}
-      ${whyShort?`<p class="why">${esc(whyShort)}</p>`:""}${hoursHTML(p) ? `<div class="sub">${hoursHTML(p)}</div>` : ""}${p.dish?`<div class="sub">להזמין: ${esc(p.dish)}</div>`:""}
+      ${p.rating && gFresh(p)?`<div class="score">★ ${(+p.rating).toFixed(1)} <small>(${p.ratingCount||0} ביקורות בגוגל)</small></div>`:""}
+      ${whyShort?`<p class="why">${esc(whyShort)}${gDescOf(p) ? ` <span class="gsrc">${ftIsEn() ? "Description" : "תיאור"}: Google${p.gAttr ? " / " + esc(p.gAttr) : ""}</span>` : ""}</p>`:""}${hoursHTML(p) ? `<div class="sub">${hoursHTML(p)}</div>` : ""}${p.dish?`<div class="sub">להזמין: ${esc(p.dish)}</div>`:""}
       ${p.from === "speech" || p.from === "screen" ? `<span class="tag-src">${p.from === "speech" ? "נאמר במקור" : "הופיע על המסך"}</span>` : ""}
       <div class="row acts"><a class="btn small" href="${openOne(p, city)}" target="_blank" rel="noopener" data-stop>ניווט</a>
         ${inFolder ? `<button class="small ghost" data-remove="${i}" data-stop>הסר</button>` : `${f ? `<span class="saved">✓ ${esc(f.name)}</span>` : `<button class="small primary-link" data-save="${i}" data-stop>+ שמור</button>`}<button class="small ghost" data-del="${i}" data-stop aria-label="מחק את ${esc(p.name)} מהטיול">מחק</button>`}${credit}</div>
@@ -2776,28 +2810,29 @@ function placeHTML(p, i, city, inFolder){
 
 /* ---- "near & open now": distance from the phone (with permission) + opening hours only when known ---- */
 function openState(p, now = new Date()){
+  if (!gFresh(p)) return null;
   const raw = p.openingHours ?? p.hours;   // v1.111: live from hours; openNow is a stale snapshot
-  if (raw == null && typeof p.openNow === "boolean") return p.openNow;
   if (raw == null) return null;
-  const mins = now.getHours() * 60 + now.getMinutes();
-  const inRange = (a, b) => b > a ? (mins >= a && mins < b) : (mins >= a || mins < b);
-  const parseRange = t => {
-    const m = String(t).match(/(\d{1,2})[:.](\d{2})\s*(AM|PM)?\s*[–—-]\s*(\d{1,2})[:.](\d{2})\s*(AM|PM)?/i);
-    if (!m) return null;
-    const toMin = (h, min, ap) => { h = +h; if (ap) { h %= 12; if (/pm/i.test(ap)) h += 12; } return h * 60 + +min; };
-    return inRange(toMin(m[1], m[2], m[3]), toMin(m[4], m[5], m[6]));
-  };
-  if (Array.isArray(raw)) {           // Google weekday_text, Monday first
-    const line = raw[(now.getDay() + 6) % 7];
+  const { day, mins } = placeLocal(p, now); // v1.113: place timezone, not phone timezone
+  const ranges = t => [...String(t).matchAll(/(\d{1,2})[:.](\d{2})\s*(AM|PM)?\s*[–—-]\s*(\d{1,2})[:.](\d{2})\s*(AM|PM)?/gi)]
+    .map(m => { const toMin = (h, min, ap) => { h = +h; if (ap) { h %= 12; if (/pm/i.test(ap)) h += 12; } return h * 60 + +min; };
+      return [toMin(m[1], m[2], m[3]), toMin(m[4], m[5], m[6])]; });
+  const dayState = (line, isToday) => {
     if (!line) return null;
-    if (/closed|סגור/i.test(line)) return false;
     if (/24\s*(hours|שעות)/i.test(line)) return true;
-    return parseRange(line);
+    const rs = ranges(line);
+    if (!rs.length) return /closed|סגור/i.test(line) ? false : null;
+    // today: open if inside a range (overnight range counts from its start);
+    // yesterday: only its overnight tail (past midnight) still counts.
+    return rs.some(([a, b]) => isToday ? (b > a ? (mins >= a && mins < b) : mins >= a) : (b <= a && mins < b));
+  };
+  if (Array.isArray(raw)) {           // Google weekdayDescriptions, Monday first
+    const today = dayState(raw[(day + 6) % 7], true);
+    if (today) return true;
+    if (dayState(raw[(day + 5) % 7], false)) return true; // yesterday's overnight tail
+    return today;
   }
-  if (typeof raw === "string") {
-    if (/24\s*(hours|שעות)/i.test(raw)) return true;
-    return parseRange(raw);
-  }
+  if (typeof raw === "string") return dayState(raw, true);
   return null;
 }
 const fmtDist = d => d < 1 ? `${Math.max(50, Math.round(d * 1000 / 50) * 50)} מ׳` : d < 10 ? `${d.toFixed(1)} ק״מ` : `${Math.round(d)} ק״מ`;
@@ -3029,12 +3064,28 @@ async function shareApi(body){
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }
+/* v1.113: short share links can be deleted by their creator. The server returns a
+   one-time delete token; only its hash is stored server-side, the token stays here. */
+const shareStore = {
+  all(){ try { return JSON.parse(localStorage.getItem("ftm_share_links") || "{}"); } catch { return {}; } },
+  put(id, v){ try { const a = this.all(); a[id] = v; localStorage.setItem("ftm_share_links", JSON.stringify(a)); } catch {} },
+  drop(id){ try { const a = this.all(); delete a[id]; localStorage.setItem("ftm_share_links", JSON.stringify(a)); } catch {} },
+};
 async function shareLinkFor(ctx){
-  const obj = tripJSON(ctx); if (!obj) return "";
+  const obj = tripJSON(ctx); if (!obj) return { url: "" };
   const code = await packTrip(obj);
-  try { const { id } = await shareApi({ shareSave: code, expiresAt: new Date(Date.now()+30*86400000).toISOString() });
-    if (id) return `${shareBase()}#t=${id}`; } catch {}
-  return `${shareBase()}#trip=${code}`;   // offline / server down: long link still works
+  try { const { id, deleteToken } = await shareApi({ shareSave: code, expiresAt: new Date(Date.now()+30*86400000).toISOString() });
+    if (id) { if (deleteToken) shareStore.put(id, { token: deleteToken, name: obj.name || "", at: Date.now() });
+      return { url: `${shareBase()}#t=${id}`, id, deleteToken: deleteToken || "" }; } } catch {}
+  return { url: `${shareBase()}#trip=${code}` };   // offline / server down: long link still works, but cannot be revoked
+}
+async function deleteCurrentShare(btn){
+  const s = state.shareLink; if (!s?.id || !s.deleteToken) return;
+  if (!confirm("למחוק את קישור השיתוף מהשרת? מי שכבר קיבל אותו לא יוכל לפתוח אותו יותר.")) return;
+  btn.disabled = true; btn.textContent = "מוחק…";
+  try { await shareApi({ shareDelete: s.id, deleteToken: s.deleteToken }); shareStore.drop(s.id);
+    state.shareLink = { deleted: true, name: s.name, city: s.city }; renderSheet();
+  } catch { btn.disabled = false; btn.textContent = "המחיקה נכשלה, נסו שוב"; }
 }
 async function openSharedFromHash(){
   const short = location.hash.match(/^#t=([A-Za-z0-9]{4,12})$/);
@@ -3239,11 +3290,13 @@ function qrSVG(text, label){
 function shareSheetHTML(){
   const s = state.shareLink;
   if (!s) return `<h3 id="toolT">שתף טיול לחבר</h3><p class="sub">מכין את הקישור…</p>`;
+  if (s.deleted) return `<h3 id="toolT">שתף טיול לחבר</h3><p class="sub" style="margin:0">הקישור נמחק מהשרת. מי שקיבל אותו לא יוכל לפתוח אותו יותר.</p><div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
   return `<h3 id="toolT">שתף טיול לחבר</h3>
     <p class="sub" style="margin:0">החבר פותח ורואה את אותו טיול — מפה, מקומות וימים. בלי חשבון. כל מי שיש לו את הקישור יכול לראות את הטיול, והקישור תקף 30 יום. אל תשתפו פרטים אישיים בשם הטיול.</p>
     <div class="sharepreview"><span class="sub">ככה החבר רואה את זה</span><br><b>${esc(s.name)}</b><br><span class="sub">טיול ששותף איתך · מפה ומסלול לפי ימים · אפשר לשמור עותק</span></div>
     <div class="shareacts"><a class="btn wa" target="_blank" rel="noopener" href="${waLink(waTripText(s.name, s.city, s.url))}">שליחה בוואטסאפ</a><button class="primary-link" type="button" id="shareCopy">העתקת קישור</button></div>
     ${qrSVG(s.url, "קוד QR לקישור הטיול") ? `<div class="qrwrap">${qrSVG(s.url, "קוד QR לקישור הטיול")}<span class="sub">סריקה מהטלפון של החבר</span></div>` : `<p class="sub tiny">הטיול גדול מכדי להיכנס לקוד QR אחד — שולחים בוואטסאפ או מעתיקים.</p>`}
+    ${s.id && s.deleteToken ? `<div class="row"><button class="small danger" type="button" id="shareDelete">מחיקת הקישור מהשרת</button></div>` : `<p class="sub tiny">זהו קישור ארוך שהטיול בתוכו, ולכן אי אפשר לבטל אותו אחרי שליחה.</p>`}
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 function tripToolsHTML(ctx){
@@ -3254,30 +3307,36 @@ function tripToolsHTML(ctx){
 /* v1.103 (legal audit): privacy / terms / accessibility / contact, both languages. */
 const LEGAL_MAIL = "productstudiors@gmail.com";
 const LEGAL = {
- privacy:{he:["מדיניות פרטיות",`<p>עודכן: 26 בדצמבר 2026 · מפעיל: Product Studio RS</p>
- <h4>מה נשלח לשרת</h4><p>כשסורקים סרטון, הקישור נשלח לשרת שלנו (Supabase, פרנקפורט) כדי לקרוא כיתוב ותמונות ולהפיק מקומות. לצורך כך מועברים נתונים למעבדים: Apify, Anthropic, Google (Gemini/Maps/Places). כיתוב ותמונת כיסוי עשויים להישמר במטמון שרת כדי להאיץ סריקה חוזרת.</p>
- <h4>טיול משותף</h4><p>קישור שיתוף קצר שומר את הטיול בשרת; כל מי שיש לו את הקישור יכול לראות אותו. קישורים חדשים תקפים 30 יום. אפשר לבקש מחיקה במייל.</p>
- <h4>מה נשאר במכשיר</h4><p>הטיולים נשמרים מקומית בדפדפן (localStorage). אין חשבונות, אין סיסמאות ואין עוגיות מעקב. מדידת כניסות אנונימית בלבד (Umami, בלי עוגיות): נספרות כניסות לעמוד, בלי תוכן טיולים ובלי מזהי קישורי שיתוף. מיקום נקרא רק באישורכם ל"קרוב ופתוח עכשיו" ולא נשלח לשרת שלנו.</p>
- <h4>זכויות וקשר</h4><p>אפשר לבקש עיון/מחיקה של נתוני שרת במייל <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>. השירות מיועד לבני 16 ומעלה; צעירים יותר רק בהסכמת הורה. נתונים עשויים לעבור מחוץ לישראל אצל המעבדים שלעיל.</p>`],
- en:["Privacy Policy",`<p>Updated: 26 December 2026 · Operator: Product Studio RS</p>
- <h4>What is sent to the server</h4><p>When you scan a video, the link is sent to our server (Supabase, Frankfurt) to read its caption and images and extract places. Data is passed to processors: Apify, Anthropic, and Google (Gemini/Maps/Places). Captions and thumbnails may be cached on the server to speed up repeat scans.</p>
- <h4>Shared trips</h4><p>A short share link stores the trip on the server; anyone with the link can view it. New links are valid for 30 days. You can request deletion by email.</p>
- <h4>What stays on your device</h4><p>Trips are stored locally in your browser (localStorage). No accounts, no passwords, no tracking cookies. Anonymous visit measurement only (Umami, cookieless): page visits are counted, with no trip content and no share-link IDs. Location is read only with your permission for "near &amp; open now" and is not sent to our server.</p>
- <h4>Your rights &amp; contact</h4><p>Request access/deletion of server data at <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>. The service is for ages 16+; younger users only with parental consent. Data may be transferred outside Israel to the processors above.</p>`]},
- terms:{he:["תנאי שימוש",`<p>עודכן: 25 בדצמבר 2026 · Product Studio RS</p>
- <h4>השימוש</h4><p>ReelList הופכת קישור סרטון לרשימת מקומות ומסלול, לשימוש אישי. אתם אחראים לקישור שהדבקתם ולזכותכם להשתמש בו, ולא תשתמשו בשירות בניגוד לתנאי הפלטפורמות או החוק.</p>
- <h4>דיוק ואחריות</h4><p>מקומות, שעות פתיחה, דירוגים, מרחקים ומסלולים הם הערכה בלבד ואינם מובטחים מדויקים, עדכניים או בטוחים. בדקו לפני היציאה. השירות ניתן כפי שהוא (as-is), בלי אחריות לנזק מהסתמכות עליו, ככל שהחוק מתיר.</p>
- <h4>תוכן וזכויות</h4><p>הסרטונים, הכיתובים והתמונות שייכים ליוצריהם; אנו מציגים קישור למקור. בעל זכויות שמבקש הסרה — כתבו ל־<a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> ונטפל בהקדם. ReelList אינה קשורה ל־Meta, ByteDance או Google ואינה נתמכת על ידיהן; שמות ואייקוני הפלטפורמות שייכים לבעליהם.</p>
- <h4>שיתוף</h4><p>כל מי שיש לו קישור שיתוף יכול לראות את הטיול. קישורים חדשים תקפים 30 יום.</p>`],
- en:["Terms of Use",`<p>Updated: 25 December 2026 · Product Studio RS</p>
- <h4>Use</h4><p>ReelList turns a video link into places and a route, for personal use. You are responsible for the link you paste and your right to use it, and must not use the service against platform terms or the law.</p>
- <h4>Accuracy &amp; liability</h4><p>Places, opening hours, ratings, distances and routes are estimates only and are not guaranteed accurate, current or safe. Check before you go. The service is provided as-is, without liability for reliance on it, as far as the law allows.</p>
- <h4>Content &amp; rights</h4><p>Videos, captions and images belong to their creators; we link to the source. Rights holders requesting removal: write to <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> and we will act promptly. ReelList is not affiliated with or endorsed by Meta, ByteDance or Google; platform names and icons belong to their owners.</p>
- <h4>Sharing</h4><p>Anyone with a share link can view the trip. New links are valid for 30 days.</p>`]},
- access:{he:["הצהרת נגישות",`<p>אנו שואפים לעמוד בתקן הישראלי 5568 ובהנחיות WCAG 2.1 AA: ניווט מקלדת, מיקוד נראה, הפחתת תנועה, תוויות לקורא מסך ויעדי מגע גדולים.</p><p>נתקלתם בבעיית נגישות? כתבו ל־<a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> ונטפל בהקדם.</p>`],
- en:["Accessibility Statement",`<p>We aim to meet Israeli Standard 5568 and WCAG 2.1 AA: keyboard navigation, visible focus, reduced motion, screen-reader labels and large touch targets.</p><p>Hit an accessibility problem? Write to <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> and we will address it promptly.</p>`]},
- contact:{he:["צור קשר ודיווח",`<p>שאלה, טעות במפה, בקשת הסרה של תוכן או מחיקת נתונים — כתבו ל־<a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>.</p><p>בדיווח על הפרת זכויות ציינו את הקישור למקור ואת הקישור ב־ReelList.</p>`],
- en:["Contact &amp; Reports",`<p>Questions, map errors, content-removal or data-deletion requests — write to <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>.</p><p>For rights reports, include the source link and the ReelList link.</p>`]}
+ privacy:{he:["מדיניות פרטיות",`<p>עודכן: 26 בדצמבר 2026 · מפעיל: Product Studio RS · קשר: <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a></p>
+ <h4>מה נשלח לשרת וכמה זמן נשמר</h4><p>כשסורקים סרטון, הקישור נשלח לשרת שלנו (Supabase, פרנקפורט) כדי לקרוא כיתוב, תמונות ולעיתים את הסרטון עצמו ולהפיק מקומות, בעזרת בינה מלאכותית שעלולה לטעות. כיתוב, שם יוצר, תמונת כיסוי ותוצאות סריקה עמוקה נשמרים במטמון שרת עד 30 יום ואז נמחקים. מעבדים: Supabase, Apify, Anthropic, Google (Gemini/Maps/Places).</p>
+ <h4>טיול משותף ומחיקה</h4><p>קישור שיתוף קצר שומר את הטיול בשרת עד 30 יום; כל מי שיש לו את הקישור יכול לראות אותו. יוצר הקישור יכול למחוק אותו מיד מהאפליקציה (במסך השיתוף או ב"עוד"), בלי לחכות לתפוגה. קישור ארוך שהטיול בתוכו אינו נשמר בשרת ואי אפשר לבטל אותו.</p>
+ <h4>מדידת כניסות (Umami)</h4><p>אנו מודדים שימוש בעזרת Umami Cloud באזור האיחוד האירופי, בלי עוגיות ובלי מזהה קבוע במכשיר. נאספים: עמוד שנצפה (בלי חלק ה־# ובלי פרמטרי חיפוש, כך שמזהי קישורי שיתוף ותוכן טיולים אינם נשלחים), מקור הפניה, מדינה משוערת, סוג מכשיר ודפדפן, ומספר מחוברים כעת. איננו אוספים שמות, טיולים או מיקום מדויק, ואיננו מוכרים נתונים. אפשר לכבות את המדידה במכשיר הזה ב"עוד ← מדידת כניסות", והיא מכבדת Do Not Track. נתוני המדידה נשמרים בחשבון Umami שלנו כל עוד המדידה פעילה.</p>
+ <h4>שירותים שהדפדפן פונה אליהם ישירות</h4><p>חיפוש מיקומים (Photon/Komoot, OpenStreetMap), תמונות ותיאורים (Wikipedia/Wikimedia), מפות ותוכן מקומות (Google), גופנים (Google Fonts), ספריית OCR (jsDelivr) ואירוח האתר (GitHub Pages). שירותים אלה רואים את כתובת ה־IP ואת הבקשה, לפי מדיניותם. תוכן Google (תיאור, שעות, דירוג) נשמר במכשיר עד 30 יום ומוצג עם ייחוס.</p>
+ <h4>מה נשאר במכשיר</h4><p>הטיולים נשמרים מקומית בדפדפן (localStorage). אין חשבונות ואין סיסמאות. מיקום נקרא רק באישורכם ל"קרוב ופתוח עכשיו" ולא נשלח לשרת שלנו.</p>
+ <h4>זכויות וקשר</h4><p>אפשר לבקש עיון, תיקון או מחיקה של נתוני שרת במייל <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>, ונשיב בהקדם האפשרי. השירות מיועד לבני 16 ומעלה; צעירים יותר רק בהסכמת הורה. נתונים עשויים לעבור מחוץ לישראל אצל המעבדים שלעיל.</p>`],
+ en:["Privacy Policy",`<p>Updated: 26 December 2026 · Operator: Product Studio RS · Contact: <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a></p>
+ <h4>What is sent to the server, and for how long</h4><p>When you scan a video, the link is sent to our server (Supabase, Frankfurt) to read its caption, images and sometimes the video itself and extract places, using AI that can make mistakes. Captions, creator names, thumbnails and deep-scan results are cached on the server for up to 30 days, then deleted. Processors: Supabase, Apify, Anthropic, and Google (Gemini/Maps/Places).</p>
+ <h4>Shared trips and deletion</h4><p>A short share link stores the trip on the server for up to 30 days; anyone with the link can view it. The link's creator can delete it immediately in the app (share screen or More), without waiting for expiry. A long link with the trip inside it is not stored on the server and cannot be revoked.</p>
+ <h4>Visit measurement (Umami)</h4><p>We measure usage with Umami Cloud in the EU region, cookieless and with no persistent device ID. Collected: page viewed (without the # fragment or search parameters, so share-link IDs and trip content are never sent), referrer, approximate country, device type and browser, and how many people are online now. We do not collect names, trips or precise location, and we do not sell data. You can turn measurement off on this device under More, and it respects Do Not Track. Measurement data is kept in our Umami account while measurement is active.</p>
+ <h4>Services your browser contacts directly</h4><p>Place lookup (Photon/Komoot, OpenStreetMap), photos and descriptions (Wikipedia/Wikimedia), maps and place content (Google), fonts (Google Fonts), the OCR library (jsDelivr) and site hosting (GitHub Pages). These services see your IP address and request, under their own policies. Google content (description, hours, rating) is kept on your device for up to 30 days and shown with attribution.</p>
+ <h4>What stays on your device</h4><p>Trips are stored locally in your browser (localStorage). No accounts, no passwords. Location is read only with your permission for "near &amp; open now" and is not sent to our server.</p>
+ <h4>Your rights &amp; contact</h4><p>Request access, correction or deletion of server data at <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>; we will reply as soon as we can. The service is for ages 16+; younger users only with parental consent. Data may be transferred outside Israel to the processors above.</p>`]},
+ terms:{he:["תנאי שימוש",`<p>עודכן: 26 בדצמבר 2026 · Product Studio RS</p>
+ <h4>השימוש והסכמה</h4><p>ReelList הופכת קישור סרטון לרשימת מקומות ומסלול, לשימוש אישי. לפני הסריקה הראשונה תתבקשו לאשר שאתם בני 16 ומעלה, שיש לכם זכות להשתמש בקישור ששלחתם, ושאתם מסכימים לתנאים אלה ולמדיניות הפרטיות. לא תשתמשו בשירות בניגוד לתנאי הפלטפורמות או החוק, ולא תעמיסו על השרת או תנסו לעקוף מגבלות שימוש.</p>
+ <h4>בינה מלאכותית ודיוק</h4><p>מקומות, תיאורים, שעות פתיחה, דירוגים, מרחקים ומסלולים מופקים גם בעזרת בינה מלאכותית ומקורות חיצוניים, הם הערכה בלבד ואינם מובטחים מדויקים, עדכניים או בטוחים. "פתוח עכשיו" מחושב לפי אזור הזמן של המקום כשידוע, אך שעות חג ושינויים אינם תמיד מעודכנים. בדקו לפני היציאה. השירות ניתן כפי שהוא (as-is), בלי אחריות לנזק מהסתמכות עליו, ככל שהחוק מתיר.</p>
+ <h4>תוכן, זכויות והסרה</h4><p>הסרטונים, הכיתובים והתמונות שייכים ליוצריהם; אנו מציגים קישור למקור ושומרים מטמון עד 30 יום. בעל זכויות שמבקש הסרה — כתבו ל־<a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> עם קישור למקור ופרטי הקישור ב־ReelList, ונטפל בהקדם, כולל מחיקה מהמטמון ומקישורי שיתוף שבשליטתנו. ReelList אינה קשורה ל־Meta, ByteDance או Google ואינה נתמכת על ידיהן; שמות ואייקוני הפלטפורמות שייכים לבעליהם.</p>
+ <h4>שיתוף ומחיקה</h4><p>כל מי שיש לו קישור שיתוף יכול לראות את הטיול. קישורים קצרים תקפים עד 30 יום ויוצרם יכול למחוק אותם מיד מהאפליקציה. קישור ארוך שהטיול בתוכו אי אפשר לבטל.</p>
+ <h4>שינויים</h4><p>אנו עשויים לעדכן תנאים אלה; הנוסח המעודכן יופיע כאן עם תאריך. המשך שימוש אחרי עדכון מהותי ידרוש אישור מחדש לפני סריקה.</p>`],
+ en:["Terms of Use",`<p>Updated: 26 December 2026 · Product Studio RS</p>
+ <h4>Use and consent</h4><p>ReelList turns a video link into places and a route, for personal use. Before your first scan you will be asked to confirm that you are 16 or older, that you have the right to use the link you sent, and that you accept these terms and the Privacy Policy. Do not use the service against platform terms or the law, overload the server, or try to bypass usage limits.</p>
+ <h4>AI and accuracy</h4><p>Places, descriptions, opening hours, ratings, distances and routes are produced with AI and external sources; they are estimates only and are not guaranteed accurate, current or safe. "Open now" uses the place's timezone when known, but holiday hours and changes may not be up to date. Check before you go. The service is provided as-is, without liability for reliance on it, as far as the law allows.</p>
+ <h4>Content, rights and removal</h4><p>Videos, captions and images belong to their creators; we link to the source and cache for up to 30 days. Rights holders requesting removal: write to <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> with the source link and the ReelList link, and we will act promptly, including deleting from cache and from share links under our control. ReelList is not affiliated with or endorsed by Meta, ByteDance or Google; platform names and icons belong to their owners.</p>
+ <h4>Sharing and deletion</h4><p>Anyone with a share link can view the trip. Short links are valid for up to 30 days and their creator can delete them immediately in the app. A long link with the trip inside it cannot be revoked.</p>
+ <h4>Changes</h4><p>We may update these terms; the current version will appear here with its date. Continued use after a material update will require fresh consent before scanning.</p>`]},
+ access:{he:["הצהרת נגישות",`<p>עודכן: 26 בדצמבר 2026. אנו שואפים לעמוד בתקן הישראלי 5568 ובהנחיות WCAG 2.1 AA: ניווט מקלדת, מיקוד נראה, הפחתת תנועה, תוויות לקורא מסך ויעדי מגע גדולים.</p><p>נתקלתם בבעיית נגישות? כתבו ל־<a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> ונטפל בהקדם.</p>`],
+ en:["Accessibility Statement",`<p>Updated: 26 December 2026. We aim to meet Israeli Standard 5568 and WCAG 2.1 AA: keyboard navigation, visible focus, reduced motion, screen-reader labels and large touch targets.</p><p>Hit an accessibility problem? Write to <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a> and we will address it promptly.</p>`]},
+ contact:{he:["צור קשר ודיווח",`<p>שאלה, טעות במפה, בקשת הסרה של תוכן או מחיקת נתונים — כתבו ל־<a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>.</p><p>בדיווח על הפרת זכויות ציינו את הקישור למקור ואת הקישור ב־ReelList. קישור שיתוף שיצרתם אפשר למחוק מיד ב"עוד ← מחיקת קישורי שיתוף שלי".</p>`],
+ en:["Contact &amp; Reports",`<p>Questions, map errors, content-removal or data-deletion requests — write to <a href="mailto:${LEGAL_MAIL}">${LEGAL_MAIL}</a>.</p><p>For rights reports, include the source link and the ReelList link. A share link you created can be deleted immediately under More.</p>`]}
 };
 function legalSheetHTML(key){
   const en = typeof ftIsEn === "function" && ftIsEn();
@@ -3286,6 +3345,14 @@ function legalSheetHTML(key){
     <div class="row"><button class="small" type="button" data-legalback>${en ? "Back" : "חזרה"}</button><button class="small ghost" id="sheetClose" type="button">${en ? "Close" : "סגירה"}</button></div>`;
 }
 
+async function deleteAllMyShares(){
+  const all = shareStore.all(), ids = Object.keys(all);
+  if (!ids.length) { setStatus("אין קישורי שיתוף שמורים במכשיר הזה."); return; }
+  if (!confirm(`למחוק מהשרת ${ids.length} קישורי שיתוף שיצרתם במכשיר הזה?`)) return;
+  let ok = 0;
+  for (const id of ids) { try { await shareApi({ shareDelete: id, deleteToken: all[id].token }); shareStore.drop(id); ok++; } catch {} }
+  renderSheet(); setStatus(ok === ids.length ? "כל קישורי השיתוף נמחקו מהשרת." : `נמחקו ${ok} מתוך ${ids.length} קישורים. נסו שוב מאוחר יותר.`);
+}
 /* v1.47 lean + v1.103 legal rows. */
 function moreSheetHTML(){
   const row = (act, ic, b, sub, danger) => `<button type="button" class="morerow${danger ? " danger" : ""}" data-more="${act}"><span class="ic" aria-hidden="true">${ic}</span><span><b>${b}</b><p>${sub}</p></span><span class="chev" aria-hidden="true">‹</span></button>`;
@@ -3295,17 +3362,21 @@ function moreSheetHTML(){
     + row("terms", "§", "תנאי שימוש", "אחריות, דיוק וזכויות")
     + row("access", "♿", "הצהרת נגישות", "תקן 5568 / WCAG")
     + row("contact", "@", "צור קשר ודיווח", "טעות, הסרה או מחיקה")
+    + row("analytics", "◔", "מדידת כניסות", (() => { try { return localStorage.getItem("ftm_no_analytics") === "1" ? "כבויה במכשיר הזה" : "פעילה, בלי עוגיות"; } catch { return "פעילה, בלי עוגיות"; } })())
+    + row("delshares", "✕", "מחיקת קישורי שיתוף שלי", (() => { const n = Object.keys(shareStore.all()).length; return n ? `${n} קישורים שמורים במכשיר הזה` : "אין קישורים שמורים במכשיר הזה"; })())
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>ReelList v1.112<br>Not affiliated with Meta, ByteDance or Google.</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>ReelList v1.113<br>Not affiliated with Meta, ByteDance or Google.</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("click", e => {
-  if (e.target.closest("[data-legalback]")) { state.tool = "more"; renderSheet(); return; }
+  if (e.target.closest("[data-legalback]")) { state.tool = state.legalBack || "more"; state.legalBack = null; renderSheet(); return; }
   const m = e.target.closest("[data-more]");
   if (m) {
     const act = m.dataset.more;
     if (LEGAL[act]) { state.tool = "legal"; state.legal = act; renderSheet(); return; }
     if (act === "lang") { try { localStorage.setItem("ftm_lang", localStorage.getItem("ftm_lang") === "en" ? "he" : "en"); } catch {} location.reload(); }
+    else if (act === "analytics") { try { const off = localStorage.getItem("ftm_no_analytics") === "1"; if (off) localStorage.removeItem("ftm_no_analytics"); else localStorage.setItem("ftm_no_analytics", "1"); } catch {} renderSheet(); setStatus("ההגדרה נשמרה. היא תחול מהטעינה הבאה של האפליקציה."); }
+    else if (act === "delshares") { deleteAllMyShares(); }
     else if (act === "reset" && confirm("למחוק מהמכשיר הזה את כל הטיולים והמקומות? אי אפשר לבטל את זה.")) resetApp();
     return;
   }
@@ -3413,7 +3484,7 @@ function renderTabs(r){
 }
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-qok],#queueCancel,#queueSave,[data-nearby],[data-tripshare],#shareCopy,#sharedSave,#sharedClose,[data-sstop],[data-sday],[data-showmap],[data-catf],[data-ocr],[data-tab],[data-save],[data-remove],[data-del],[data-folder],[data-citytrip],[data-pick],[data-days],[data-routekind],.place,#addAll,[data-video],[data-delvideo],#showAll,#backFolders,#delFolderAsk,#delFolderYes,#delFolderNo,#sheetClose,#sheet");
+  const t = e.target.closest("[data-qok],#queueCancel,#queueSave,[data-nearby],[data-tripshare],#shareCopy,#shareDelete,#consentYes,#consentNo,[data-consentlegal],#sharedSave,#sharedClose,[data-sstop],[data-sday],[data-showmap],[data-catf],[data-ocr],[data-tab],[data-save],[data-remove],[data-del],[data-folder],[data-citytrip],[data-pick],[data-days],[data-routekind],.place,#addAll,[data-video],[data-delvideo],#showAll,#backFolders,#delFolderAsk,#delFolderYes,#delFolderNo,#sheetClose,#sheet");
   if (!t) return;
   if (t.id === "sheet") { if (e.target === t) { state.pick = null; renderSheet(); } return; }
   if (t.id === "sheetClose") { state.pick = null; state.tool = null; renderSheet(); return; }
@@ -3427,9 +3498,13 @@ document.addEventListener("click", e => {
   if (t.matches("[data-nearby]")) { toggleNearby(); return; }
   if (t.matches("[data-tripshare]")) {
     const ctx = t.dataset.tripshare; state.tool = "share"; state.shareLink = null; renderSheet();
-    shareLinkFor(ctx).then(url => { if (state.tool !== "share") return; const t = tripOf(ctx); state.shareLink = { url, name: t?.name || "", city: t?.city || "" }; renderSheet(); });
+    shareLinkFor(ctx).then(link => { if (state.tool !== "share") return; const t = tripOf(ctx); state.shareLink = { ...link, name: t?.name || "", city: t?.city || "" }; renderSheet(); });
     return;
   }
+  if (t.id === "consentYes") { try { localStorage.setItem("ftm_scan_consent_v1", new Date().toISOString()); } catch {} const raw = state.pendingScan; state.pendingScan = null; state.tool = null; renderSheet(); if (raw) scan(raw); return; }
+  if (t.id === "consentNo") { state.pendingScan = null; state.tool = null; renderSheet(); setStatus("הסריקה בוטלה. אפשר להסכים בכל זמן מהוספת קישור."); return; }
+  if (t.matches("[data-consentlegal]")) { e.preventDefault(); state.legalBack = "consent"; state.tool = "legal"; state.legal = t.dataset.consentlegal; renderSheet(); return; }
+  if (t.id === "shareDelete") { deleteCurrentShare(t); return; }
   if (t.id === "shareCopy") { const u = state.shareLink?.url; (navigator.clipboard?.writeText(u) || Promise.reject()).then(() => { t.textContent = "הועתק ✓"; }, () => { t.textContent = "ההעתקה נכשלה"; }); return; }
   if (t.id === "sharedClose") { state.shared = null; history.replaceState(null, "", location.pathname + location.search); render(); locateCurrent(); return; }
   if (t.id === "sharedSave") {
@@ -3529,7 +3604,7 @@ document.addEventListener("keydown", e => {
 /* ---- reset everything stored on this device (from More only) ---- */
 function resetApp(){
   try { Object.keys(localStorage).filter(k => k.startsWith("ftm_")).forEach(k => localStorage.removeItem(k)); } catch {}
-  state = { feed: [], res: null, tab: "list", sel: null, folders: [], folder: null, days: {}, routeKind: {}, pick: null, tool: null, shared: null, shareLink: null, view: "home" };
+  state = { feed: [], res: null, tab: "list", sel: null, folders: [], folder: null, days: {}, routeKind: {}, pick: null, tool: null, shared: null, shareLink: null, pendingScan: null, view: "home" };
   $("#url").value = ""; $("#gmap").removeAttribute("src"); delete $("#gmap").dataset.src;
   setStatus("ניקיתי הכל. מתחילים מחדש!");
   renderSheet(); render(); window.scrollTo({ top: 0 });
@@ -3911,6 +3986,27 @@ const FT_EN = [
 ["המידע להמחשה בלבד ואינו מובטח מדויק או עדכני — בדקו שעות פתיחה, כתובת ובטיחות לפני היציאה.","Information is indicative only and not guaranteed accurate or current — check opening hours, address and safety before you go."],
 ["שעות פתיחה מוצגות רק כשידועות ואינן מובטחות — בדקו לפני היציאה.","Opening hours are shown only when known and are not guaranteed — check before you go."],
 ["חזרה","Back"],
+/* v1.113 legal audit fixes */
+["לפני הסריקה הראשונה","Before your first scan"],
+["כדי להפוך סרטון לטיול, השרת שלנו קורא את הכיתוב, התמונות ולעיתים את הסרטון עצמו, בעזרת מעבדים חיצוניים ובינה מלאכותית שעלולה לטעות. כיתוב ותמונת כיסוי עשויים להישמר במטמון עד 30 יום.","To turn a video into a trip, our server reads its caption, images and sometimes the video itself, using external processors and AI that can make mistakes. Captions and thumbnails may be cached for up to 30 days."],
+["בהמשך אתם מאשרים: אתם בני 16 ומעלה, יש לכם זכות להשתמש בקישור ששלחתם, ואתם מסכימים ל","By continuing you confirm: you are 16 or older, you have the right to use the link you sent, and you accept the "],
+["ול"," and the "],
+[". ReelList אינה קשורה ל־Meta או ל־ByteDance.",". ReelList is not affiliated with Meta or ByteDance."],
+["אני מסכים, סרוק","I agree, scan"],["לא עכשיו","Not now"],
+["הסריקה בוטלה. אפשר להסכים בכל זמן מהוספת קישור.","Scan cancelled. You can agree any time by adding a link."],
+["מחיקת הקישור מהשרת","Delete link from server"],
+["למחוק את קישור השיתוף מהשרת? מי שכבר קיבל אותו לא יוכל לפתוח אותו יותר.","Delete this share link from the server? Anyone who received it will no longer be able to open it."],
+["מוחק…","Deleting…"],["המחיקה נכשלה, נסו שוב","Deletion failed, try again"],
+["הקישור נמחק מהשרת. מי שקיבל אותו לא יוכל לפתוח אותו יותר.","The link was deleted from the server. Anyone who received it can no longer open it."],
+["זהו קישור ארוך שהטיול בתוכו, ולכן אי אפשר לבטל אותו אחרי שליחה.","This is a long link with the trip inside it, so it cannot be revoked after sending."],
+["מדידת כניסות","Visit measurement"],["כבויה במכשיר הזה","Off on this device"],["פעילה, בלי עוגיות","On, cookieless"],
+["מחיקת קישורי שיתוף שלי","Delete my share links"],["קישורים שמורים במכשיר הזה","links saved on this device"],
+["אין קישורים שמורים במכשיר הזה","No links saved on this device"],
+["אין קישורי שיתוף שמורים במכשיר הזה.","No share links saved on this device."],
+["למחוק מהשרת","Delete from the server"],["קישורי שיתוף שיצרתם במכשיר הזה?","share links you created on this device?"],
+["כל קישורי השיתוף נמחקו מהשרת.","All share links were deleted from the server."],
+["נמחקו","Deleted"],["מתוך","of"],["קישורים. נסו שוב מאוחר יותר.","links. Try again later."],
+["ההגדרה נשמרה. היא תחול מהטעינה הבאה של האפליקציה.","Setting saved. It applies from the next app load."],
 /* v1.99 language audit 2: scan messages, countries/cities, fragments — no mixed screens */
 ["תוצאות","Results"],["בכיתוב אין שמות של מקומות, אז אני צופה בסרטון ומקשיב לו…","No place names in the caption, so I am watching and listening to the video…"],
 ["קורא גם את הטקסט שעל תמונות הפוסט…","Also reading the text on the post images…"],
