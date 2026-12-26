@@ -1,11 +1,11 @@
 /* 48Trip service worker: offline shell + versioned cache.
    Navigations are network-first (fresh app when online, cached shell when not);
    static assets are stale-while-revalidate. Bump VERSION on each release. */
-const VERSION = "48trip-v1.125";
-const SHELL = ["./", "./index.html", "./manifest.json?v=125",
-  "./icon.svg?v=125", "./icon-maskable.svg?v=125",
-  "./icon-192.png?v=125", "./icon-512.png?v=125",
-  "./icon-maskable-512.png?v=125", "./apple-touch-icon.png?v=125"];
+const VERSION = "48trip-v1.126";
+const SHELL = ["./", "./index.html", "./manifest.json?v=126",
+  "./icon.svg?v=126", "./icon-maskable.svg?v=126",
+  "./icon-192.png?v=126", "./icon-512.png?v=126",
+  "./icon-maskable-512.png?v=126", "./apple-touch-icon.png?v=126"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
