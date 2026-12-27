@@ -6,15 +6,15 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src https: blob:; connect-src 'self' https:; worker-src 'self' blob:; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0D1B2E" media="(prefers-color-scheme: dark)">
 <title>48Trip</title>
-<link rel="manifest" href="manifest.json?v=131">
-<link rel="icon" href="icon.svg?v=131" type="image/svg+xml">
-<link rel="icon" href="icon-192.png?v=131" sizes="192x192" type="image/png">
+<link rel="manifest" href="manifest.json?v=132">
+<link rel="icon" href="icon.svg?v=132" type="image/svg+xml">
+<link rel="icon" href="icon-192.png?v=132" sizes="192x192" type="image/png">
 
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=131">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=132">
 <meta name="apple-mobile-web-app-title" content="48Trip">
 <meta name="description" content="48Trip turns travel and food videos into places on a map and a day-by-day route.">
 <meta property="og:title" content="48Trip"><meta property="og:description" content="From reel to route — places on a map, day by day.">
-<meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=131"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="48Trip — From reel to route"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="48Trip"><meta name="twitter:description" content="From reel to route — places on a map, day by day."><meta name="twitter:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=131">
+<meta property="og:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=132"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="48Trip — From reel to route"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="48Trip"><meta name="twitter:description" content="From reel to route — places on a map, day by day."><meta name="twitter:image" content="https://productstudiors-hue.github.io/feed-to-map/og.png?v=132">
 
 <!-- v1.112 (Rafi): anonymous visit measurement (Umami, no cookies).
      Paste the Umami website ID below to activate; empty = no script, no tracking. -->
@@ -641,17 +641,23 @@ html[dir="ltr"] #nf{direction:ltr!important;text-align:left!important}
    switches to the selected language and reloads; ignoring it keeps the
    current language (English when nothing was ever chosen). The button
    ships hidden only so the correct label is set before it appears. */
-#splash .slangs{display:flex;flex-direction:column;align-items:stretch;width:120px;margin-top:26px;animation:splashLang .5s ease .9s both}
-#splash .slangs[hidden]{display:none}
+#splash .slangwrap{display:flex;flex-direction:column;align-items:center;margin-top:26px;animation:splashLang .5s ease .9s both}
+#splash .sglobe{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:13px;font-weight:700;letter-spacing:.08em;line-height:1;padding:9px 14px;border:1px solid #EEF0F3;border-radius:999px;background:#fff;color:#374151;cursor:pointer;pointer-events:auto}
+#splash .sglobe svg{width:18px;height:18px;flex:none}
+#splash .sglobe:active{color:#111827}
+#splash .slangs{display:flex;flex-direction:column;align-items:stretch;width:120px;margin-top:10px}
+#splash .slangs:not(.open){display:none}
+#splash .slangwrap[hidden]{display:none}
 #splash .slang{font:inherit;font-size:13px;font-weight:600;letter-spacing:.08em;line-height:1;padding:9px 4px;border:0;border-bottom:1px solid #EEF0F3;background:transparent;color:#6B7280;cursor:pointer;pointer-events:auto;text-align:center}
 #splash .slang[aria-pressed="true"]{color:#111827;font-weight:800}
 @keyframes splashLang{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #splash .slang:active{color:#111827}
-@media (prefers-reduced-motion:reduce){#splash .slangs{animation:none}}
+@media (prefers-reduced-motion:reduce){#splash .slangwrap{animation:none}}
 @media (prefers-color-scheme:dark){
   #splash{background:#0D1B2E}
   #splash .sshadow{background:rgba(0,0,0,.45)}
-  #splash .sword{color:#fff}}
+  #splash .sword{color:#fff}
+  #splash .sglobe{background:transparent;border-color:rgba(255,255,255,.25);color:#E5E7EB}}
 @media (prefers-reduced-motion:reduce){
   #splash{animation:splashOut .3s ease 6.2s both}
   #splash .spin,#splash .sshadow,#splash .sword i{animation:none}}
@@ -730,6 +736,7 @@ body.viewonly #mainNav{display:none!important}
 .morerow .chev{margin-inline-start:auto;color:var(--muted);font-size:18px}
 .morerow.danger b{color:var(--coral)}
 .langrow{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:52px}
+.morerow .ic svg{width:22px;height:22px}
 .langrow .ic{width:auto;height:auto;background:transparent;border-radius:0;font-weight:800;letter-spacing:.08em}
 .langrow .chk{margin-inline-start:auto;font-weight:800}
 .legalbody{font-size:14px;line-height:1.65;color:var(--ink)}.legalbody h4{margin:14px 0 4px;font-size:15px}.legalbody p{margin:0 0 8px;color:var(--muted)}.legalbody a{color:var(--teal,#12A8A2)}
@@ -1029,7 +1036,7 @@ body.view-home .hello{flex:1;min-height:0;align-items:center;text-align:center;j
   <div class="spin"><svg viewBox="0 0 122 150" aria-hidden="true" style="color:#F8645C"><use href="#logo-48trip"/></svg></div>
   <div class="sshadow"></div>
   <div class="sword"><i>4</i><i>8</i><i class="t">T</i><i class="t">r</i><i class="t">i</i><i class="t">p</i></div>
-  <div class="slangs" hidden><button type="button" class="slang" data-slang="en" aria-label="English">EN</button><button type="button" class="slang" data-slang="he" aria-label="עברית">HE</button><button type="button" class="slang" data-slang="fr" aria-label="Français">FR</button><button type="button" class="slang" data-slang="es" aria-label="Español">ES</button><button type="button" class="slang" data-slang="ar" aria-label="العربية">AR</button><button type="button" class="slang" data-slang="ja" aria-label="日本語">JA</button></div>
+  <div class="slangwrap" hidden><button type="button" class="sglobe" aria-haspopup="listbox" aria-expanded="false" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9Z"/></svg><span class="scode" dir="ltr">EN</span></button><div class="slangs" role="listbox"><button type="button" class="slang" data-slang="en" aria-label="English">EN</button><button type="button" class="slang" data-slang="he" aria-label="עברית">HE</button><button type="button" class="slang" data-slang="fr" aria-label="Français">FR</button><button type="button" class="slang" data-slang="es" aria-label="Español">ES</button><button type="button" class="slang" data-slang="ar" aria-label="العربية">AR</button><button type="button" class="slang" data-slang="ja" aria-label="日本語">JA</button></div></div>
 </div>
 <main class="app">
   <header class="brand"><div class="logo"><svg class="pal" viewBox="0 0 122 150" aria-hidden="true" style="color:#F8645C"><use href="#logo-48trip"/></svg><h1 dir="ltr">48<span class="trip">Trip</span></h1></div></header>
@@ -3508,7 +3515,7 @@ async function deleteAllMyShares(){
 function moreSheetHTML(){
   const row = (act, ic, b, sub, danger) => `<button type="button" class="morerow${danger ? " danger" : ""}" data-more="${act}"><span class="ic" aria-hidden="true">${ic}</span><span><b>${b}</b><p>${sub}</p></span><span class="chev" aria-hidden="true">‹</span></button>`;
   return `<h3 id="toolT">עוד</h3><p class="sub" style="margin:0">כל השאר, במקום אחד</p>`
-    + row("lang", "א", "שפה", "English · עברית · Français · Español · العربية · 日本語")
+    + row("lang", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9Z"/></svg>', "שפה", ftLangCode().toUpperCase() + " · English · עברית · Français · Español · العربية · 日本語")
     + row("privacy", "§", "מדיניות פרטיות", "מה נשלח לשרת ומה נשאר במכשיר")
     + row("terms", "§", "תנאי שימוש", "אחריות, דיוק וזכויות")
     + row("access", "♿", "הצהרת נגישות", "תקן 5568 / WCAG")
@@ -3517,7 +3524,7 @@ function moreSheetHTML(){
     + row("withdraw", "↩", "ביטול הסכמת סריקה", scanConsentGiven() ? "הסריקה הבאה תבקש הסכמה מחדש" : "לא ניתנה הסכמה במכשיר הזה")
     + row("delshares", "✕", "מחיקת קישורי שיתוף שלי", (() => { const n = Object.keys(shareStore.all()).length; return n ? `${n} קישורים שמורים במכשיר הזה` : "אין קישורים שמורים במכשיר הזה"; })())
     + row("reset", "!", "איפוס האפליקציה", "עם אישור, לא בטעות", true)
-    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>48Trip v1.131<br>Not affiliated with any other platform.</p>
+    + `<p class="morever" dir="ltr">© 2026 Product Studio RS · All rights reserved<br>48Trip v1.132<br>Not affiliated with any other platform.</p>
     <div class="row"><button class="small ghost" id="sheetClose" type="button">סגירה</button></div>`;
 }
 document.addEventListener("change", e => { if (e.target.id === "consentCheck") { const b = document.querySelector("#consentYes"); if (b) b.disabled = !e.target.checked; } });
@@ -3798,22 +3805,33 @@ if (splashEl) {
        current/default language when the splash fades; tapping anywhere
        else dismisses it. No instruction, no cancel, no gate.
        Shared/deep links still skip the splash above. */
-    const slangs = splashEl.querySelector(".slangs");
-    if (slangs) {
+    let splashTimer = null;
+    const slangwrap = splashEl.querySelector(".slangwrap");
+    if (slangwrap) {
+      const slangs = slangwrap.querySelector(".slangs");
+      const globeBtn = slangwrap.querySelector(".sglobe");
+      const codeEl = slangwrap.querySelector(".scode");
       const currentLang = ftLangCode();
+      codeEl.textContent = currentLang.toUpperCase(); // v1.132: globe + EN (current code)
       slangs.querySelectorAll("[data-slang]").forEach(b => {
         b.setAttribute("aria-pressed", String(b.dataset.slang === currentLang));
         b.addEventListener("click", () => {
+          codeEl.textContent = b.dataset.slang.toUpperCase();
           ftSetLang(b.dataset.slang); // v1.129: live, no page reload
           splashEl.classList.add("gone"); setTimeout(() => splashEl.remove(), 350);
         });
       });
-      slangs.hidden = false;
-      slangs.addEventListener("pointerdown", e => e.stopPropagation());
+      globeBtn.addEventListener("click", () => {
+        const open = slangs.classList.toggle("open");
+        globeBtn.setAttribute("aria-expanded", String(open));
+        if (open) { clearTimeout(splashTimer); splashTimer = setTimeout(() => splashEl.remove(), 6500); } // time to choose
+      });
+      slangwrap.hidden = false;
+      slangwrap.addEventListener("pointerdown", e => e.stopPropagation());
     }
     if (splashSeen) splashEl.classList.add("short");
     splashEl.addEventListener("pointerdown", () => { splashEl.classList.add("gone"); setTimeout(() => splashEl.remove(), 350); });
-    setTimeout(() => splashEl.remove(), 6650); // v1.128: leave time to choose a language
+    splashTimer = setTimeout(() => splashEl.remove(), 6650); // v1.128: leave time to choose a language
   }
 }
 
@@ -4206,7 +4224,7 @@ const FT_EN = [
 /* v1.117 home A */
 ["נדבק למפה","Stuck on the map"],
 ];
-const FT_SKIP = "script,style,textarea,input,.vt,.daytitle b,.place h3,.place .local,.place .why,.stop b,.stop .sdesc,.hours,.saved,#splash .slangs,[data-setlang]";
+const FT_SKIP = "script,style,textarea,input,.vt,.daytitle b,.place h3,.place .local,.place .why,.stop b,.stop .sdesc,.hours,.saved,#splash .slangwrap,[data-setlang]";
 const FT_DICT = FT_LANGS.filter(l => l !== "he").reduce((o, l) => (o[l] = Object.entries(FT_I18N[l]).sort((a,b)=>b[0].length-a[0].length), o), {});
 function ftTranslateText(t){
   let out = t;
